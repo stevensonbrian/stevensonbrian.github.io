@@ -34,6 +34,7 @@ cabin:
     - "Check the seat pocket: passport, boarding pass, notebook"
     - "{tap} the seatback screen for the flight map"
     - Change the view outside with the sky button
+    - Stand up and look down the aisle with the person button
     - "{tap} the lamp overhead for the reading light"
     - "{tap} the earbud case to hear the cabin"
     - The dimmer below the window tints the glass
@@ -67,6 +68,8 @@ cabin:
       how: "Drag · two-finger swipe on a trackpad · arrow keys"
     - what: Lean
       how: "Pinch · mouse wheel · W / S"
+    - what: Stand in the aisle
+      how: "Person button · V (lean to walk along it)"
     - what: Reset view
       how: "Esc · Home"
     - what: Open portfolio

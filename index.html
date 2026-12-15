@@ -6,7 +6,7 @@
     <title>{{site.page.title}}</title>
     <meta name="description" content="{{site.page.description}}" />
     <meta name="theme-color" content="#000000" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23000'/%3E%3Cpath fill='%23fff' d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cpath fill='%23000' d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
   </head>
   <body>
     <div id="stage" aria-hidden="true"><canvas id="view"></canvas></div>
@@ -17,7 +17,6 @@
 
     <header class="hud hud-top" id="hud-top">
       <a class="brand" href="#" id="brand" aria-label="{{site.cabin.brand}} — reset view">
-        <span data-icon="monogram" aria-hidden="true"></span>
         <span class="brand-text">{{site.cabin.brand}}</span>
       </a>
       <p class="hint-tip" id="hint-tip"></p>
@@ -32,6 +31,7 @@
         <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Cabin sound: off" title="Cabin sound (off)"><span data-icon="soundOff"></span></button>
         <button class="icon-btn" id="btn-light" type="button" aria-pressed="true" aria-label="Reading light: on" title="Reading light"><span data-icon="bulb"></span></button>
         <button class="icon-btn" id="btn-sky" type="button" aria-label="Outside: Clear night. Change the view outside" title="Change the view outside (O)"><span data-icon="sky"></span></button>
+        <button class="icon-btn" id="btn-aisle" type="button" aria-pressed="false" aria-label="Stand in the aisle" title="Stand in the aisle (V)"><span data-icon="aisle"></span></button>
       </div>
       <div class="hud-center">
         <p class="status" id="status" role="status" aria-live="polite"></p>

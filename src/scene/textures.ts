@@ -187,24 +187,30 @@ export const tex = {
   }),
   /** Overhead PSU sign module: no-smoking (always lit) + fasten-seatbelt (lit when `belt`). */
   psuSign: (belt = false) => cached(belt ? 'psu-belt' : 'psu', () => {
-    const { c, g } = canvas(64, 32);
-    g.fillStyle = '#000'; g.fillRect(0, 0, 64, 32);
-    g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 2;
+    const { c, g } = canvas(128, 64);
+    g.fillStyle = '#000'; g.fillRect(0, 0, 128, 64);
+    g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineCap = 'round';
     // no-smoking: circle + slash + cigarette
-    g.beginPath(); g.arc(16, 16, 10, 0, Math.PI * 2); g.stroke();
-    g.fillRect(9, 15, 12, 3);
-    g.beginPath(); g.moveTo(9, 9); g.lineTo(23, 23); g.stroke();
-    // seatbelt: buckle. Unlit it is a faint grey pictogram; lit it glows amber in a lit box,
-    // so it reads at a glance from the seat (and the bloom pass gives it a halo)
+    g.lineWidth = 4;
+    g.beginPath(); g.arc(32, 32, 20, 0, Math.PI * 2); g.stroke();
+    g.fillRect(18, 30, 22, 6); g.fillRect(41, 30, 4, 6);
+    g.beginPath(); g.moveTo(18, 18); g.lineTo(46, 46); g.stroke();
+    // fasten seatbelt: a buckled lap belt, the symbol on Boeing passenger service units.
+    // Unlit it is a faint grey; lit it glows amber in a lit box (the bloom pass adds a halo)
     if (belt) {
-      g.fillStyle = '#3a2200'; g.fillRect(33, 6, 29, 20);
-      g.strokeStyle = '#ffb02e'; g.lineWidth = 1; g.strokeRect(33.5, 6.5, 28, 19);
+      g.fillStyle = '#3a2200'; g.fillRect(66, 8, 58, 48);
+      g.strokeStyle = '#ffb02e'; g.lineWidth = 2; g.strokeRect(67, 9, 56, 46);
     }
     const ink = belt ? '#ffc04a' : '#2a2a2a';
-    g.lineWidth = 2; g.strokeStyle = ink; g.fillStyle = ink;
-    g.strokeRect(38, 11, 18, 10);
-    g.fillRect(34, 15, 4, 2); g.fillRect(56, 15, 4, 2);
-    g.fillRect(45, 13, 4, 6);
+    g.strokeStyle = ink; g.fillStyle = ink; g.lineCap = 'butt';
+    // the two halves of the strap, sweeping up like a belt lying open across a lap
+    g.lineWidth = 9;
+    g.beginPath(); g.moveTo(72, 14); g.quadraticCurveTo(74, 34, 87, 34); g.stroke();
+    g.beginPath(); g.moveTo(118, 14); g.quadraticCurveTo(116, 34, 103, 34); g.stroke();
+    // the buckle: a rounded frame with the latch plate across it
+    g.lineWidth = 3;
+    g.beginPath(); g.roundRect(86.5, 25.5, 17, 17, 3); g.stroke();
+    g.fillRect(90, 31, 10, 6);
     return toTexture(c, false, false);
   }),
 };

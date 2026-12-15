@@ -34,7 +34,6 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .hint > span:first-child { transition: opacity 1.2s ease; }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); opacity: .86; }
-.brand [data-icon] { width: 20px; height: 20px; }
 .brand-text { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
 .brand:hover { opacity: 1; }
 
@@ -87,7 +86,7 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 @media (max-width: 640px) {
   .hud { padding: 12px 14px; }
   .hud-links { gap: 14px; }
-  .brand-text { display: none; }
+  .brand { display: none; }
   .hint { font-size: 10px; letter-spacing: .08em; white-space: normal; text-align: center; max-width: 60vw; }
   .hud-center { bottom: 64px; }
 }

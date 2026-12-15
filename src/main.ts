@@ -51,18 +51,21 @@ const frameEl = $<HTMLElement>('pf-frame');
  * The page as a transform of the laptop screen: scaled to the screen's width, centred on it,
  * and cropped to its height, so it looks like the screen itself coming toward you.
  */
+/** the framed window's own shape: rounded, or square when the green button has it filling the screen */
+const fullClip = () => `inset(0px 0px 0px 0px round ${document.body.classList.contains('pf-max') ? 0 : 11}px)`;
 function screenPose(): Keyframe | null {
   const s = laptopScreenRect?.();
   if (!s) return null;
   const f = portfolioEl.getBoundingClientRect();
   if (f.width < 50 || f.height < 50) return null;
-  const k = (s.r - s.l) / f.width;
-  const sh = s.b - s.t;
-  const cropY = Math.max(0, (f.height - sh / k) / 2);
-  const tx = s.l - f.left, ty = (s.t + s.b) / 2 - f.top - (f.height / 2) * k;
+  // the whole window, title bar and all, fits inside the laptop screen (like a window
+  // opening on it), centred, with a little of the screen showing around it
+  const sw = s.r - s.l, sh = s.b - s.t;
+  const k = Math.min(sw / f.width, sh / f.height) * 0.9;
+  const tx = s.l + (sw - f.width * k) / 2 - f.left, ty = s.t + (sh - f.height * k) / 2 - f.top;
   return {
     transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`,
-    clipPath: `inset(${cropY.toFixed(1)}px 0px ${cropY.toFixed(1)}px 0px round ${(6 / k).toFixed(1)}px)`,
+    clipPath: `inset(0px 0px 0px 0px round ${(4 / k).toFixed(1)}px)`,
   };
 }
 
@@ -100,7 +103,7 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
         { ...from, opacity: 0 },
         { ...from, opacity: 1, offset: 0.12 },
         { ...from, opacity: 1, offset: 0.2, easing: 'cubic-bezier(.3, 0, .15, 1)' },
-        { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1 },
+        { transform: 'none', clipPath: fullClip(), opacity: 1 },
       ], { duration: D });
       pixelSteps(px, a, D, [[0, 24], [0.46, 12], [0.6, 6], [0.73, 3], [0.86, 0]]);
       a.onfinish = a.oncancel = () => { zooming = false; };
@@ -151,7 +154,7 @@ function closePortfolio() {
     const D = 760;
     const px = makePixels(0);
     const a = portfolioEl.animate([
-      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, easing: 'cubic-bezier(.6, 0, .4, 1)' },
+      { transform: 'none', clipPath: fullClip(), opacity: 1, easing: 'cubic-bezier(.6, 0, .4, 1)' },
       { ...to, opacity: 1, offset: 0.82 },
       { ...to, opacity: 0 },
     ], { duration: D });
@@ -478,7 +481,21 @@ function start() {
     else if (k === '[') act('dimmerUp');
     else if (k === ']') act('dimmerDown');
     else if (k === 'o') cycleSky();
+    else if (k === 'v') toggleAisle();
   });
+  // stand up into the aisle and look down the cabin (and sit back down)
+  const aisleBtn = $<HTMLButtonElement>('btn-aisle');
+  const syncAisle = () => {
+    aisleBtn.setAttribute('aria-pressed', String(rig.inAisle));
+    const label = rig.inAisle ? 'Sit back down' : 'Stand in the aisle';
+    aisleBtn.setAttribute('aria-label', label); aisleBtn.title = `${label} (V)`;
+  };
+  const toggleAisle = () => {
+    if (mode !== 'free') unfocus();
+    rig.setAisle(!rig.inAisle);
+    syncAisle();
+  };
+  aisleBtn.addEventListener('click', () => { audio.click('button'); toggleAisle(); });
   $('btn-reset').addEventListener('click', () => { if (mode !== 'free') unfocus(); rig.reset(); });
   $('brand').addEventListener('click', (e) => { e.preventDefault(); if (mode !== 'free') unfocus(); rig.reset(); });
   $('btn-full').addEventListener('click', () => {
@@ -552,6 +569,7 @@ function start() {
       openPortfolio(deepHash, 'first');
     }
     resetBtn.hidden = rig.isHome || mode !== 'free';
+    if ((aisleBtn.getAttribute('aria-pressed') === 'true') !== rig.inAisle) syncAisle();
     document.body.classList.toggle('idle', performance.now() - lastActivity > 7000);
   };
   requestAnimationFrame(loop);

@@ -78,5 +78,10 @@ function macWindowBar(onClose: () => void): HTMLElement {
     if (act === 'close') onClose();
     if (act === 'zoom') document.body.classList.toggle('pf-max');
   });
+  // as on a Mac, double-clicking the empty title bar does the same as the green button
+  bar.addEventListener('dblclick', (e) => {
+    if ((e.target as Element).closest('button, a, .mac-url')) return;
+    document.body.classList.toggle('pf-max');
+  });
   return bar;
 }

@@ -245,8 +245,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   border-radius: 11px; scroll-padding-top: 136px;
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .18), 0 24px 60px -14px rgba(0, 0, 0, .32);
   transition: inset .45s cubic-bezier(.3, 0, .2, 1), border-radius .45s ease; }
-/* green button: zoom the window to (almost) fill the screen */
-body.pf-max .portfolio.framed { --fx: 8px; --ft: 8px; --fb: 62px; }
+/* green button: the window fills the whole screen (back to the cabin from its title bar) */
+body.pf-max .portfolio.framed { --fx: 0px; --ft: 0px; --fb: 0px; border-radius: 0; box-shadow: none; }
+body.pf-max .pf-frame { visibility: hidden; }
 .portfolio.framed > .pf-wrap, .portfolio.framed > .pf-top { transition: none; transform: none; filter: none; }
 .pf-frame { position: fixed; inset: 0; z-index: 9; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   gap: 6px; padding-bottom: max(14px, env(safe-area-inset-bottom)); opacity: 0; transition: opacity .5s ease .25s; }

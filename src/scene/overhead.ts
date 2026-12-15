@@ -72,22 +72,6 @@ function panelTexture(p: PanelSpec): THREE.CanvasTexture {
       g.fillRect(cx + i * 4 - 1, cy + j * 4 - 1, 2, 2);
     }
   }
-  // row / seat placard at each aisle edge (reads upright to a seated passenger looking up)
-  for (const xe of p.aisleEdges) {
-    const inward = xe > (p.x0 + p.x1) / 2 ? -1 : 1;
-    const cx = X(xe + inward * 0.13), cy = Y(p.zRow - 0.16);
-    g.save();
-    g.translate(cx, cy);
-    g.fillStyle = '#e4e0d8'; g.fillRect(-34, -18, 68, 36);
-    g.strokeStyle = '#9a958c'; g.lineWidth = 1.5; g.strokeRect(-34, -18, 68, 36);
-    g.fillStyle = '#2a2a2e';
-    g.font = 'bold 20px system-ui, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(p.row), 0, -4);
-    g.font = 'bold 10px system-ui, sans-serif';
-    g.fillText(p.seats.map((s) => s.letter).join(' '), 0, 12);
-    g.restore();
-  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -111,6 +95,24 @@ function panelMesh(p: PanelSpec, y: number, mats: MatLib): THREE.Mesh {
   m.receiveShadow = true;
   m.name = `psu:${p.row}`;
   return m;
+}
+
+/** a row placard: row number, then the seat letters it serves, as on the bins of a real cabin */
+function placardTexture(row: number, letters: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 48;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#ebe7df'; g.fillRect(0, 0, 128, 48);
+  g.fillStyle = '#26262a'; g.fillRect(0, 0, 50, 48);
+  g.fillStyle = '#f4f1ea'; g.font = 'bold 30px system-ui, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(String(row), 25, 26);
+  g.fillStyle = '#26262a'; g.font = 'bold 19px system-ui, sans-serif';
+  g.fillText(letters, 89, 26);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
 }
 
 function exitTexture(): THREE.CanvasTexture {
@@ -192,6 +194,29 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
       seats: [{ letter: 'D', x: CENTER_TRIPLE.d + 0.05 }, { letter: 'E', x: CENTER_TRIPLE.e }, { letter: 'F', x: CENTER_TRIPLE.f - 0.05 }],
       aisleEdges: [-0.78, 0.78], speakerX: null,
     }, CENTER_BIN_BOTTOM - 0.0004, mats));
+  }
+
+  // ---- row placards on the aisle edge of each bin, angled down toward the aisle so they
+  // read as you walk down it (and, across the aisle, from your seat)
+  const TILT = THREE.MathUtils.degToRad(40);
+  const placardGeo = new THREE.PlaneGeometry(0.13, 0.049);
+  for (const r of ROWS) {
+    const sides: [number, number, number, string][] = [ // edge x, bin bottom, facing (+1: toward +x), letters
+      [outX1, BIN_BOTTOM, 1, 'A B'], [-outX1, BIN_BOTTOM, -1, 'H J'],
+      [-0.78, CENTER_BIN_BOTTOM, -1, 'D E F'], [0.78, CENTER_BIN_BOTTOM, 1, 'D E F'],
+    ];
+    for (const [x, y, face, letters] of sides) {
+      const mat = new THREE.MeshStandardMaterial({ map: placardTexture(r.label, letters), roughness: 0.6,
+        emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0.06 });
+      const m = new THREE.Mesh(placardGeo, mat);
+      // plane faces +z: turn it to face the aisle (±x), then tip its face down
+      m.rotation.order = 'YXZ';
+      m.rotation.y = face * Math.PI / 2;
+      m.rotation.x = TILT;
+      m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);
+      m.name = `placard:${r.label}${letters[0]}`;
+      group.add(m);
+    }
   }
 
   // ---- aisle ceilings: transverse joints aligned with the bin doors, air slots, speakers

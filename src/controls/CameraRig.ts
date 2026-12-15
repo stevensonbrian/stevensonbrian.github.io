@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import { EYE } from '../core/constants';
+import { EYE, FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z } from '../core/constants';
+
+/** where you stand in the left aisle: beside row 10, just behind your seat */
+const AISLE = { x: -1.13, y: 1.6, z: 0.45, zMin: FRONT_BULKHEAD_Z + 0.55, zMax: REAR_BULKHEAD_Z - 0.4 };
 
 const D2R = Math.PI / 180;
 
@@ -38,6 +41,11 @@ export class CameraRig {
   vibration = 1;
   /** 0..1 light chop from the cabin's turbulence episode */
   chop = 0;
+  /** standing in the aisle beside row 10 (look anywhere; lean walks along the aisle) */
+  inAisle = false;
+  private aisleW = 0;
+  walkZ = AISLE.z; private tWalkZ = AISLE.z;
+  private aisleNeck = new THREE.Vector3();
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.03, 40);
@@ -64,7 +72,24 @@ export class CameraRig {
   /** set once the first frame has been drawn, so the initial home snap is instant */
   started = false;
 
+  /** stand up into the aisle (looking forward along it), or sit back down */
+  setAisle(on: boolean) {
+    if (on === this.inAisle) return;
+    this.clearFocus();
+    this.inAisle = on;
+    if (on) {
+      this.tWalkZ = AISLE.z;
+      this.tYaw = 0; this.tPitch = -4; this.tLean = 0;
+    } else {
+      // unwind a full turn so the head turns back the short way, then face the usual view
+      const wrap = (a: number) => ((a + 180) % 360 + 360) % 360 - 180;
+      this.yaw = wrap(this.yaw);
+      this.tYaw = this.home.yaw; this.tPitch = this.home.pitch; this.tLean = this.home.lean;
+    }
+  }
+
   reset(instant = false) {
+    if (this.inAisle) this.setAisle(false);
     this.tYaw = this.home.yaw; this.tPitch = this.home.pitch; this.tLean = this.home.lean;
     this.clearFocus();
     if (instant) { this.yaw = this.tYaw; this.pitch = this.tPitch; this.lean = this.tLean; this.focusW = 0; }
@@ -72,11 +97,19 @@ export class CameraRig {
 
   look(dYaw: number, dPitch: number) {
     if (this.tFocusW > 0.5 && this.focus) return;
-    this.tYaw = THREE.MathUtils.clamp(this.tYaw + dYaw, this.limits.right, this.limits.left);
+    // standing, you can turn all the way round
+    this.tYaw = this.inAisle ? this.tYaw + dYaw : THREE.MathUtils.clamp(this.tYaw + dYaw, this.limits.right, this.limits.left);
     this.tPitch = THREE.MathUtils.clamp(this.tPitch + dPitch, this.limits.down, this.limits.up);
   }
-  leanBy(d: number) { this.tLean = THREE.MathUtils.clamp(this.tLean + d, -0.35, 1); }
+  leanBy(d: number) {
+    if (this.inAisle) {
+      // walk along the aisle, toward where you are facing
+      this.tWalkZ = THREE.MathUtils.clamp(this.tWalkZ - d * 1.8 * Math.cos(this.yaw * D2R), AISLE.zMin, AISLE.zMax);
+      return;
+    }
+    this.tLean = THREE.MathUtils.clamp(this.tLean + d, -0.35, 1); }
   lookAtAngles(yaw: number, pitch: number, lean?: number) {
+    if (this.inAisle) this.setAisle(false);
     this.clearFocus();
     this.tYaw = yaw; this.tPitch = pitch;
     if (lean !== undefined) this.tLean = lean;
@@ -95,7 +128,7 @@ export class CameraRig {
   get focusProgress() { return this.focusW; }
   get focusing() { return this.tFocusW > 0.5; }
   get isHome() {
-    return Math.abs(this.tYaw - this.home.yaw) < 0.5 && Math.abs(this.tPitch - this.home.pitch) < 0.5 && Math.abs(this.tLean) < 0.02 && this.tFocusW === 0;
+    return !this.inAisle && Math.abs(this.tYaw - this.home.yaw) < 0.5 && Math.abs(this.tPitch - this.home.pitch) < 0.5 && Math.abs(this.tLean) < 0.02 && this.tFocusW === 0;
   }
 
   update(dt: number) {
@@ -119,6 +152,18 @@ export class CameraRig {
     this.neck.y += 0.02 * turn;
     this.neck.y -= Math.max(0, this.lean) * 0.07 * (0.5 + 0.5 * Math.max(0, -Math.sin(this.pitch * D2R)));
     this.neck.clamp(this.headMin, this.headMax);
+    // standing in the aisle: the neck rises out of the seat and over to the aisle (a slow,
+    // stand-up pace), then follows the walk along it
+    this.aisleW += ((this.inAisle ? 1 : 0) - this.aisleW) * (1 - Math.exp(-dt * (this.reducedMotion ? 12 : 2.4)));
+    if (Math.abs(this.aisleW - (this.inAisle ? 1 : 0)) < 0.001) this.aisleW = this.inAisle ? 1 : 0;
+    this.walkZ += (this.tWalkZ - this.walkZ) * (1 - Math.exp(-dt * 3));
+    if (this.aisleW > 0) {
+      const a = smooth(this.aisleW);
+      this.aisleNeck.set(AISLE.x, AISLE.y - 0.1, this.walkZ + 0.085);
+      this.neck.lerp(this.aisleNeck, a);
+      // rise a little more in the middle of the move, clearing the seat beside you
+      this.neck.y += Math.sin(Math.PI * a) * 0.08;
+    }
     this.freePos.copy(this.eyeOffset).applyQuaternion(this.freeQ).add(this.neck);
 
     // subtle airframe vibration + rare soft turbulence
@@ -159,7 +204,7 @@ export class CameraRig {
   /** When leaving a focus, start the free head from where the focus left the view. */
   adoptCurrentView() {
     const e = new THREE.Euler().setFromQuaternion(this.camera.quaternion, 'YXZ');
-    this.yaw = this.tYaw = THREE.MathUtils.clamp(e.y / D2R, this.limits.right, this.limits.left);
+    this.yaw = this.tYaw = this.inAisle ? e.y / D2R : THREE.MathUtils.clamp(e.y / D2R, this.limits.right, this.limits.left);
     this.pitch = this.tPitch = THREE.MathUtils.clamp(e.x / D2R, this.limits.down, this.limits.up);
   }
 }
