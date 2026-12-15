@@ -3,7 +3,7 @@ import { Batcher, M, MIRROR_X } from './geom';
 import type { MatLib } from './materials';
 import { liningX, archY, ARCH_HALF } from './cabin';
 import {
-  ROWS, PITCH, LEFT_PAIR, CENTER_TRIPLE, BIN_BOTTOM, CENTER_BIN_BOTTOM, SIDEWALL_TOP,
+  ROWS, PITCH, LEFT_PAIR, CENTER_TRIPLE, BIN_BOTTOM, CENTER_BIN_BOTTOM, PSU_OUTBOARD_X,
   FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z,
 } from '../core/constants';
 
@@ -143,12 +143,36 @@ function archJoint(z: number, halfW: number, x0: number, x1: number): THREE.Buff
   return g;
 }
 
+/**
+ * A transverse ceiling rib following the arch: a shallow box section (width 2*halfW along z,
+ * hanging `depth` below the ceiling) from x0 to x1, flat-shaded.
+ */
+function archRib(z: number, halfW: number, depth: number, x0: number, x1: number): THREE.BufferGeometry {
+  const n = 18, pos: number[] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[]) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+  const at = (x: number, dy: number, dz: number) => [x, archY(x) + dy, z + dz];
+  for (let i = 0; i < n; i++) {
+    const xa = x0 + ((x1 - x0) * i) / n, xb = x0 + ((x1 - x0) * (i + 1)) / n;
+    quad(at(xa, -depth, -halfW), at(xb, -depth, -halfW), at(xb, -depth, halfW), at(xa, -depth, halfW)); // underside
+    quad(at(xa, 0.002, -halfW), at(xb, 0.002, -halfW), at(xb, -depth, -halfW), at(xa, -depth, -halfW)); // fore face
+    quad(at(xa, -depth, halfW), at(xb, -depth, halfW), at(xb, 0.002, halfW), at(xa, 0.002, halfW)); // aft face
+  }
+  for (const [x, sgn] of [[x0, -1], [x1, 1]] as const) {
+    const a = at(x, 0.002, -halfW), b = at(x, -depth, -halfW), c = at(x, -depth, halfW), d = at(x, 0.002, halfW);
+    if (sgn < 0) quad(a, b, c, d); else quad(d, c, b, a);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial: THREE.MeshStandardMaterial } {
   const group = new THREE.Group();
   group.name = 'overhead';
 
   // ---- PSU panels
-  const outX0 = liningX(SIDEWALL_TOP) + 0.07, outX1 = -1.5;
+  const outX0 = PSU_OUTBOARD_X + 0.01, outX1 = -1.5;
   for (const r of ROWS) {
     // left outboard (A B): aisle at the high-x edge
     group.add(panelMesh({
@@ -172,6 +196,27 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
 
   // ---- aisle ceilings: transverse joints aligned with the bin doors, air slots, speakers
   const B = new Batcher();
+  // ---- PSU relief: raised oxygen-mask doors, module seams, and a rounded lip rail along each aisle edge
+  for (const r of ROWS) {
+    const doors: [number, number, number][] = [ // x0, x1, y of the panel
+      [LEFT_PAIR.a + 0.07 - 0.12, LEFT_PAIR.b - 0.02 + 0.12, BIN_BOTTOM],
+      [-(LEFT_PAIR.b - 0.02) - 0.12, -(LEFT_PAIR.a + 0.07) + 0.12, BIN_BOTTOM],
+      [CENTER_TRIPLE.d + 0.05 - 0.12, CENTER_TRIPLE.f - 0.05 + 0.12, CENTER_BIN_BOTTOM],
+    ];
+    for (const [x0, x1, y] of doors) {
+      B.add('psu', new THREE.BoxGeometry(x1 - x0, 0.005, 0.24), M.t((x0 + x1) / 2, y - 0.0028, r.z + 0.14));
+      B.add('psuDark', new THREE.BoxGeometry(0.08, 0.003, 0.012), M.t((x0 + x1) / 2, y - 0.0055, r.z + 0.035));
+    }
+    // seam between PSU modules: a shallow dark channel
+    const zs = r.z - 0.6;
+    B.add('psuDark', new THREE.BoxGeometry(outX1 - outX0, 0.003, 0.008), M.t((outX0 + outX1) / 2, BIN_BOTTOM - 0.0015, zs));
+    B.add('psuDark', new THREE.BoxGeometry(outX1 - outX0, 0.003, 0.008), M.t(-(outX0 + outX1) / 2, BIN_BOTTOM - 0.0015, zs));
+    B.add('psuDark', new THREE.BoxGeometry(1.56, 0.003, 0.008), M.t(0, CENTER_BIN_BOTTOM - 0.0015, zs));
+  }
+  for (const [x, y] of [[outX1, BIN_BOTTOM], [-outX1, BIN_BOTTOM], [-0.78, CENTER_BIN_BOTTOM], [0.78, CENTER_BIN_BOTTOM]] as const) {
+    const rail = new THREE.CylinderGeometry(0.016, 0.016, Z1 - Z0 - 0.02, 10).rotateX(Math.PI / 2);
+    B.add('bin', rail, M.t(x, y - 0.006, (Z0 + Z1) / 2));
+  }
   const binLen = PITCH * 1.25;
   for (let z = Z0 + binLen; z < Z1 - 0.1; z += binLen) {
     for (const s of [-1, 1]) {
@@ -190,9 +235,35 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
       B.add('psuDark', new THREE.CylinderGeometry(0.034, 0.034, 0.003, 18), M.t(s * 1.12, archY(1.12) - 0.0085, z));
     }
   }
+  // ---- relief: ribs at every bin joint, edge mouldings framing coffers between them, and a
+  // recessed downlight in each coffer (the arch was a single smooth sheet before)
+  const ribX0 = -1.54, ribX1 = -0.64;
+  const ribZs: number[] = [];
+  for (let z = Z0 + binLen; z < Z1 - 0.1; z += binLen) ribZs.push(z);
+  for (const s of [-1, 1]) {
+    const mir = s > 0 ? MIRROR_X : undefined;
+    for (const z of ribZs) B.add('bin', archRib(z, 0.035, 0.022, ribX0, ribX1), mir);
+    // longitudinal mouldings at both coffer edges
+    for (const x of [ribX0 + 0.02, ribX1 - 0.02]) {
+      B.add('bin', new THREE.BoxGeometry(0.035, 0.014, Z1 - Z0 - 0.04), M.t(s * x, archY(x) - 0.007, (Z0 + Z1) / 2));
+    }
+    // downlights between ribs, skipping the coffers that hold a speaker puck
+    const cuts = [Z0, ...ribZs, Z1];
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const zc = (cuts[i] + cuts[i + 1]) / 2;
+      if (cuts[i + 1] - cuts[i] < 0.5) continue;
+      let nearPuck = false;
+      for (let zp = Z0 + 0.9; zp < Z1 - 0.3; zp += 2.4) if (Math.abs(zp - zc) < 0.35) nearPuck = true;
+      const x = 1.12, y = archY(x);
+      B.add('psu', new THREE.CylinderGeometry(0.05, 0.05, 0.006, 20), M.t(s * x, y - 0.003, nearPuck ? zc + 0.32 : zc));
+      B.add('psuDark', new THREE.CylinderGeometry(0.036, 0.03, 0.012, 20), M.t(s * x, y - 0.006, nearPuck ? zc + 0.32 : zc));
+      B.add('downlight', new THREE.CircleGeometry(0.022, 16).rotateX(Math.PI / 2), M.t(s * x, y - 0.0125, nearPuck ? zc + 0.32 : zc));
+    }
+  }
   // the outboard wall strip behind the bins is never seen; keep liningX referenced for clarity
   void liningX;
-  group.add(B.build(mats as unknown as Record<string, THREE.Material>));
+  const downlight = new THREE.MeshStandardMaterial({ color: '#000000', emissive: new THREE.Color('#ffd9b0'), emissiveIntensity: 1.4 });
+  group.add(B.build({ ...(mats as unknown as Record<string, THREE.Material>), downlight }));
 
   // ---- EXIT signs on the forward class divider, above each aisle curtain (facing aft)
   const exitMaterial = new THREE.MeshStandardMaterial({

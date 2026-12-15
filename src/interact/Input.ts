@@ -11,8 +11,9 @@ export interface InputHandlers {
 
 /**
  * Pointer / touch / wheel / keyboard input for the seated head.
- * Drag to look (no pointer lock), wheel or pinch to lean, arrows + W/S,
- * Escape/Home to reset. A press that does not travel counts as a click.
+ * Drag (or two-finger swipe on a trackpad) to look, no pointer lock; mouse wheel
+ * or pinch to lean; arrows + W/S; Escape/Home to reset. A press that does not
+ * travel counts as a click. Hover picking is coalesced to one raycast per frame.
  */
 export class Input {
   private down = new Map<number, { x: number; y: number; sx: number; sy: number }>();
@@ -20,6 +21,9 @@ export class Input {
   private pinchDist = 0;
   private keys = new Set<string>();
   enabled = true;
+  private hoverPending: { x: number; y: number } | null = null;
+  private trackpadUntil = 0;
+  private ndcV = new THREE.Vector2();
 
   constructor(private el: HTMLElement, private rig: CameraRig, private h: InputHandlers) {
     el.addEventListener('pointerdown', this.onDown);
@@ -33,9 +37,9 @@ export class Input {
     el.addEventListener('pointerleave', () => this.h.onHover(null, 0, 0));
   }
 
-  private ndc(x: number, y: number) {
+  private ndc(x: number, y: number, out = new THREE.Vector2()) {
     const r = this.el.getBoundingClientRect();
-    return new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    return out.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
   }
 
   /** degrees of rotation per CSS pixel, matched to the field of view */
@@ -57,7 +61,8 @@ export class Input {
     if (!this.enabled) return;
     const p = this.down.get(e.pointerId);
     if (!p) {
-      if (e.target === this.el) this.h.onHover(this.ndc(e.clientX, e.clientY), e.clientX, e.clientY);
+      // many mice report several hundred moves a second: pick once per frame instead
+      if (e.target === this.el) this.hoverPending = { x: e.clientX, y: e.clientY };
       return;
     }
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -90,8 +95,23 @@ export class Input {
   private onWheel = (e: WheelEvent) => {
     if (!this.enabled) return;
     e.preventDefault();
-    const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    this.rig.leanBy(-d * 0.0016);
+    const px = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    const dx = e.deltaX * px, dy = e.deltaY * px;
+    // pinch on a trackpad arrives as a ctrl+wheel: lean
+    if (e.ctrlKey) { this.rig.leanBy(-dy * 0.006); this.h.onActivity(); return; }
+    // a mouse wheel moves in coarse integer notches with no sideways part; a trackpad swipe
+    // sends fine (often fractional) deltas, frequently sideways too. Once a swipe is seen,
+    // keep treating the gesture as a trackpad for a moment so it never flips mid-swipe.
+    const now = performance.now();
+    const notch = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+    if (!notch || now < this.trackpadUntil) {
+      this.trackpadUntil = now + 350;
+      const s = this.sens * 0.8;
+      this.rig.look(-dx * s, -dy * s);
+      this.h.onHover(null, 0, 0);
+    } else {
+      this.rig.leanBy(-dy * 0.0016);
+    }
     this.h.onActivity();
   };
 
@@ -110,6 +130,11 @@ export class Input {
   };
 
   update(dt: number) {
+    if (this.hoverPending && this.enabled && this.down.size === 0) {
+      const { x, y } = this.hoverPending;
+      this.h.onHover(this.ndc(x, y, this.ndcV), x, y);
+    }
+    this.hoverPending = null;
     if (!this.enabled || this.keys.size === 0) return;
     const rate = 70 * dt;
     if (this.keys.has('ArrowLeft')) this.rig.look(rate, 0);

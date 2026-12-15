@@ -83,11 +83,15 @@ export const EYE = { x: LEFT_PAIR.a - 0.03, y: 1.185, z: 0.02 };
 
 /** Overhead */
 export const BIN_BOTTOM = 1.68;
+/** The sidewall curves into the bin underside through a cove that starts just above the windows. */
+export const COVE_LIP_Y = 1.47;
+/** Outboard edge of the flat PSU strip, where the cove meets it. */
+export const PSU_OUTBOARD_X = -2.42;
 export const BIN_INNER_X = 1.42; // |x| of outboard bin door bottom edge
 export const CENTER_BIN_BOTTOM = 1.9;
 export const CENTER_BIN_HALF = 0.9;
 export const CEIL_EDGE_Y = 2.2;
-export const CEIL_APEX_Y = 2.52;
+export const CEIL_APEX_Y = 2.58;
 
 /** Exterior */
 export const CRUISE_ALT = 11000; // m (~36 000 ft)

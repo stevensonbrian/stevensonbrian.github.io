@@ -15,13 +15,16 @@ export function renderPortfolio(el: HTMLElement, onBack: () => void) {
       const target = el.querySelector<HTMLElement>(a.getAttribute('href')!);
       if (!target) return;
       e.preventDefault();
+      if (target instanceof HTMLDetailsElement) target.open = true;
       target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-      const h = target.querySelector<HTMLElement>('h2') ?? target;
+      const h = target.querySelector<HTMLElement>('h2, summary') ?? target;
       h.setAttribute('tabindex', '-1');
       h.focus({ preventScroll: true });
     });
   });
   setupScrollSpy(el);
+  // print every leg expanded
+  addEventListener('beforeprint', () => el.querySelectorAll('details.pf-leg').forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }
 
 export function setupScrollSpy(root: HTMLElement, scroller: Element | null = root) {

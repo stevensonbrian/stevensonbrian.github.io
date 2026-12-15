@@ -277,6 +277,8 @@ interface Look {
   storm: number; rain: number;
   // cabin response
   windowCol: C; windowI: number; keyCol: C; keyLight: number; reflScale: number;
+  /** sunbeams in the cabin air, the warm film grade, and bloom */
+  rays: number; rayCol: C; warm: number; bloom: number;
 }
 const c = (h: string) => new THREE.Color(h);
 const rgb = (r: number, g: number, b: number) => new THREE.Color(r, g, b);
@@ -292,6 +294,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.016, 0.020, 0.040), cloudLit: rgb(0.075, 0.090, 0.135), cloudRim: rgb(0.06, 0.07, 0.10),
     cover: [0.5, 0.8, 2.0], opacity: [0.95, 0.7, 0], storm: 0, rain: 0,
     windowCol: c('#7f97d6'), windowI: 1, keyCol: c('#9fb6ff'), keyLight: 1.25, reflScale: 1,
+    rays: 0.1, rayCol: c('#7f97d6'), warm: 0.12, bloom: 0.4,
   },
   aurora: {
     zen: rgb(0.006, 0.012, 0.030), mid: rgb(0.012, 0.026, 0.050), hor: rgb(0.026, 0.050, 0.070), air: rgb(0.02, 0.05, 0.04),
@@ -301,6 +304,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.012, 0.022, 0.030), cloudLit: rgb(0.05, 0.10, 0.09), cloudRim: rgb(0.03, 0.09, 0.06),
     cover: [0.62, 0.9, 2.0], opacity: [0.85, 0.5, 0], storm: 0, rain: 0,
     windowCol: c('#6fd6a6'), windowI: 1.15, keyCol: c('#8fd8c0'), keyLight: 0.8, reflScale: 1,
+    rays: 0.1, rayCol: c('#6fd6a6'), warm: 0.1, bloom: 0.42,
   },
   sunset: {
     zen: rgb(0.06, 0.08, 0.20), mid: rgb(0.30, 0.20, 0.30), hor: rgb(0.95, 0.42, 0.18), air: rgb(0.35, 0.12, 0.05),
@@ -310,6 +314,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.16, 0.09, 0.14), cloudLit: rgb(0.95, 0.52, 0.30), cloudRim: rgb(1.0, 0.55, 0.25),
     cover: [0.5, 0.78, 2.0], opacity: [0.95, 0.75, 0], storm: 0, rain: 0,
     windowCol: c('#ff9a52'), windowI: 3.2, keyCol: c('#ff9d5c'), keyLight: 3.2, reflScale: 0.6,
+    rays: 1, rayCol: rgb(1.0, 0.5, 0.2), warm: 1, bloom: 0.56,
   },
   storm: {
     zen: rgb(0.008, 0.010, 0.016), mid: rgb(0.014, 0.017, 0.026), hor: rgb(0.025, 0.028, 0.040), air: rgb(0.006, 0.008, 0.012),
@@ -319,6 +324,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.024, 0.026, 0.036), cloudLit: rgb(0.085, 0.09, 0.115), cloudRim: rgb(0.03, 0.032, 0.042),
     cover: [0.2, 0.45, 0.35], opacity: [1.0, 0.9, 1.0], storm: 1, rain: 1,
     windowCol: c('#8a96b8'), windowI: 0.45, keyCol: c('#aab4d6'), keyLight: 0.35, reflScale: 1.3,
+    rays: 0, rayCol: c('#8a96b8'), warm: 0, bloom: 0.38,
   },
   day: {
     zen: rgb(0.10, 0.25, 0.75), mid: rgb(0.25, 0.48, 0.95), hor: rgb(0.62, 0.76, 0.98), air: rgb(0.10, 0.12, 0.14),
@@ -328,6 +334,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.50, 0.56, 0.68), cloudLit: rgb(1.15, 1.15, 1.12), cloudRim: rgb(0.4, 0.4, 0.4),
     cover: [0.38, 0.78, 2.0], opacity: [1.0, 0.8, 0], storm: 0, rain: 0,
     windowCol: c('#cfe0ff'), windowI: 7.5, keyCol: c('#fff2dc'), keyLight: 5.5, reflScale: 0.25,
+    rays: 0.45, rayCol: rgb(1.0, 0.94, 0.82), warm: 0.4, bloom: 0.45,
   },
 };
 

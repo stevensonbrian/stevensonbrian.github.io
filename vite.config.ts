@@ -12,7 +12,7 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
  * recruiters) and a <noscript> fallback inside the immersive page.
  */
 function staticPortfolio(): Plugin {
-  const css = () => readFileSync(here('./src/style.css'), 'utf8') + '\n' + readFileSync(here('./src/ui/portfolio.css'), 'utf8');
+  const css = () => readFileSync(here('./src/fonts.css'), 'utf8') + '\n' + readFileSync(here('./src/style.css'), 'utf8') + '\n' + readFileSync(here('./src/ui/portfolio.css'), 'utf8');
   const page = () => `<!doctype html>
 <html lang="en">
 <head>
@@ -27,6 +27,11 @@ function staticPortfolio(): Plugin {
 <main class="portfolio" id="portfolio" aria-labelledby="pf-name">
 ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', assetBase: '../' })}
 </main>
+<script>
+/* a route stop or deep link opens the leg it points at */
+(function () { function open() { var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; }
+  addEventListener('hashchange', open); open(); })();
+</script>
 </body>
 </html>`;
   return {

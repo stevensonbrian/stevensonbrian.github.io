@@ -3,7 +3,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { MOON_DIR } from './exterior';
 import { liningX, WIN, liningPoint } from './cabin';
 import {
-  SIDEWALL_TOP, FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z, WINDOW_ZS, WINDOW_CY, WINDOW_Z0, CENTER_BIN_HALF, TRAY_TOP,
+  COVE_LIP_Y, FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z, WINDOW_ZS, WINDOW_CY, WINDOW_Z0, CENTER_BIN_HALF, TRAY_TOP,
 } from '../core/constants';
 
 /**
@@ -11,6 +11,8 @@ import {
  * Intensities are in three.js physical units; the pixel pipeline's exposure
  * maps them to the display.
  */
+const FLASH_COL = new THREE.Color('#c8d4ff');
+
 export class Lighting {
   readonly group = new THREE.Group();
   readonly reading: THREE.SpotLight;
@@ -97,8 +99,8 @@ export class Lighting {
     const amber = new THREE.Color('#ffcfa2');
     for (const s of [-1, 1]) {
       const wash = new THREE.RectAreaLight(amber, 7, L, 0.05);
-      wash.position.set(s * (-liningX(SIDEWALL_TOP) - 0.2), SIDEWALL_TOP - 0.02, zc);
-      wash.lookAt(s * (-liningX(SIDEWALL_TOP) + 0.25), 0.75, zc);
+      wash.position.set(s * (-liningX(COVE_LIP_Y) - 0.12), COVE_LIP_Y - 0.03, zc);
+      wash.lookAt(s * (-liningX(COVE_LIP_Y) + 0.25), 0.75, zc);
       this.coves.push(wash);
       const up = new THREE.RectAreaLight(new THREE.Color('#ffc996'), 22, L, 0.06);
       up.position.set(s * 1.58, 2.18, zc);
@@ -156,7 +158,7 @@ export class Lighting {
     this.moon.intensity += fl * 2.5 * (0.25 + 0.75 * this.windowLevel);
     for (const w of this.windowFill) {
       const lvl = w.userData.ours ? this.windowLevel : 1;
-      w.color.copy(this.outside.windowCol).lerp(new THREE.Color('#c8d4ff'), Math.min(1, fl));
+      w.color.copy(this.outside.windowCol).lerp(FLASH_COL, Math.min(1, fl));
       w.intensity = w.userData.base * (moonIntensity * this.outside.windowI + fl * 6) * lvl;
     }
   }

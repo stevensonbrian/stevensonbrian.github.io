@@ -1,6 +1,6 @@
-# Midnight Flight
+# Brian Stevenson — interactive portfolio
 
-An interactive pixel-art portfolio: a window seat (10A) in a Boeing 787-9 premium-economy cabin, around 2 AM on an overnight Houston → London flight.
+An interactive pixel-art portfolio: a window seat (10A) in a Boeing 787-9 premium-economy cabin, on a Phoenix → Los Angeles → Manila trip, somewhere over the Pacific on the second leg.
 
 Built with Three.js, TypeScript, Vite and custom GLSL. The scene renders at a low internal resolution (about 640×360), then scales up by whole pixels. A plain-HTML version of the portfolio is always available for recruiters at `/portfolio/`.
 

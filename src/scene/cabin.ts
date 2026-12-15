@@ -7,7 +7,7 @@ import { tex } from './textures';
 import {
   LINING_R as R, LINING_YC as YC, DADO_X, DADO_TOP, SIDEWALL_BOTTOM, SIDEWALL_TOP,
   WINDOW_ZS, WINDOW_PITCH, WINDOW_CY, WINDOW_Z0, FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z,
-  BIN_BOTTOM, BIN_INNER_X, CENTER_BIN_BOTTOM, CENTER_BIN_HALF, CEIL_EDGE_Y, CEIL_APEX_Y,
+  BIN_BOTTOM, COVE_LIP_Y, PSU_OUTBOARD_X, BIN_INNER_X, CENTER_BIN_BOTTOM, CENTER_BIN_HALF, CEIL_EDGE_Y, CEIL_APEX_Y,
   ROWS, LEFT_PAIR, CENTER_TRIPLE, PITCH,
 } from '../core/constants';
 
@@ -138,12 +138,32 @@ export function buildCabin(mats: MatLib): CabinBuild {
     side.add('seal', loft([ringD, ringE, ringF], true));
   }
 
+  // Plain sidewall between the bulkheads and the first/last window bay (otherwise the
+  // exterior shows through the gap there)
+  {
+    const prof: THREE.Vector2[] = [];
+    for (let i = 0; i <= 10; i++) { const y = SIDEWALL_BOTTOM + ((SIDEWALL_TOP - SIDEWALL_BOTTOM) * i) / 10; prof.push(v2(liningX(y), y)); }
+    const first = WINDOW_ZS[0] - bayHalf, last = WINDOW_ZS[WINDOW_ZS.length - 1] + bayHalf;
+    if (first > Z0 + 0.001) side.add('lining', sweepZ(prof, Z0, first + 0.002, true));
+    if (last < Z1 - 0.001) side.add('lining', sweepZ(prof, last - 0.002, Z1, true));
+  }
+
   // Strip of lining above/below bays is covered by the bay panels; add a thin
   // sill ledge where the sidewall meets the bins (cove for the window wash light)
   {
-    const yTop = SIDEWALL_TOP;
-    const prof = [v2(liningX(yTop) , yTop), v2(liningX(yTop) + 0.07, yTop - 0.012), v2(liningX(yTop) + 0.075, yTop + 0.005)];
-    side.add('liningShade', sweepZ(prof, Z0, Z1));
+    // a slim lip just above the windows hides the wash light; above it the wall sweeps round
+    // into the bin underside in one curve (quadratic Bezier, tangent to the lining at the bottom
+    // and to the PSU strip at the top) instead of meeting it in a hard corner
+    const y0 = COVE_LIP_Y, x0 = liningX(y0);
+    const lip = [v2(x0, y0), v2(x0 + 0.05, y0 - 0.012), v2(x0 + 0.06, y0 + 0.004), v2(x0 + 0.03, y0 + 0.01)];
+    side.add('liningShade', sweepZ(lip, Z0, Z1));
+    const A = v2(x0 + 0.03, y0 + 0.01), C = v2(liningX(BIN_BOTTOM) + 0.01, BIN_BOTTOM), B = v2(PSU_OUTBOARD_X, BIN_BOTTOM - 0.0005);
+    const cove: THREE.Vector2[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14, u = 1 - t;
+      cove.push(v2(u * u * A.x + 2 * u * t * C.x + t * t * B.x, u * u * A.y + 2 * u * t * C.y + t * t * B.y));
+    }
+    side.add('coveGlow', sweepZ(cove, Z0, Z1, true));
   }
 
   // Outboard bins: door profile swept per door segment, PSU rail underneath.
@@ -169,12 +189,12 @@ export function buildCabin(mats: MatLib): CabinBuild {
   // Dark backing visible through the door seams
   side.add('binSeam', sweepZ([v2(-1.56, BIN_BOTTOM + 0.02), v2(-1.47, BIN_BOTTOM + 0.3), v2(-1.58, 2.1)], Z0, Z1, true));
   // Bin underside / PSU rail
-  side.add('psu', sweepZ([v2(liningX(SIDEWALL_TOP) + 0.07, BIN_BOTTOM - 0.0), v2(-1.5, BIN_BOTTOM)], Z0, Z1));
+  side.add('psu', sweepZ([v2(PSU_OUTBOARD_X - 0.02, BIN_BOTTOM - 0.0), v2(-1.5, BIN_BOTTOM)], Z0, Z1));
 
   // Cove light strips (emissive) - under-bin window wash + bin-top ceiling uplight
   const coveWash = new THREE.MeshStandardMaterial({ color: '#000000', emissive: new THREE.Color('#ffc890'), emissiveIntensity: 1.2 });
   const coveUp = new THREE.MeshStandardMaterial({ color: '#000000', emissive: new THREE.Color('#ffcf9c'), emissiveIntensity: 1.0 });
-  side.add('coveWash', new THREE.BoxGeometry(0.012, 0.006, Z1 - Z0), M.t(liningX(SIDEWALL_TOP) + 0.06, SIDEWALL_TOP - 0.006, (Z0 + Z1) / 2));
+  side.add('coveWash', new THREE.BoxGeometry(0.012, 0.006, Z1 - Z0), M.t(liningX(COVE_LIP_Y) + 0.05, COVE_LIP_Y - 0.008, (Z0 + Z1) / 2));
   side.add('coveUp', new THREE.BoxGeometry(0.03, 0.004, Z1 - Z0), M.t(-1.58, 2.165, (Z0 + Z1) / 2));
 
   // Ceiling arch (left half; mirrored)
@@ -343,7 +363,18 @@ export function buildCabin(mats: MatLib): CabinBuild {
 
   // ---- assemble: left side batch + mirrored copy for the right
   const pathStrip = new THREE.MeshStandardMaterial({ color: '#2c2e2c', roughness: 0.6, emissive: new THREE.Color('#d6e3c4'), emissiveIntensity: 0.045 });
-  const allMats: Record<string, THREE.Material> = { ...mats, coveWash, coveUp, signs: signMaterial, pathStrip };
+  // the cove above the windows catches a hidden uplight from the lip: same lining material,
+  // plus a warm emission that fades with height
+  const coveGlow = (mats.lining as THREE.MeshStandardMaterial).clone();
+  coveGlow.onBeforeCompile = (sh) => {
+    sh.uniforms.uLipY = { value: COVE_LIP_Y };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWy = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;\nuniform float uLipY;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.78, 0.55) * (0.16 * exp(-max(vWy - uLipY, 0.0) / 0.07) + 0.07 * exp(-max(vWy - uLipY, 0.0) / 0.3));');
+  };
+  coveGlow.customProgramCacheKey = () => 'coveGlow';
+  const allMats: Record<string, THREE.Material> = { ...mats, coveWash, coveUp, signs: signMaterial, pathStrip, coveGlow };
   const sideGroupL = side.build(allMats);
   const mirrored = new Batcher();
   sideGroupL.children.forEach((c) => {

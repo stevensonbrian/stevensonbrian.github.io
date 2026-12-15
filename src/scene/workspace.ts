@@ -254,19 +254,6 @@ export function sleeperBlanket(mat: THREE.Material, pillowMat: THREE.Material, s
   return g;
 }
 
-/** Folded blanket left on the empty seat beside the visitor. */
-export function foldedBlanket(mat: THREE.Material): THREE.Group {
-  const g = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const layer = new THREE.Mesh(rbox(0.34 - i * 0.004, 0.022, 0.26 - i * 0.004, 0.01, 3), mat);
-    layer.position.set(0.01 * i, 0.462 + i * 0.021, -0.27 + i * 0.002);
-    layer.rotation.y = 0.06 + i * 0.015;
-    layer.castShadow = true; layer.receiveShadow = true;
-    g.add(layer);
-  }
-  return g;
-}
-
 /** A small clear water cup on the visitor's drink surface. */
 export function waterCup(): THREE.Group {
   const g = new THREE.Group();

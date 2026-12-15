@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SHAFT_FRAG, shaftUniforms, applyShaftUniforms, type ShaftParams } from './shafts';
 
 /**
  * Low-resolution, art-directed pixel pipeline.
@@ -37,6 +38,8 @@ export interface GradeSettings {
   /** View depth (m) where the darkness falloff begins, and its exponential rate per metre. */
   fadeStart: number;
   fadeRate: number;
+  /** 0..1 warm, slightly lifted film-like grade (strongest at sunset) */
+  warm: number;
 }
 
 const FS_VERT = /* glsl */ `
@@ -112,7 +115,8 @@ const BLUR_FRAG = /* glsl */ `
 
 const COMPOSITE_FRAG = /* glsl */ `
   uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tNormal; uniform sampler2D tAO;
-  uniform sampler2D tBloomA; uniform sampler2D tBloomB;
+  uniform sampler2D tBloomA; uniform sampler2D tBloomB; uniform sampler2D tShafts;
+  uniform float uWarm;
   uniform vec2 uRes; uniform float uNear; uniform float uFar;
   uniform float uExposure; uniform float uBloom; uniform float uLevels; uniform float uDither;
   uniform float uOutline; uniform float uHighlight; uniform float uAO; uniform float uVignette;
@@ -203,6 +207,15 @@ const COMPOSITE_FRAG = /* glsl */ `
     // gentle S-curve for depth
     col = clamp(col, 0.0, 1.0); // (the cubic below goes negative above 1.5 -> hue flips)
     col = col * col * (3.0 - 2.0 * col) * 0.35 + col * 0.65;
+    // ---- sunbeams in the air (half-res ray march, bilinear upsampled), added after the grade so they keep their hue
+    vec2 sp = 1.5 / uRes;
+    vec3 shf = (texture2D(tShafts, vUv).rgb * 2.0 + texture2D(tShafts, vUv + vec2(sp.x, sp.y)).rgb + texture2D(tShafts, vUv + vec2(-sp.x, sp.y)).rgb
+              + texture2D(tShafts, vUv + vec2(sp.x, -sp.y)).rgb + texture2D(tShafts, vUv + vec2(-sp.x, -sp.y)).rgb) / 6.0 * uExposure;
+    col += shf / (1.0 + shf);
+    // warm film: amber mids, lifted violet-brown blacks, a touch softer
+    float lw = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    vec3 warmCol = col * mix(vec3(1.0), vec3(1.10, 0.98, 0.84), smoothstep(0.05, 0.7, lw)) + vec3(0.030, 0.016, 0.034) * (1.0 - lw);
+    col = mix(col, warmCol, uWarm);
     // vignette
     vec2 q = vUv - 0.5; q.x *= uRes.x / uRes.y;
     col *= 1.0 - uVignette * dot(q, q);
@@ -308,8 +321,14 @@ export class PixelPipeline {
   shadowsDirty = true;
   grade: GradeSettings = {
     exposure: 1.5, bloom: 0.4, bloomThreshold: 1.0, levels: 28, dither: 0.85,
-    outline: 0.28, highlight: 0.22, ao: 0.62, vignette: 0.32, fadeStart: 1.0, fadeRate: 0.3,
+    outline: 0.28, highlight: 0.22, ao: 0.62, vignette: 0.32, fadeStart: 1.0, fadeRate: 0.3, warm: 0,
   };
+  /** sunbeam parameters; strength 0 skips the ray march */
+  shafts: ShaftParams | null = null;
+  /** ray-march samples per pixel for the sunbeams (lowered with quality) */
+  shaftSteps = 36;
+  private shaftMat: THREE.ShaderMaterial;
+  private rtShafts!: THREE.WebGLRenderTarget;
   insets: ScreenInset[] = [];
   private tmpM = new THREE.Matrix4();
 
@@ -337,6 +356,12 @@ export class PixelPipeline {
       uNear: { value: 0.03 }, uFar: { value: 40 }, uExposure: { value: 1 }, uBloom: { value: 0.5 },
       uLevels: { value: 30 }, uDither: { value: 1 }, uOutline: { value: 0.3 }, uHighlight: { value: 0.2 },
       uAO: { value: 0.6 }, uVignette: { value: 0.3 }, uFadeStart: { value: 1.2 }, uFadeRate: { value: 0.2 },
+      tShafts: { value: null }, uWarm: { value: 0 },
+    });
+    this.shaftMat = mk(SHAFT_FRAG, {
+      tDepth: { value: null }, uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() },
+      uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, ...shaftUniforms(),
+      uSteps: { value: 36 }, tShadow: { value: null }, uShadowM: { value: new THREE.Matrix4() }, uShadowBias: { value: 0 },
     });
     const insetU = (i: number) => ({
       [`tInset${i}`]: { value: null }, [`uI${i}On`]: { value: new THREE.Vector4() }, [`uI${i}O`]: { value: new THREE.Vector3() },
@@ -372,7 +397,7 @@ export class PixelPipeline {
 
   private allocate() {
     const W = this.lowW, H = this.lowH;
-    for (const t of [this.rtScene, this.rtNormal, this.rtAO, this.rtBrightA, this.rtBlurA, this.rtBrightB, this.rtBlurB, this.rtFinal]) t?.dispose();
+    for (const t of [this.rtShafts, this.rtScene, this.rtNormal, this.rtAO, this.rtBrightA, this.rtBlurA, this.rtBrightB, this.rtBlurB, this.rtFinal]) t?.dispose();
     const depthTexture = new THREE.DepthTexture(W, H);
     depthTexture.type = THREE.UnsignedIntType;
     depthTexture.minFilter = THREE.NearestFilter; depthTexture.magFilter = THREE.NearestFilter;
@@ -383,6 +408,7 @@ export class PixelPipeline {
     this.rtBrightA = rt(hw, hh, { type: THREE.HalfFloatType }); this.rtBlurA = rt(hw, hh, { type: THREE.HalfFloatType });
     this.rtBrightB = rt(qw, qh, { type: THREE.HalfFloatType }); this.rtBlurB = rt(qw, qh, { type: THREE.HalfFloatType });
     this.rtFinal = rt(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    this.rtShafts = rt(hw, hh, { type: THREE.HalfFloatType });
   }
 
   private pass(mat: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null) {
@@ -441,6 +467,19 @@ export class PixelPipeline {
     this.pass(this.brightMat, this.rtBrightB);
     this.blur(this.rtBrightB, this.rtBlurB);
     this.blur(this.rtBrightB, this.rtBlurB);
+    // 5b: sunbeams
+    const sh = this.shafts;
+    const shU = this.shaftMat.uniforms;
+    const shadowTex = sh?.light?.shadow.map?.depthTexture ?? null;
+    if (sh && sh.light && shadowTex && sh.strength > 0.001) {
+      applyShaftUniforms(shU, sh);
+      shU.tShadow.value = shadowTex; shU.uShadowM.value.copy(sh.light.shadow.matrix); shU.uShadowBias.value = sh.light.shadow.bias; shU.uSteps.value = this.shaftSteps;
+      shU.tDepth.value = this.rtScene.depthTexture; shU.uInvProj.value.copy(cam.projectionMatrixInverse);
+      shU.uCamWorld.value.copy(cam.matrixWorld); shU.uTime.value = sh.time; shU.uRes.value.set(this.rtShafts.width, this.rtShafts.height);
+      this.pass(this.shaftMat, this.rtShafts);
+    } else {
+      r.setRenderTarget(this.rtShafts); r.setClearColor(0x000000, 0); r.clear(true, false, false);
+    }
     // 6: composite
     const cu = this.compMat.uniforms;
     cu.tColor.value = this.rtScene.texture; cu.tDepth.value = this.rtScene.depthTexture; cu.tNormal.value = this.rtNormal.texture;
@@ -449,6 +488,7 @@ export class PixelPipeline {
     cu.uExposure.value = g.exposure; cu.uBloom.value = g.bloom; cu.uLevels.value = g.levels; cu.uDither.value = g.dither;
     cu.uOutline.value = g.outline; cu.uHighlight.value = g.highlight; cu.uAO.value = g.ao; cu.uVignette.value = g.vignette;
     cu.uFadeStart.value = g.fadeStart; cu.uFadeRate.value = g.fadeRate;
+    cu.tShafts.value = this.rtShafts.texture; cu.uWarm.value = g.warm;
     this.pass(this.compMat, this.rtFinal);
     // 7: blit with screen insets
     const bu = this.blitMat.uniforms;

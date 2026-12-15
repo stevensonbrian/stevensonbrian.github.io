@@ -71,6 +71,40 @@ export const profile: Profile = {
   ],
   experience: [
     { title: 'Software Engineering Intern (incoming)', org: 'Iridium', when: 'Summer 2027' },
+    {
+      title: 'Logistics Processor', org: 'Nordstrom', where: 'Scottsdale, AZ', when: 'May 2026 – Aug 2026',
+      points: [
+        'Picked, packed, and shipped online customer orders, consistently meeting daily productivity metrics, including units per hour (UPH), packages per hour (PPH), and on-time performance targets for in-store pickup and web orders.',
+        'Received and unloaded freight shipments, verified shipment accuracy, and processed incoming inventory to maintain organized stockroom operations.',
+      ],
+    },
+    {
+      title: 'Stock and Sales Associate', org: 'BYLT Premium Basics', where: 'Scottsdale, AZ', when: 'May 2025 – Aug 2025',
+      points: [
+        'Managed and organized stockroom inventory to streamline daily retail operations.',
+        'Received, sorted, and processed high-volume product shipments.',
+        'Led the training of a new associate on stockroom organization, inventory management, and shipment procedures.',
+        'Assisted customers with product inquiries, styling recommendations, and merchandise retrieval to support sales and customer satisfaction.',
+      ],
+    },
+    {
+      title: 'In-Store Shopper', org: 'Whole Foods Market', where: 'Phoenix, AZ', when: 'Jan 2025 – Jul 2025',
+      points: [
+        'Accurately and efficiently fulfilled online grocery orders, averaging approximately 90 units per hour (UPH).',
+        'Coordinated curbside and in-store order pickups to ensure timely customer service.',
+        'Assisted customers with product inquiries and merchandise location.',
+        'Replenished shelves and rotated inventory based on expiration dates to maintain product freshness.',
+      ],
+    },
+    {
+      title: 'Stockroom Operations Associate', org: 'Kohl’s', where: 'Scottsdale, AZ', when: 'Oct 2024 – Jan 2025',
+      points: [
+        'Processed incoming shipments, organized stockroom inventory, and fulfilled online orders at approximately 40 units per hour (UPH).',
+        'Managed high-volume Amazon returns in a fast-paced retail environment.',
+        'Assisted customers with product inquiries and general customer service needs.',
+        'Replenished merchandise and updated seasonal signage to maintain an organized sales floor.',
+      ],
+    },
   ],
   research: [
     {
@@ -129,7 +163,7 @@ export const profile: Profile = {
       tags: ['C', 'Code Composer Studio', 'TI MSPM0'],
     },
     {
-      title: 'Midnight Flight', when: '2026',
+      title: 'Interactive 3D Portfolio', when: '2026',
       summary: 'This site: a real-time 3D Boeing 787-9 premium-economy cabin modelled in metres and rendered through a custom low-resolution pixel-art pipeline.',
       tags: ['TypeScript', 'Three.js', 'GLSL', 'WebGL2'],
     },

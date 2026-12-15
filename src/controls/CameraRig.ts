@@ -17,7 +17,7 @@ export class CameraRig {
   yaw = 0; pitch = 0; tYaw = 0; tPitch = 0;
   lean = 0; tLean = 0; // -0.35 (sit back) .. 1 (lean in)
   readonly home = { yaw: 9, pitch: -15.5, lean: 0 };
-  readonly limits = { left: 95, right: -88, up: 70, down: -76 };
+  readonly limits = { left: 86, right: -84, up: 70, down: -76 };
   private neck0 = new THREE.Vector3(EYE.x + 0.01, EYE.y - 0.1, EYE.z + 0.085);
   private eyeOffset = new THREE.Vector3(0, 0.1, -0.085);
   private headMin = new THREE.Vector3(-2.52, 0.97, -0.2);
@@ -107,6 +107,10 @@ export class CameraRig {
     const fwd = new THREE.Vector3(-Math.sin(this.yaw * D2R), 0, -Math.cos(this.yaw * D2R));
     const leanAmt = this.lean >= 0 ? this.lean * 0.24 : this.lean * 0.12;
     this.neck.copy(this.neck0).addScaledVector(fwd, leanAmt);
+    // turning far round: sit up and forward out of the headrest wings, as a person would
+    const turn = THREE.MathUtils.smoothstep(Math.abs(this.yaw), 30, 80);
+    this.neck.z -= 0.15 * turn;
+    this.neck.y += 0.02 * turn;
     this.neck.y -= Math.max(0, this.lean) * 0.07 * (0.5 + 0.5 * Math.max(0, -Math.sin(this.pitch * D2R)));
     this.neck.clamp(this.headMin, this.headMax);
     this.freePos.copy(this.eyeOffset).applyQuaternion(this.freeQ).add(this.neck);

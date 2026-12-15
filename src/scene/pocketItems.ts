@@ -54,7 +54,7 @@ function boardingPass() {
     g.fillText('BOARDING PASS', 83, 26);
     g.fillStyle = '#1c1c1f';
     g.font = 'bold 30px system-ui, sans-serif';
-    g.fillText('IAH', 46, 82); g.fillText('LHR', 122, 82);
+    g.fillText('LAX', 46, 82); g.fillText('MNL', 122, 82);
     g.font = '18px system-ui, sans-serif'; g.fillText('→', 84, 80);
     g.font = '11px system-ui, sans-serif'; g.fillStyle = '#56565c';
     g.fillText('SEAT', 46, 108); g.fillText('ROW', 122, 108);

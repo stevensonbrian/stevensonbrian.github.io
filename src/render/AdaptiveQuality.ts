@@ -5,8 +5,9 @@
  * if there is plenty of headroom, so it never oscillates.
  */
 export class AdaptiveQuality {
-  private readonly levels = [360, 300, 240];
-  private i = 0;
+  private readonly levels = [360, 300, 240, 200];
+  // phones and tablets start one step down; they climb back if they keep up
+  private i = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900 ? 1 : 0;
   private ema = 16.7;
   private slowFor = 0;
   private fastFor = 0;

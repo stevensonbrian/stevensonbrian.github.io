@@ -8,7 +8,7 @@ import { TRAY } from './workspace';
  * A single scalar `s` runs 0 (deployed) -> 1 (stowed); every part is a pure
  * function of it, so reversing is just running the same timeline backwards:
  *   1. laptop lid closes
- *   2. laptop and earbud case move onto the folded blanket on the empty seat (10B)
+ *   2. laptop and earbud case move onto the empty seat (10B)
  *   3. the outboard tray leaf folds over onto the inboard leaf
  *   4. the folded pack swings upright about its inboard edge
  *   5. and drops into the centre armrest
@@ -50,8 +50,8 @@ export class TrayMotion {
 
     const pose = (o: THREE.Object3D): Pose => ({ p: o.position.clone(), q: o.quaternion.clone() });
     this.from = { laptop: pose(ws.laptop), earbuds: pose(ws.earbuds) };
-    // resting on top of the folded blanket on 10B (blanket stack top ~0.517 m)
-    const lp = new THREE.Vector3(0.015, 0.5165, -0.27).applyMatrix4(neighbourSeat);
+    // resting on the empty seat cushion of 10B (cushion top ~0.455 m), clear of the belt buckle
+    const lp = new THREE.Vector3(0.03, 0.4555, -0.29).applyMatrix4(neighbourSeat);
     const lq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.085, 0));
     // earbud case on the closed lid, near its front-right corner
     const closedTop = 0.0155 + 0.0049;

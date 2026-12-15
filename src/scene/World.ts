@@ -2,15 +2,18 @@ import * as THREE from 'three';
 import { createMaterials, type MatLib } from './materials';
 import { buildCabin, type CabinBuild } from './cabin';
 import { buildSeats, IFE, type SeatBuild } from './seats';
-import { buildWorkspace, sleeperBlanket, foldedBlanket, type Workspace } from './workspace';
+import { buildWorkspace, sleeperBlanket, type Workspace } from './workspace';
 import { Lighting } from './lighting';
 import { TrayMotion } from './trayMotion';
 import { buildOverhead } from './overhead';
 import { buildPocketItems, type PocketItems } from './pocketItems';
+import { Atmosphere } from './atmosphere';
+import { liningX, WIN } from './cabin';
+import type { ShaftParams } from '../render/shafts';
 import { SAFETY_CARD } from './seats';
 import { Exterior } from './exterior';
-import { IfeScreen, greatCircle, type FlightState } from './screens';
-import { WINDOW_CY, LEFT_PAIR, ARMREST_TOP } from '../core/constants';
+import { IfeScreen, greatCircle, ROUTE_MIN, type FlightState } from './screens';
+import { WINDOW_CY, WINDOW_ZS, WINDOW_PITCH, WINDOW_Z0, LEFT_PAIR, ARMREST_TOP } from '../core/constants';
 import type { ScreenInset } from '../render/PixelPipeline';
 
 export type InteractId = 'laptop' | 'ife' | 'window' | 'dimmerUp' | 'dimmerDown' | 'readingLight' | 'earbuds' | 'tray'
@@ -37,6 +40,18 @@ export class World {
   private flightStart = 0.445;
   private elapsed = 0;
   windowDim = 0; // 0..1, applied smoothly
+  readonly atmosphere = new Atmosphere();
+  /** sunbeams through the port windows, shared by the pipeline's haze pass and the particles */
+  readonly shafts: ShaftParams = {
+    dir: new THREE.Vector3(1, 0, 0), color: new THREE.Color(), strength: 0, ourLevel: 1,
+    wallX: liningX(WINDOW_CY), cy: WINDOW_CY, halfZ: WIN.revealA * 0.95, halfY: WIN.revealB * 0.95,
+    pitch: WINDOW_PITCH, z0: WINDOW_Z0, zMin: WINDOW_ZS[0] - WINDOW_PITCH / 2, zMax: WINDOW_ZS[WINDOW_ZS.length - 1] + WINDOW_PITCH / 2, time: 0, light: null,
+  };
+  private airAmbient = new THREE.Color();
+  private keyDir = new THREE.Vector3();
+  private outsideArgs = { windowCol: new THREE.Color(), windowI: 1, keyCol: new THREE.Color(), keyLight: 1, key: this.keyDir };
+  /** internal pixels per metre at 1 m, set by the app from the pipeline size and fov */
+  pxPerM = 300;
   windowDimTarget = 0;
   private ifeTimer = 0;
   ifeFocus = 0;
@@ -79,7 +94,7 @@ export class World {
     this.ifeLight.rotation.y = Math.PI; // emit along the screen's +z
     this.ifeMesh.add(this.ifeLight);
 
-    // ---- soft goods: sleeping neighbours, a folded blanket beside us, a cup of water
+    // ---- soft goods: sleeping neighbours under blankets (10B beside us stays empty)
     const sleepers = ['10E', '10F', '10H', '10J', '9D', '9E', '9H', '9J', '8B', '8E', '8J', '11D', '11E', '11H', '12F', '12J', '8D'];
     sleepers.forEach((seat, i) => {
       const f = this.seats.seatFrames.get(seat);
@@ -92,10 +107,9 @@ export class World {
     this.pocket = buildPocketItems();
     this.pocket.group.applyMatrix4(this.seats.seatFrames.get('9A')!);
     this.scene.add(this.pocket.group);
+    this.scene.add(this.atmosphere.group);
+    this.shafts.light = this.lights.moon;
 
-    const fb = foldedBlanket(this.mats.blanket);
-    fb.applyMatrix4(this.seats.seatFrames.get('10B')!);
-    this.scene.add(fb);
 
     this.flight = this.computeFlight(this.flightStart);
     this.ife.draw(this.flight);
@@ -168,7 +182,7 @@ export class World {
     const t = this.elapsed;
     return {
       progress: p, altitudeFt: 37000 + Math.round(Math.sin(t * 0.01) * 8) * 1,
-      groundSpeedKt: 489 + Math.sin(t * 0.013) * 3, remainingMin: (1 - p) * 562, outsideC: -56 + Math.sin(t * 0.005),
+      groundSpeedKt: 489 + Math.sin(t * 0.013) * 3, remainingMin: (1 - p) * ROUTE_MIN, outsideC: -56 + Math.sin(t * 0.005),
       headingDeg: hdg, lat: here.lat, lon: here.lon,
     };
   }
@@ -188,13 +202,14 @@ export class World {
 
   update(dt: number, time: number, cam: THREE.PerspectiveCamera, reducedMotion: boolean) {
     this.elapsed += dt;
-    const p = Math.min(0.999, this.flightStart + this.elapsed / (562 * 60));
+    const p = Math.min(0.999, this.flightStart + this.elapsed / (ROUTE_MIN * 60));
     this.ifeTimer -= dt;
     if (this.ifeTimer <= 0) {
       this.flight = this.computeFlight(p);
       this.ife.draw(this.flight, this.ifeFocus);
       this.ifeTimer = 1.0;
     }
+    this.ws.screen.sky = this.exterior.sky_id;
     this.ws.screen.draw(time);
     // window tint: electrochromic glass changes slowly (real 787s take tens of seconds; compressed here)
     const rate = reducedMotion ? 3 : 0.9;
@@ -224,7 +239,12 @@ export class World {
     this.exterior.allowFlashes = !reducedMotion;
     this.exterior.update(dt, time, cam, reducedMotion ? 0.35 : 1);
     const look = this.exterior.look;
-    this.lights.setOutside(look, this.exterior.flash);
+    // the cabin's key light comes in a little steeper than the low sun really would, so the beams
+    // clear the seat backs and fall across the cabin; the sky keeps the true sun position
+    // (and more abeam: at a raking angle the deep window reveals would swallow it)
+    this.keyDir.copy(look.key); this.keyDir.z *= 0.45; this.keyDir.y = Math.max(this.keyDir.y, 0.13); this.keyDir.normalize();
+    this.outsideArgs.windowCol = look.windowCol; this.outsideArgs.windowI = look.windowI; this.outsideArgs.keyCol = look.keyCol; this.outsideArgs.keyLight = look.keyLight;
+    this.lights.setOutside(this.outsideArgs, this.exterior.flash);
     this.lights.update(dt, this.exterior.moonIntensity);
     for (const g of [this.cabin.ourGlassMaterial, this.cabin.glassMaterial]) {
       g.uniforms.uTime.value = time;
@@ -232,6 +252,16 @@ export class World {
       g.uniforms.uFlash.value = this.exterior.flash;
       g.uniforms.uReflScale.value = look.reflScale;
     }
+    // sunbeams and the air they light
+    const sh = this.shafts;
+    sh.dir.copy(this.keyDir).negate();
+    sh.color.copy(look.rayCol);
+    sh.strength = look.rays * this.exterior.moonIntensity * (1 + this.exterior.flash * 2);
+    sh.ourLevel = 1 - this.windowDim * 0.94;
+    sh.time = reducedMotion ? 0 : time;
+    this.airAmbient.set('#ffd2a6').multiplyScalar(0.55 + 0.45 * this.lights.readingAmount).lerp(look.windowCol, 0.35)
+      .multiplyScalar(Math.min(1.6, 0.6 + look.windowI * 0.12));
+    this.atmosphere.update(time, sh, this.pxPerM, this.airAmbient, reducedMotion);
     this.updateInsets();
   }
 }

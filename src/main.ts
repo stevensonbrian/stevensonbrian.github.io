@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import './fonts.css';
 import './style.css';
 import './ui/portfolio.css';
 import './ui/items.css';
@@ -73,26 +74,46 @@ function webgl2Available() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
 }
 
-if (!webgl2Available()) {
+/** No usable 3D: show the standard portfolio on its own. */
+function fallbackToPortfolio() {
   $('loading').classList.add('done');
   $('stage').hidden = true;
   $('hud-bottom').hidden = true;
   onPortfolioClosed = () => openPortfolio();
   openPortfolio();
-} else {
-  start();
+}
+
+if (!webgl2Available()) fallbackToPortfolio();
+else {
+  try { start(); } catch (err) { console.error('3D cabin failed to start', err); fallbackToPortfolio(); }
 }
 
 function start() {
   const canvas = $<HTMLCanvasElement>('view');
   const params = new URLSearchParams(location.search);
   const pipeline = new PixelPipeline(canvas);
+  // if the GPU drops the context (driver reset, memory pressure on phones), reload cleanly once it returns
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    const l = $('loading'); l.classList.remove('done');
+    const p = l.querySelector('p'); if (p) p.textContent = 'Reconnecting…';
+  });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
   const res = Number(params.get('res'));
   const fixedRes = res >= 200 && res <= 720;
   if (fixedRes) pipeline.targetHeight = res;
   const world = new World();
   pipeline.insets = world.insets;
   const rig = new CameraRig(window.innerWidth / window.innerHeight);
+  // compile every shader up front (three compiles lazily on first sight, which made quick
+  // turns toward unseen parts of the cabin hitch). Layer 1 holds the glass and the air.
+  {
+    rig.camera.layers.enable(1);
+    try {
+      pipeline.renderer.compile(world.scene, rig.camera);
+      pipeline.renderer.compile(world.exterior.scene, world.exterior.camera);
+    } catch (err) { console.warn('shader precompile skipped', err); }
+  }
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   rig.reducedMotion = reducedQuery.matches;
   reducedQuery.addEventListener?.('change', (e) => { rig.reducedMotion = e.matches; });
@@ -107,6 +128,7 @@ function start() {
   // automatic resolution steps on slow GPUs (off when ?res= is given or under automation, so QA stays repeatable)
   const quality = new AdaptiveQuality((h) => { pipeline.targetHeight = h; resize(); pipeline.shadowsDirty = true; },
     !fixedRes && !navigator.webdriver);
+  if (quality.enabled && quality.height !== pipeline.targetHeight) { pipeline.targetHeight = quality.height; resize(); }
 
   // ------------------------------------------------------------ interactions
   const help = $('help');
@@ -228,7 +250,7 @@ function start() {
   };
   {
     const q = params.get('sky') as SkyId | null;
-    if (q && SKY_ORDER.includes(q)) setSky(q, true);
+    setSky(q && SKY_ORDER.includes(q) ? q : 'sunset', true);
   }
   const nudgeWindow = (d: number) => {
     world.windowDimTarget = THREE.MathUtils.clamp(Math.round((world.windowDimTarget + d) * 4) / 4, 0, 1);
@@ -262,8 +284,10 @@ function start() {
     onHover: (ndc, x, y) => {
       const id = ndc && !rig.focusing ? pick(ndc) : null;
       canvas.classList.toggle('hot', !!id);
-      if (id) { tooltip.hidden = false; tooltip.textContent = labels[id]; tooltip.style.left = `${x}px`; tooltip.style.top = `${y}px`; }
-      else tooltip.hidden = true;
+      if (id) {
+        if (tooltip.textContent !== labels[id]) tooltip.textContent = labels[id];
+        tooltip.hidden = false; tooltip.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
+      } else if (!tooltip.hidden) tooltip.hidden = true;
       world.ws.screen.hover = id === 'laptop';
     },
     onReset: () => {
@@ -318,8 +342,16 @@ function start() {
   const resetBtn = $<HTMLButtonElement>('btn-reset');
   let last = performance.now();
   let portfolioSince = 0;
+  let loopErrors = 0;
   const loop = () => {
     requestAnimationFrame(loop);
+    try { frame(); loopErrors = 0; } catch (err) {
+      // never leave a frozen frame behind a stuck loop: log, retry, and fall back if it keeps failing
+      if (loopErrors++ === 0) console.error(err);
+      if (loopErrors > 30) { loopErrors = -1e9; fallbackToPortfolio(); }
+    }
+  };
+  const frame = () => {
     const now = performance.now();
     const raw = now - last; last = now;
     const dt = Math.min(clock.getDelta(), 0.05);
@@ -335,6 +367,11 @@ function start() {
     if (world.exterior.changing) pipeline.shadowsDirty = true;
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
     if (mode === 'laptop' && rig.focused && !portfolioOpen) openPortfolio();
+    pipeline.shafts = world.shafts;
+    pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
+    pipeline.grade.warm = world.exterior.look.warm;
+    pipeline.grade.bloom = world.exterior.look.bloom;
+    world.pxPerM = pipeline.internalSize.h / (2 * Math.tan(THREE.MathUtils.degToRad(rig.camera.fov) / 2));
     pipeline.render(world.scene, rig.camera, world.exterior.scene, world.exterior.camera);
     frames++;
     rig.started = true;

@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { feature } from 'topojson-client';
 import landTopo from 'world-atlas/land-50m.json';
-import { drawText, drawTextCentered, textWidth } from './pixelfont';
+import { drawText, textWidth } from './pixelfont';
 import { rng } from './textures';
+import type { SkyId } from './exterior';
+import { renderDesert, DESERT_INK } from './desertScene';
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement('canvas');
@@ -28,14 +30,23 @@ function dualTextures(c: HTMLCanvasElement) {
 }
 
 // ======================================================================= Laptop
+/** The screensaver clock: Inter, self-hosted (public/fonts), with system fallbacks. */
+const CLOCK_FONT = '"Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif';
+/** the rendered scene is a little larger than the screen so it can drift slowly */
+const OVERSCAN = 1.06;
+/** screen pixels per scene pixel: the desert is pixel art, the clock is not */
+const PIX = 4;
+
 export class LaptopScreen {
-  readonly w = 320; readonly h = 200;
+  readonly w = 640; readonly h = 400;
   readonly canvas: HTMLCanvasElement;
   private g: CanvasRenderingContext2D;
   readonly world: THREE.CanvasTexture;
   readonly crisp: THREE.CanvasTexture;
   hover = false;
-  private bg: HTMLCanvasElement;
+  /** the screensaver follows the view outside */
+  sky: SkyId = 'sunset';
+  private scenes = new Map<SkyId, HTMLCanvasElement>();
   private lastKey = '';
 
   constructor() {
@@ -43,97 +54,83 @@ export class LaptopScreen {
     this.canvas = c; this.g = g;
     const t = dualTextures(c);
     this.world = t.world; this.crisp = t.crisp;
-    this.bg = this.makeBackground();
     this.draw(0);
+    // canvas text does not make the browser fetch a web font, so ask for the face explicitly
+    const fonts = document.fonts;
+    if (fonts) Promise.all([fonts.load(`500 108px ${CLOCK_FONT}`, '0123456789:'), fonts.load(`500 24px ${CLOCK_FONT}`, 'Tuesday')])
+      .catch(() => undefined).then(() => { this.lastKey = ''; });
   }
 
-  /** Button rectangle in screen-pixel coordinates (for hit testing via UV). */
-  readonly button = { x: 0, y: 0, w: 0, h: 0 };
-
-  private makeBackground() {
-    const { c, g } = makeCanvas(this.w, this.h);
-    const r = rng(7);
-    // vertical midnight gradient, ordered-dithered between 4 tones
-    const tones = ['#0a1024', '#0d1530', '#111b3b', '#172347'];
-    const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-      const t = Math.pow(y / this.h, 1.3) * (tones.length - 1);
-      const i = Math.floor(t), f = t - i;
-      const th = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-      g.fillStyle = tones[Math.min(tones.length - 1, i + (f > th ? 1 : 0))];
-      g.fillRect(x, y, 1, 1);
-    }
-    // sparse stars in the upper half
-    for (let i = 0; i < 70; i++) {
-      const x = Math.floor(r() * this.w), y = Math.floor(r() * this.h * 0.55);
-      g.fillStyle = r() < 0.2 ? '#cfd8ff' : '#5c6a99';
-      g.fillRect(x, y, 1, 1);
-    }
-    // a faint great-circle arc with a dotted trail, echoing the flight
-    g.fillStyle = '#2a3a6a';
-    for (let x = 20; x < this.w - 20; x += 3) {
-      const u = (x - 20) / (this.w - 40);
-      const y = 150 - Math.sin(u * Math.PI) * 34;
-      g.fillRect(x, Math.round(y), 1, 1);
-    }
-    // low cloud band silhouette near the bottom
-    g.fillStyle = '#0b1229';
-    for (let x = 0; x < this.w; x++) {
-      const y = 182 + Math.round(4 * Math.sin(x * 0.05) + 3 * Math.sin(x * 0.13 + 1));
-      g.fillRect(x, y, 1, this.h - y);
-    }
-    g.fillStyle = '#1b2850';
-    for (let x = 0; x < this.w; x++) {
-      const y = 182 + Math.round(4 * Math.sin(x * 0.05) + 3 * Math.sin(x * 0.13 + 1));
-      g.fillRect(x, y, 1, 1);
-    }
+  private scene(id: SkyId) {
+    let c = this.scenes.get(id);
+    if (!c) { c = renderDesert(id, Math.round(this.w * OVERSCAN / PIX), Math.round(this.h * OVERSCAN / PIX)); this.scenes.set(id, c); }
     return c;
   }
 
   draw(time: number) {
-    const blink = Math.floor(time * 1.6) % 2 === 0;
-    const key = `${this.hover}|${blink}`;
+    const now = new Date();
+    const tick = Math.floor(time * 4); // the slow drift steps four times a second
+    const key = `${this.hover}|${this.sky}|${tick}|${now.getHours()}:${now.getMinutes()}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
-    const g = this.g;
-    g.drawImage(this.bg, 0, 0);
-    // menu bar
-    g.fillStyle = '#070b19'; g.fillRect(0, 0, this.w, 9);
-    drawText(g, 'MIDNIGHT FLIGHT', 4, 2, '#7f8bb3', 1, true);
-    drawText(g, '02:14', this.w - 4 - textWidth('02:14', 1, true), 2, '#7f8bb3', 1, true);
-    // battery glyph
-    g.fillStyle = '#7f8bb3'; g.fillRect(this.w - 40, 2, 10, 5); g.fillStyle = '#070b19'; g.fillRect(this.w - 39, 3, 3, 3);
-    g.fillStyle = '#7f8bb3'; g.fillRect(this.w - 30, 3, 1, 3);
+    const g = this.g, W = this.w, H = this.h;
+    const S = this.scene(this.sky);
+    // a slow, looping drift across the scene (about two minutes each way)
+    const ph = (Math.sin(tick / 4 * 0.026) + 1) / 2;
+    // drift in whole scene pixels so the pixel grid never shimmers
+    g.imageSmoothingEnabled = false;
+    const sw = S.width * PIX, sh = S.height * PIX;
+    g.drawImage(S, -Math.round((sw - W) * ph / PIX) * PIX, -Math.round((sh - H) * 0.5 / PIX) * PIX, sw, sh);
+    g.imageSmoothingEnabled = true;
+    // soft darkening at the top for the clock
+    const vg = g.createLinearGradient(0, 0, 0, H * 0.45);
+    vg.addColorStop(0, 'rgba(0,0,0,0.22)'); vg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H * 0.45);
 
-    // centred identity block
-    const cx = this.w / 2;
-    drawTextCentered(g, 'BRIAN STEVENSON', cx, 54, '#f2e9d8', 2);
-    g.fillStyle = '#d8a659'; g.fillRect(cx - 14, 74, 28, 1);
-    drawTextCentered(g, 'Electrical & Computer Engineering', cx, 82, '#c9cbe0', 1);
-    drawTextCentered(g, 'Rice University', cx, 93, '#8f96b8', 1);
+    // clock and date
+    const time12 = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+    const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    g.save();
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.shadowColor = 'rgba(10, 6, 20, 0.35)'; g.shadowBlur = 12; g.shadowOffsetY = 2;
+    g.fillStyle = DESERT_INK[this.sky];
+    g.font = `500 108px ${CLOCK_FONT}`;
+    g.fillText(time12, W / 2, 148);
+    g.font = `500 24px ${CLOCK_FONT}`;
+    g.globalAlpha = 0.92;
+    g.fillText(date, W / 2, 184);
+    g.restore();
 
-    // button
-    const label = 'Open Portfolio →';
-    const bw = textWidth(label) + 16, bh = 15;
-    const bx = Math.round(cx - bw / 2), by = 112;
-    Object.assign(this.button, { x: bx, y: by, w: bw, h: bh });
-    g.fillStyle = this.hover ? '#d8a659' : '#141d3d';
-    g.fillRect(bx + 1, by, bw - 2, bh); g.fillRect(bx, by + 1, bw, bh - 2);
-    g.fillStyle = this.hover ? '#f5d79c' : '#d8a659';
-    g.fillRect(bx + 1, by, bw - 2, 1); g.fillRect(bx + 1, by + bh - 1, bw - 2, 1);
-    g.fillRect(bx, by + 1, 1, bh - 2); g.fillRect(bx + bw - 1, by + 1, 1, bh - 2);
-    drawText(g, label, bx + 8, by + 4, this.hover ? '#141a33' : '#f2e9d8', 1);
-    if (blink) { g.fillStyle = '#d8a659'; g.fillRect(bx + bw + 4, by + 4, 1, 7); }
-
-    drawTextCentered(g, 'or press ENTER', cx, 133, '#4c5786', 1, true);
+    // pointed at: a quiet hint that it opens the portfolio
+    if (this.hover) {
+      const tip = 'Open portfolio  ↵';
+      g.save();
+      g.font = `500 20px ${CLOCK_FONT}`;
+      const tw = Math.ceil(g.measureText(tip).width) + 32;
+      const tx = Math.round((W - tw) / 2), ty = H - 52;
+      g.fillStyle = 'rgba(14, 10, 26, 0.55)';
+      g.beginPath(); g.roundRect(tx, ty, tw, 32, 16); g.fill();
+      g.fillStyle = '#fff8ee'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(tip, W / 2, ty + 17);
+      g.restore();
+      Object.assign(this.button, { x: tx, y: ty, w: tw, h: 32 });
+    }
     this.world.needsUpdate = true;
     this.crisp.needsUpdate = true;
   }
+
+  /** Hint rectangle in screen-pixel coordinates. */
+  readonly button = { x: 0, y: 0, w: 0, h: 0 };
 }
 
 // ======================================================================= IFE map
-const IAH = { lat: 29.984, lon: -95.341 };
-const LHR = { lat: 51.47, lon: -0.454 };
+const PHX = { lat: 33.434, lon: -112.012 };
+const LAX = { lat: 33.9425, lon: -118.408 };
+const MNL = { lat: 14.509, lon: 121.02 };
+/** the connection already flown, Phoenix to Los Angeles */
+const FIRST_LEG = { from: PHX, to: LAX };
+/** Longitude moved into the map's 0..360 window (the route crosses the antimeridian). */
+const wrapLon = (lon: number) => (lon < 0 ? lon + 360 : lon);
 const toVec = (lat: number, lon: number) => {
   const la = (lat * Math.PI) / 180, lo = (lon * Math.PI) / 180;
   return new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), Math.cos(la) * Math.sin(lo));
@@ -144,12 +141,14 @@ const toLatLon = (v: THREE.Vector3) => ({
 });
 /** Great-circle interpolation (slerp on the unit sphere). */
 export function greatCircle(f: number) {
-  const a = toVec(IAH.lat, IAH.lon), b = toVec(LHR.lat, LHR.lon);
+  const a = toVec(LAX.lat, LAX.lon), b = toVec(MNL.lat, MNL.lon);
   const om = Math.acos(a.dot(b));
   const s = Math.sin(om);
   const p = a.clone().multiplyScalar(Math.sin((1 - f) * om) / s).add(b.clone().multiplyScalar(Math.sin(f * om) / s));
   return { ...toLatLon(p), distanceKm: om * 6371 };
 }
+/** Scheduled block time in minutes: great-circle distance at the cruise speed shown on the IFE (489 kt). */
+export const ROUTE_MIN = Math.round((greatCircle(0).distanceKm / (489 * 1.852)) * 60);
 
 export interface FlightState {
   progress: number; // 0..1
@@ -168,8 +167,8 @@ export class IfeScreen {
   readonly world: THREE.CanvasTexture;
   readonly crisp: THREE.CanvasTexture;
   private base: HTMLCanvasElement;
-  // map view: lon -104..+8, lat 18..66, equirectangular scaled by cos(42deg)
-  private lon0 = -101; private lon1 = 6; private latTop = 64; private latBot = 20;
+  // map view over the North Pacific, longitudes in 0..360 (112E .. 106W)
+  private lon0 = 112; private lon1 = 254; private latTop = 58; private latBot = -8;
   mode: 'map' | 'info' = 'map';
   private lastDrawn = -1;
 
@@ -183,7 +182,7 @@ export class IfeScreen {
 
   private proj(lat: number, lon: number) {
     const mapW = this.w, mapH = this.h;
-    // simple Mercator for the North Atlantic window
+    // simple Mercator for the North Pacific window
     const merc = (la: number) => Math.log(Math.tan(Math.PI / 4 + (la * Math.PI) / 360));
     const x = ((lon - this.lon0) / (this.lon1 - this.lon0)) * mapW;
     const yT = merc(this.latTop), yB = merc(this.latBot);
@@ -196,8 +195,8 @@ export class IfeScreen {
     g.fillStyle = '#06102a'; g.fillRect(0, 0, this.w, this.h);
     // graticule
     g.fillStyle = '#0c1a3c';
-    for (let lon = -100; lon <= 0; lon += 10) { const p = this.proj(0, lon); for (let y = 0; y < this.h; y += 2) g.fillRect(Math.round(p.x), y, 1, 1); }
-    for (let lat = 20; lat <= 60; lat += 10) { const p = this.proj(lat, 0); for (let x = 0; x < this.w; x += 2) g.fillRect(x, Math.round(p.y), 1, 1); }
+    for (let lon = 120; lon <= 250; lon += 10) { const p = this.proj(0, lon); for (let y = 0; y < this.h; y += 2) g.fillRect(Math.round(p.x), y, 1, 1); }
+    for (let lat = 0; lat <= 50; lat += 10) { const p = this.proj(lat, 180); for (let x = 0; x < this.w; x += 2) g.fillRect(x, Math.round(p.y), 1, 1); }
     // land: rasterise Natural Earth 1:50m polygons via an offscreen path then threshold
     const { c: lc, g: lg } = makeCanvas(this.w, this.h);
     lg.fillStyle = '#fff';
@@ -206,11 +205,11 @@ export class IfeScreen {
       ? land.features.flatMap((f: any) => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
       : (land.geometry.type === 'Polygon' ? [land.geometry.coordinates] : land.geometry.coordinates);
     lg.beginPath();
-    for (const poly of polys) for (const ringPts of poly) {
+    // Natural Earth rings are cut at +-180, so each is drawn as-is and again shifted by 360 degrees
+    for (const shift of [0, 360]) for (const poly of polys) for (const ringPts of poly) {
       let first = true;
       for (const [lon, lat] of ringPts) {
-        if (lon < -140 || lon > 40) { first = true; continue; }
-        const p = this.proj(lat, lon);
+        const p = this.proj(lat, lon + shift);
         if (first) { lg.moveTo(p.x, p.y); first = false; } else lg.lineTo(p.x, p.y);
       }
       lg.closePath();
@@ -225,11 +224,12 @@ export class IfeScreen {
       g.fillStyle = edge ? '#3b4f7e' : ((x + y) % 2 === 0 ? '#16234a' : '#142046');
       g.fillRect(x, y, 1, 1);
     }
-    // night city lights: denser in the eastern US and western Europe, sparse elsewhere
+    // city lights: US West Coast and Southwest, Hawaii, and the East Asian coast (longitudes 0..360)
     const lightZones = [
-      { lat: 40, lon: -78, r: 9, d: 0.22 }, { lat: 33, lon: -90, r: 9, d: 0.12 }, { lat: 30, lon: -96, r: 4, d: 0.2 },
-      { lat: 42, lon: -84, r: 6, d: 0.16 }, { lat: 52, lon: 3, r: 7, d: 0.24 }, { lat: 46, lon: 2, r: 6, d: 0.14 },
-      { lat: 45, lon: -74, r: 4, d: 0.12 }, { lat: 47.5, lon: -53, r: 1.5, d: 0.1 }, { lat: 53.5, lon: -7.5, r: 2.5, d: 0.12 },
+      { lat: 33.4, lon: 248, r: 2.5, d: 0.22 }, { lat: 34, lon: 241.8, r: 3, d: 0.26 }, { lat: 37.6, lon: 237.8, r: 2.5, d: 0.2 },
+      { lat: 47.5, lon: 237.7, r: 2.5, d: 0.16 }, { lat: 21.3, lon: 202.2, r: 1.2, d: 0.18 }, { lat: 14.6, lon: 121, r: 2, d: 0.26 },
+      { lat: 24, lon: 121, r: 1.5, d: 0.22 }, { lat: 35.5, lon: 138, r: 3.5, d: 0.28 }, { lat: 37.5, lon: 127, r: 2.5, d: 0.24 },
+      { lat: 31, lon: 120, r: 4, d: 0.22 }, { lat: 22.5, lon: 114, r: 2.5, d: 0.24 },
     ];
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
       if (!isLand(x, y)) continue;
@@ -243,10 +243,18 @@ export class IfeScreen {
       if (r() < p) { g.fillStyle = r() < 0.3 ? '#ffd58a' : '#c08a3e'; g.fillRect(x, y, 1, 1); }
     }
     // airports
-    for (const [ap, code, dx] of [[IAH, 'IAH', -14], [LHR, 'LHR', 4]] as const) {
-      const p = this.proj(ap.lat, ap.lon);
-      g.fillStyle = '#f2e9d8'; g.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3);
-      drawText(g, code, Math.round(p.x) + dx, Math.round(p.y) + 4, '#c9cbe0', 1, true);
+    // the first leg (PHX-LAX), already flown: a short solid line in a quieter tone
+    {
+      const a = this.proj(FIRST_LEG.from.lat, wrapLon(FIRST_LEG.from.lon)), b = this.proj(FIRST_LEG.to.lat, wrapLon(FIRST_LEG.to.lon));
+      const steps = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y));
+      g.fillStyle = '#9a7a4c';
+      for (let k = 0; k <= steps; k++) g.fillRect(Math.round(a.x + ((b.x - a.x) * k) / steps), Math.round(a.y + ((b.y - a.y) * k) / steps), 1, 1);
+    }
+    for (const [ap, code, dx, dy, big] of [[PHX, 'PHX', -6, -9, false], [LAX, 'LAX', -15, 4, true], [MNL, 'MNL', 4, 4, true]] as const) {
+      const p = this.proj(ap.lat, wrapLon(ap.lon));
+      g.fillStyle = big ? '#f2e9d8' : '#a9a39a';
+      if (big) g.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3); else g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+      drawText(g, code, Math.round(p.x) + dx, Math.round(p.y) + dy, big ? '#c9cbe0' : '#8f96b8', 1, true);
     }
     return c;
   }
@@ -262,7 +270,7 @@ export class IfeScreen {
     for (let i = 0; i <= 200; i++) {
       const f = i / 200;
       const p = greatCircle(f);
-      const q = this.proj(p.lat, p.lon);
+      const q = this.proj(p.lat, wrapLon(p.lon));
       if (f <= s.progress) {
         g.fillStyle = '#e0a24c';
         if (prev) {
@@ -276,7 +284,7 @@ export class IfeScreen {
     }
     // aircraft icon, rotated to the track
     const here = greatCircle(s.progress), ahead = greatCircle(Math.min(1, s.progress + 0.01));
-    const p = this.proj(here.lat, here.lon), pa = this.proj(ahead.lat, ahead.lon);
+    const p = this.proj(here.lat, wrapLon(here.lon)), pa = this.proj(ahead.lat, wrapLon(ahead.lon));
     const ang = Math.atan2(pa.y - p.y, pa.x - p.x);
     this.drawPlane(Math.round(p.x), Math.round(p.y), ang);
 
@@ -288,7 +296,7 @@ export class IfeScreen {
     const cols: [string, string][] = [
       ['ALTITUDE', `${Math.round(s.altitudeFt).toLocaleString('en-US')} FT`],
       ['GROUND SPEED', `${Math.round(s.groundSpeedKt)} KT`],
-      ['TIME TO LHR', `${hh}H ${String(mm).padStart(2, '0')}M`],
+      ['TIME TO MNL', `${hh}H ${String(mm).padStart(2, '0')}M`],
     ];
     cols.forEach(([k, v], i) => {
       const x = 10 + i * 104;
@@ -297,8 +305,8 @@ export class IfeScreen {
     });
     if (this.mode === 'info') {
       const rows: [string, string][] = [
-        ['ROUTE', 'HOUSTON IAH → LONDON LHR'],
-        ['POSITION', `${here.lat.toFixed(1)}°N  ${Math.abs(here.lon).toFixed(1)}°W`],
+        ['ROUTE', 'PHX · LOS ANGELES LAX → MANILA MNL'],
+        ['POSITION', `${here.lat.toFixed(1)}°N  ${Math.abs(here.lon).toFixed(1)}°${here.lon < 0 ? 'W' : 'E'}`],
         ['HEADING', `${Math.round(s.headingDeg)}°  OUTSIDE ${Math.round(s.outsideC)}°C`],
         ['DISTANCE', `${Math.round(here.distanceKm * (1 - s.progress)).toLocaleString('en-US')} KM REMAINING`],
       ];
@@ -308,7 +316,7 @@ export class IfeScreen {
       });
     }
     drawText(g, 'SIMULATED FLIGHT DATA', this.w - 6 - textWidth('SIMULATED FLIGHT DATA', 1, true), 5, '#56628f', 1, true);
-    drawText(g, 'IAH → LHR', 6, 5, '#c9cbe0', 1, true);
+    drawText(g, 'LAX → MNL', 6, 5, '#c9cbe0', 1, true);
     this.world.needsUpdate = true;
     this.crisp.needsUpdate = true;
   }
