@@ -1,0 +1,61 @@
+import { defineConfig, type Plugin } from 'vite';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { profile, DRAFT } from './src/content/profile.ts';
+import { portfolioHTML } from './src/ui/portfolioHtml.ts';
+
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+
+/**
+ * The standard portfolio is also published as plain HTML, rendered from the
+ * same content module: a static /portfolio/ page (fast, no WebGL, linkable for
+ * recruiters) and a <noscript> fallback inside the immersive page.
+ */
+function staticPortfolio(): Plugin {
+  const css = () => readFileSync(here('./src/style.css'), 'utf8') + '\n' + readFileSync(here('./src/ui/portfolio.css'), 'utf8');
+  const page = () => `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${profile.name} — Portfolio</title>
+<meta name="description" content="${profile.name} — ${profile.headline.replace(/&/g, '&amp;')}." />
+<meta name="theme-color" content="#070b18" />
+<style>${css()}</style>
+</head>
+<body class="pf-page">
+<main class="portfolio" id="portfolio" aria-labelledby="pf-name">
+${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', assetBase: '../' })}
+</main>
+</body>
+</html>`;
+  return {
+    name: 'static-portfolio',
+    transformIndexHtml: (html) => {
+      let out = html.replace('<!--PORTFOLIO_STATIC-->', portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: './' }));
+      if (profile.resume.url) out = out.replace('href="portfolio/#pf-resume"', `href="${profile.resume.url}" target="_blank" rel="noopener"`);
+      return out;
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url && /^\/portfolio\/?(\?.*)?(#.*)?$/.test(req.url.split('#')[0])) {
+          if (!req.url.startsWith('/portfolio/')) { res.statusCode = 301; res.setHeader('Location', '/portfolio/'); res.end(); return; }
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(page());
+          return;
+        }
+        next();
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'portfolio/index.html', source: page() });
+    },
+  };
+}
+
+// base './' so the build works from any GitHub Pages path.
+export default defineConfig({
+  base: './',
+  plugins: [staticPortfolio()],
+  build: { target: 'es2020', chunkSizeWarningLimit: 1500 },
+});

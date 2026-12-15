@@ -1,0 +1,212 @@
+import * as THREE from 'three';
+import { createMaterials, type MatLib } from './materials';
+import { buildCabin, type CabinBuild } from './cabin';
+import { buildSeats, IFE, type SeatBuild } from './seats';
+import { buildWorkspace, sleeperBlanket, foldedBlanket, type Workspace } from './workspace';
+import { Lighting } from './lighting';
+import { TrayMotion } from './trayMotion';
+import { Exterior } from './exterior';
+import { IfeScreen, greatCircle, type FlightState } from './screens';
+import { WINDOW_CY, LEFT_PAIR, ARMREST_TOP } from '../core/constants';
+import type { ScreenInset } from '../render/PixelPipeline';
+
+export type InteractId = 'laptop' | 'ife' | 'window' | 'dimmerUp' | 'dimmerDown' | 'readingLight' | 'earbuds' | 'tray';
+
+/** Builds the whole environment and owns its per-frame animation state. */
+export class World {
+  readonly scene = new THREE.Scene();
+  readonly mats: MatLib;
+  readonly cabin: CabinBuild;
+  readonly seats: SeatBuild;
+  readonly ws: Workspace;
+  readonly lights: Lighting;
+  readonly exterior = new Exterior();
+  readonly ife = new IfeScreen();
+  readonly ifeMesh: THREE.Mesh;
+  readonly ifeLight: THREE.RectAreaLight;
+  readonly hitboxes = new THREE.Group();
+  readonly insets: ScreenInset[];
+  readonly trayMotion: TrayMotion;
+  private movieMat: THREE.MeshBasicMaterial;
+  flight: FlightState;
+  private flightStart = 0.445;
+  private elapsed = 0;
+  windowDim = 0; // 0..1, applied smoothly
+  windowDimTarget = 0;
+  private ifeTimer = 0;
+  ifeFocus = 0;
+
+  constructor() {
+    this.mats = createMaterials();
+    this.cabin = buildCabin(this.mats);
+    this.scene.add(this.cabin.group);
+    this.seats = buildSeats(this.mats);
+    this.scene.add(this.seats.group);
+    this.ws = buildWorkspace(this.mats);
+    this.scene.add(this.ws.tray, this.ws.laptop, this.ws.earbuds);
+    this.lights = new Lighting(this.cabin.fixtures);
+    this.scene.add(this.lights.group);
+
+    // our reading lens glows while the light is on
+    // ---- seatback screens
+    const offMat = new THREE.MeshStandardMaterial({ color: '#06070a', roughness: 0.12, metalness: 0.2 });
+    this.movieMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.06, 0.05, 0.08) });
+    const mapMat = new THREE.MeshBasicMaterial({ map: this.ife.world, color: new THREE.Color(1.05, 1.05, 1.05) });
+    // a couple of neighbours left the moving map up at low brightness
+    const dimMapMat = new THREE.MeshBasicMaterial({ map: this.ife.world, color: new THREE.Color(0.32, 0.34, 0.4) });
+    let ifeMesh: THREE.Mesh | null = null;
+    const screenGeo = new THREE.PlaneGeometry(IFE.w, IFE.h);
+    for (const slot of this.seats.ifeSlots) {
+      const mat = slot.seat === '9A' ? mapMat
+        : ['9F', '8H', '8E'].includes(slot.seat) ? this.movieMat
+        : ['9J', '8B'].includes(slot.seat) ? dimMapMat : offMat;
+      const m = new THREE.Mesh(screenGeo, mat);
+      m.applyMatrix4(slot.matrix);
+      m.name = 'ife:' + slot.seat;
+      m.receiveShadow = mat === offMat;
+      this.scene.add(m);
+      if (slot.seat === '9A') ifeMesh = m;
+    }
+    this.ifeMesh = ifeMesh!;
+    this.ifeLight = new THREE.RectAreaLight(new THREE.Color('#9db2e8'), 0.9, IFE.w, IFE.h);
+    this.ifeLight.position.set(0, 0, 0.01);
+    this.ifeLight.rotation.y = Math.PI; // emit along the screen's +z
+    this.ifeMesh.add(this.ifeLight);
+
+    // ---- soft goods: sleeping neighbours, a folded blanket beside us, a cup of water
+    const sleepers = ['10E', '10F', '10H', '10J', '9D', '9E', '9H', '9J', '8B', '8E', '8J', '11D', '11E', '11H', '12F', '12J', '8D'];
+    sleepers.forEach((seat, i) => {
+      const f = this.seats.seatFrames.get(seat);
+      if (!f) return;
+      const b = sleeperBlanket(i % 3 === 1 ? this.mats.blanketAlt : this.mats.blanket, this.mats.pillow, i + 1);
+      b.applyMatrix4(f);
+      this.scene.add(b);
+    });
+    const fb = foldedBlanket(this.mats.blanket, this.mats.pillow);
+    fb.applyMatrix4(this.seats.seatFrames.get('10B')!);
+    this.scene.add(fb);
+
+    this.flight = this.computeFlight(this.flightStart);
+    this.ife.draw(this.flight);
+
+    // ---- hitboxes (never rendered; raycast only)
+    this.buildHitboxes();
+    this.hitboxes.updateMatrixWorld(true);
+    this.trayMotion = new TrayMotion(this.ws, this.seats.seatFrames.get('10B')!);
+
+    // ---- crisp screen insets
+    this.insets = [
+      { enabled: true, texture: this.ws.screen.crisp, grid: new THREE.Vector2(320, 200), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 1.05, mix: 0.9 },
+      { enabled: true, texture: this.ife.crisp, grid: new THREE.Vector2(320, 180), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 0.95, mix: 0.85 },
+    ];
+    this.scene.updateMatrixWorld(true);
+    this.updateInsets();
+  }
+
+  private buildHitboxes() {
+    const add = (id: InteractId, geo: THREE.BufferGeometry, parent: THREE.Object3D | null, pos: THREE.Vector3, rot?: THREE.Euler) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial());
+      m.position.copy(pos);
+      if (rot) m.rotation.copy(rot);
+      m.userData.interact = id;
+      if (parent) { parent.add(m); m.visible = false; m.layers.set(31); } else this.hitboxes.add(m);
+      return m;
+    };
+    // laptop: whole body + lid (attached to the laptop so it follows animations)
+    add('laptop', new THREE.BoxGeometry(0.31, 0.03, 0.22), this.ws.laptop, new THREE.Vector3(0, 0.01, 0));
+    add('laptop', new THREE.BoxGeometry(0.3, 0.21, 0.02), this.ws.lid, new THREE.Vector3(0, 0.105, 0));
+    add('ife', new THREE.BoxGeometry(IFE.w + 0.03, IFE.h + 0.03, 0.03), this.ifeMesh, new THREE.Vector3());
+    add('earbuds', new THREE.BoxGeometry(0.06, 0.04, 0.075), this.ws.earbuds, new THREE.Vector3(0, 0.012, 0));
+    // tray: its top surface (moves with it) and the armrest it stows into
+    add('tray', new THREE.BoxGeometry(0.4, 0.012, 0.25), this.ws.tray, new THREE.Vector3(0, 0.022, 0));
+    add('tray', new THREE.BoxGeometry(0.11, 0.05, 0.42), null, new THREE.Vector3(LEFT_PAIR.consoleX, ARMREST_TOP + 0.015, -0.12));
+    // window opening
+    const c = this.cabin.windowCenter, n = this.cabin.windowNormal;
+    const wpos = c.clone().addScaledVector(n, 0.06);
+    add('window', new THREE.BoxGeometry(0.12, 0.6, 0.38), null, wpos);
+    // dimmer buttons
+    const up = this.cabin.dimmer.getObjectByName('dimmer:up')!;
+    const dn = this.cabin.dimmer.getObjectByName('dimmer:down')!;
+    add('dimmerUp', new THREE.BoxGeometry(0.04, 0.035, 0.03), up, new THREE.Vector3());
+    add('dimmerDown', new THREE.BoxGeometry(0.04, 0.035, 0.03), dn, new THREE.Vector3());
+    // reading light lens + PSU button
+    const lens = this.cabin.readingLenses.get('10A')!;
+    add('readingLight', new THREE.SphereGeometry(0.06, 10, 8), null, lens.position.clone());
+    void WINDOW_CY;
+  }
+
+  raycastTargets(): THREE.Object3D[] {
+    const out: THREE.Object3D[] = [];
+    this.scene.traverse((o) => { if (o.userData.interact) out.push(o); });
+    this.hitboxes.children.forEach((c) => out.push(c));
+    return out;
+  }
+
+  private computeFlight(p: number): FlightState {
+    const here = greatCircle(p), ahead = greatCircle(Math.min(1, p + 0.002));
+    const y = Math.sin((ahead.lon - here.lon) * Math.PI / 180) * Math.cos(ahead.lat * Math.PI / 180);
+    const x = Math.cos(here.lat * Math.PI / 180) * Math.sin(ahead.lat * Math.PI / 180) -
+      Math.sin(here.lat * Math.PI / 180) * Math.cos(ahead.lat * Math.PI / 180) * Math.cos((ahead.lon - here.lon) * Math.PI / 180);
+    const hdg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+    const t = this.elapsed;
+    return {
+      progress: p, altitudeFt: 37000 + Math.round(Math.sin(t * 0.01) * 8) * 1,
+      groundSpeedKt: 489 + Math.sin(t * 0.013) * 3, remainingMin: (1 - p) * 562, outsideC: -56 + Math.sin(t * 0.005),
+      headingDeg: hdg, lat: here.lat, lon: here.lon,
+    };
+  }
+
+  updateInsets() {
+    const setFrom = (ins: ScreenInset, mesh: THREE.Mesh, w: number, h: number) => {
+      const m = mesh.matrixWorld;
+      ins.origin.set(-w / 2, -h / 2, 0).applyMatrix4(m);
+      const o2 = new THREE.Vector3(w / 2, -h / 2, 0).applyMatrix4(m);
+      const o3 = new THREE.Vector3(-w / 2, h / 2, 0).applyMatrix4(m);
+      ins.u.copy(o2).sub(ins.origin);
+      ins.v.copy(o3).sub(ins.origin);
+    };
+    setFrom(this.insets[0], this.ws.screenMesh, this.ws.displaySize.w, this.ws.displaySize.h);
+    setFrom(this.insets[1], this.ifeMesh, IFE.w, IFE.h);
+  }
+
+  update(dt: number, time: number, cam: THREE.PerspectiveCamera, reducedMotion: boolean) {
+    this.elapsed += dt;
+    const p = Math.min(0.999, this.flightStart + this.elapsed / (562 * 60));
+    this.ifeTimer -= dt;
+    if (this.ifeTimer <= 0) {
+      this.flight = this.computeFlight(p);
+      this.ife.draw(this.flight, this.ifeFocus);
+      this.ifeTimer = 1.0;
+    }
+    this.ws.screen.draw(time);
+    // window tint: electrochromic glass changes slowly (real 787s take tens of seconds; compressed here)
+    const rate = reducedMotion ? 3 : 0.9;
+    this.windowDim += THREE.MathUtils.clamp(this.windowDimTarget - this.windowDim, -rate * dt, rate * dt);
+    this.cabin.ourGlassMaterial.uniforms.uDim.value = this.windowDim;
+    this.lights.setWindowDim(this.windowDim);
+    const lvl = Math.round(this.windowDimTarget * 4);
+    this.cabin.dimmerLeds.forEach((led, i) => {
+      (led.material as THREE.MeshStandardMaterial).emissiveIntensity = i <= lvl ? 1.6 : 0.08;
+    });
+    // reading light lens glow tracks the lamp
+    const lens = this.cabin.readingLenses.get('10A')!;
+    const lm = lens.material as THREE.MeshStandardMaterial;
+    lm.emissive.set('#ffd8a8');
+    lm.emissiveIntensity = 2.2 * this.lights.readingAmount;
+    for (const seat of ['9F', '11J', '12D', '8H']) {
+      const l = this.cabin.readingLenses.get(seat);
+      if (l) { const m = l.material as THREE.MeshStandardMaterial; m.emissive.set('#ffd8a8'); m.emissiveIntensity = 1.8; }
+    }
+    // a neighbour's film: slow, muted colour drift
+    const ph = time * 0.11;
+    this.movieMat.color.setRGB(0.035 + 0.02 * Math.sin(ph), 0.05 + 0.02 * Math.sin(ph * 1.3 + 1), 0.09 + 0.03 * Math.sin(ph * 0.7 + 2));
+    // keyboard backlight breathes very slightly with the screen
+    this.trayMotion.update(dt, reducedMotion);
+    this.insets[0].enabled = this.trayMotion.lidOpenness > 0.92;
+    this.lights.bounceScale = this.trayMotion.trayPresence * (0.35 + 0.65 * this.trayMotion.lidOpenness);
+    this.lights.update(dt, this.exterior.moonIntensity);
+    this.exterior.update(dt, time, cam, reducedMotion ? 0.35 : 1);
+    this.cabin.ourGlassMaterial.uniforms.uTime.value = time;
+    this.updateInsets();
+  }
+}

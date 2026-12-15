@@ -1,0 +1,248 @@
+import * as THREE from 'three';
+import { Batcher, v2, v3, roundPolyline, extrudeSide, rbox, tube, deform, M } from './geom';
+import type { MatLib } from './materials';
+import {
+  ROWS, LEFT_PAIR, CENTER_TRIPLE, CUSHION_W, CONSOLE_W, ARMREST_TOP,
+} from '../core/constants';
+
+/**
+ * Premium-economy seat, modelled after a Collins MiQ-style recliner.
+ * Local frame: x across the seat (centre 0), z along the cabin with z = 0
+ * at the cushion/back junction, y up from the floor.
+ */
+
+// Shell side profile (shape.x = z, shape.y = y)
+const SHELL_PTS = [
+  v2(0.035, 0.4), v2(0.19, 1.06), v2(0.205, 1.13), v2(0.255, 1.155), v2(0.3, 1.13),
+  v2(0.305, 1.02), v2(0.29, 0.86), v2(0.255, 0.68), v2(0.2, 0.5), v2(0.165, 0.4), v2(0.11, 0.37),
+];
+const SHELL_R = [0.02, 0.02, 0.04, 0.03, 0.04, 0.05, 0.1, 0.1, 0.06, 0.04, 0.03];
+
+/** Rear face of the shell (z as a function of y), used to place IFE and pocket. */
+export function shellRearZ(y: number): number {
+  const pts = [v2(0.305, 1.02), v2(0.29, 0.86), v2(0.255, 0.68), v2(0.2, 0.5), v2(0.165, 0.4)];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if (y <= a.y && y >= b.y) { const t = (y - b.y) / (a.y - b.y); return b.x + (a.x - b.x) * t; }
+  }
+  return y > 1.02 ? 0.305 : 0.165;
+}
+/** Front face line of the shell (where the back cushion attaches). */
+const frontZ = (y: number) => 0.035 + (y - 0.4) * ((0.19 - 0.035) / (1.06 - 0.4));
+
+const WRAP = 0.045; // plan-view wrap: shell edges sit forward of the centre
+const wrap = (halfW: number) => (p: THREE.Vector3) => { const u = p.x / halfW; p.z -= WRAP * u * u; };
+
+export const IFE = { w: 0.296, h: 0.167, y: 0.955, tiltDeg: 12 };
+
+interface SeatGeos { [k: string]: { key: string; g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] }
+
+let seatCache: SeatGeos | null = null;
+
+function seatGeometries(): SeatGeos {
+  if (seatCache) return seatCache;
+  const parts: { key: string; g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] = [];
+  const add = (key: string, g: THREE.BufferGeometry, m?: THREE.Matrix4) => parts.push({ key, g, m });
+
+  // --- back shell
+  {
+    const pts = roundPolyline(SHELL_PTS, SHELL_R, 5, true);
+    const shape = new THREE.Shape(pts);
+    const g = extrudeSide(shape, 0.5, 0.02, 4);
+    deform(g, wrap(0.25));
+    add('shell', g);
+    // champagne trim cap along the top edge
+    const trimPts = roundPolyline([v2(0.2, 1.128), v2(0.255, 1.157), v2(0.3, 1.133)], 0.03, 5);
+    const trimShape = new THREE.Shape([...trimPts, ...trimPts.slice().reverse().map((p) => v2(p.x, p.y - 0.008))]);
+    const tg = extrudeSide(trimShape, 0.44, 0.003, 1);
+    deform(tg, (p) => { p.y += 0.002; wrap(0.25)(p); });
+    add('champagne', tg);
+  }
+  // --- back cushion: three upholstered panels (lumbar, mid, head) with seams between
+  const panel = (y0: number, y1: number, t0: number, t1: number, w: number, bulge: number) => {
+    const n = 8;
+    const front: THREE.Vector2[] = [], back: THREE.Vector2[] = [];
+    for (let i = 0; i <= n; i++) {
+      const y = y0 + (y1 - y0) * (i / n);
+      const s = Math.sin(Math.PI * (i / n));
+      const t = t0 + (t1 - t0) * (i / n) + bulge * s;
+      front.push(v2(frontZ(y) - t, y));
+      back.push(v2(frontZ(y) + 0.01, y));
+    }
+    const shape = new THREE.Shape([...back, ...front.reverse()]);
+    const g = extrudeSide(shape, w, 0.022, 4);
+    deform(g, wrap(0.25));
+    return g;
+  };
+  add('leather', panel(0.465, 0.7, 0.06, 0.055, 0.44, 0.022));
+  add('leather', panel(0.708, 0.915, 0.05, 0.045, 0.44, 0.012));
+  add('leatherDark', panel(0.925, 1.118, 0.05, 0.045, 0.36, 0.015));
+  // headrest wings (adjustable side flaps)
+  for (const s of [-1, 1]) {
+    const g = rbox(0.075, 0.17, 0.045, 0.018, 3);
+    const m = M.trs(v3(s * 0.205, 1.015, frontZ(1.015) - 0.035 - WRAP * 0.65), new THREE.Euler(0, -s * 0.42, 0));
+    add('leatherDark', g, m);
+  }
+  // stitched seams: thin light lines across the panel joins
+  for (const y of [0.703, 0.92]) {
+    const g = rbox(0.4, 0.003, 0.004, 0.001, 1);
+    deform(g, wrap(0.25), false);
+    add('stitch', g, M.t(0, y, frontZ(y) - 0.05));
+  }
+
+  // --- seat pan cushion and its molded base
+  {
+    const prof = roundPolyline([
+      v2(-0.5, 0.33), v2(-0.515, 0.41), v2(-0.47, 0.455), v2(-0.06, 0.445), v2(0.02, 0.43), v2(0.03, 0.34),
+    ], [0.02, 0.04, 0.04, 0.03, 0.02, 0.02], 5, true);
+    const g = extrudeSide(new THREE.Shape(prof), CUSHION_W, 0.025, 4);
+    add('leather', g);
+    add('stitch', rbox(0.42, 0.003, 0.003, 0.001, 1), M.t(0, 0.451, -0.38));
+    add('shell', rbox(0.47, 0.06, 0.47, 0.015, 2), M.t(0, 0.305, -0.24));
+    // leg rest (stowed), hanging from the cushion front
+    const lr = roundPolyline([v2(-0.49, 0.33), v2(-0.47, 0.13), v2(-0.43, 0.13), v2(-0.45, 0.33)], 0.012, 3, true);
+    add('leather', extrudeSide(new THREE.Shape(lr), 0.42, 0.012, 2));
+  }
+
+  // --- IFE: bezel + screen recess on the shell rear, tilted up toward the passenger behind
+  {
+    const tilt = -IFE.tiltDeg * Math.PI / 180;
+    const zc = shellRearZ(IFE.y) - 0.002;
+    const m = M.trs(v3(0, IFE.y, zc), new THREE.Euler(tilt, 0, 0));
+    add('bezel', rbox(0.336, 0.206, 0.03, 0.014, 3), m);
+    // under-screen USB port + jack
+    add('black', new THREE.BoxGeometry(0.014, 0.006, 0.004), M.t(-0.03, IFE.y - 0.118, shellRearZ(IFE.y - 0.118) + 0.004));
+    add('black', new THREE.CylinderGeometry(0.003, 0.003, 0.004, 8).rotateX(Math.PI / 2), M.t(0.03, IFE.y - 0.118, shellRearZ(IFE.y - 0.118) + 0.004));
+    // coat hook / grab handle on top of the shell
+    add('shellLight', rbox(0.07, 0.016, 0.02, 0.007, 2), M.t(0, 1.146, 0.29));
+  }
+
+  // --- literature pocket with a tucked safety card
+  {
+    const y0 = 0.43, y1 = 0.66;
+    const pts: THREE.Vector2[] = [];
+    for (let i = 0; i <= 6; i++) { const y = y0 + (y1 - y0) * (i / 6); pts.push(v2(shellRearZ(y) + 0.004 + 0.016 * (i / 6), y)); }
+    const back = pts.map((p) => v2(p.x - 0.012, p.y)).reverse();
+    const g = extrudeSide(new THREE.Shape([...pts, ...back]), 0.38, 0.006, 2);
+    deform(g, wrap(0.25), true);
+    add('pocket', g);
+    add('shellLight', rbox(0.38, 0.012, 0.016, 0.005, 2), M.t(0, y1, shellRearZ(y1) + 0.016 - WRAP * 0.0));
+    const card = new THREE.PlaneGeometry(0.1, 0.15);
+    const ang = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
+    add('card', card, M.trs(v3(-0.08, 0.6, shellRearZ(0.6) + 0.0035), new THREE.Euler(-ang, 0.0, 0.02)));
+  }
+
+  // --- stowed footrest under the seat (for the passenger behind)
+  add('frameDark', rbox(0.34, 0.022, 0.1, 0.008, 2), M.trs(v3(0, 0.2, 0.14), new THREE.Euler(-0.9, 0, 0)));
+  add('leatherDark', rbox(0.32, 0.012, 0.08, 0.005, 2), M.trs(v3(0, 0.21, 0.155), new THREE.Euler(-0.9, 0, 0)));
+
+  // --- seatbelt halves lying on the cushion (empty seats)
+  add('frameDark', rbox(0.035, 0.008, 0.16, 0.004, 2), M.trs(v3(-0.19, 0.456, -0.12), new THREE.Euler(0, 0.25, 0)));
+  add('frameDark', rbox(0.035, 0.008, 0.16, 0.004, 2), M.trs(v3(0.19, 0.456, -0.12), new THREE.Euler(0, -0.25, 0)));
+  add('frame', rbox(0.04, 0.01, 0.05, 0.004, 2), M.t(-0.16, 0.458, -0.2));
+
+  seatCache = { seat: parts };
+  return seatCache;
+}
+
+/** Outer (window or aisle) armrest. */
+function outerArm(b: Batcher, x: number, z0: number) {
+  b.add('leatherDark', rbox(0.056, 0.042, 0.47, 0.018, 3), M.t(x, ARMREST_TOP - 0.021, z0 - 0.13));
+  b.add('stitch', new THREE.BoxGeometry(0.003, 0.002, 0.43), M.t(x, ARMREST_TOP + 0.0005, z0 - 0.13));
+  b.add('shell', rbox(0.05, 0.25, 0.36, 0.012, 2), M.t(x, ARMREST_TOP - 0.165, z0 - 0.09));
+  b.add('champagne', rbox(0.05, 0.035, 0.02, 0.008, 2), M.t(x, ARMREST_TOP - 0.03, z0 - 0.365));
+}
+
+/**
+ * Centre console between paired seats: two padded armrests over a dark body,
+ * a champagne forward housing with drink surface and two tray-arm slots.
+ * `trayDeployedSide` hides the left slot cover when the tray is out.
+ */
+export function centerConsole(b: Batcher, xc: number, z0: number) {
+  for (const s of [-1, 1]) {
+    b.add('leatherDark', rbox(0.057, 0.042, 0.4, 0.018, 3), M.t(xc + s * 0.031, ARMREST_TOP - 0.021, z0 - 0.11));
+    b.add('stitch', new THREE.BoxGeometry(0.003, 0.002, 0.36), M.t(xc + s * 0.031, ARMREST_TOP + 0.0005, z0 - 0.11));
+  }
+  b.add('console', rbox(CONSOLE_W, 0.25, 0.42, 0.014, 2), M.t(xc, 0.5, z0 - 0.1));
+  // forward housing: side profile with a rounded nose
+  const prof = roundPolyline([
+    v2(-0.29, 0.395), v2(-0.29, 0.614), v2(-0.5, 0.614), v2(-0.545, 0.58), v2(-0.55, 0.42), v2(-0.52, 0.395),
+  ], [0.01, 0.01, 0.025, 0.03, 0.03, 0.01], 5, true);
+  const hg = extrudeSide(new THREE.Shape(prof), CONSOLE_W, 0.01, 3);
+  b.add('champagne', hg, M.t(xc, 0, z0));
+  // recessed drink surface and its shadow gap
+  b.add('black', rbox(0.072, 0.004, 0.152, 0.01, 2), M.t(xc, 0.6145, z0 - 0.445));
+  b.add('drink', rbox(0.066, 0.004, 0.146, 0.009, 2), M.t(xc, 0.6155, z0 - 0.445));
+  // tray-arm slots either side of the drink surface
+  for (const s of [-1, 1]) b.add('black', new THREE.BoxGeometry(0.01, 0.003, 0.16), M.t(xc + s * 0.052, 0.615, z0 - 0.44));
+  // headphone jack + seat controls on the inboard face
+  b.add('black', new THREE.CylinderGeometry(0.0035, 0.0035, 0.004, 8).rotateZ(Math.PI / 2), M.t(xc - CONSOLE_W / 2 - 0.001, 0.58, z0 - 0.2));
+  b.add('shellLight', rbox(0.004, 0.012, 0.03, 0.002, 1), M.t(xc - CONSOLE_W / 2 - 0.001, 0.6, z0 - 0.07));
+  b.add('shellLight', rbox(0.004, 0.012, 0.03, 0.002, 1), M.t(xc + CONSOLE_W / 2 + 0.001, 0.6, z0 - 0.07));
+}
+
+/** Seat-pair or triple leg assemblies anchored in the floor tracks. */
+function legs(b: Batcher, trackXs: number[], x0: number, x1: number, z0: number) {
+  for (const x of trackXs) {
+    b.add('frame', tube(v3(x, 0.02, z0 - 0.44), v3(x, 0.3, z0 - 0.4), 0.017, 10));
+    b.add('frame', tube(v3(x, 0.02, z0 + 0.2), v3(x, 0.3, z0 - 0.06), 0.017, 10));
+    b.add('frame', rbox(0.03, 0.03, 0.7, 0.008, 2), M.t(x, 0.018, z0 - 0.12));
+    b.add('frameDark', rbox(0.045, 0.025, 0.06, 0.006, 2), M.t(x, 0.014, z0 - 0.44));
+    b.add('frameDark', rbox(0.045, 0.025, 0.06, 0.006, 2), M.t(x, 0.014, z0 + 0.2));
+    // diagonal brace
+    b.add('frame', tube(v3(x, 0.05, z0 - 0.4), v3(x, 0.28, z0 + 0.0), 0.009, 8));
+  }
+  for (const zz of [z0 - 0.4, z0 - 0.06]) b.add('frame', tube(v3(x0, 0.3, zz), v3(x1, 0.3, zz), 0.024, 12));
+  // electronics box under the seat (IFE seat box)
+  b.add('frameDark', rbox(0.2, 0.09, 0.24, 0.01, 2), M.t(trackXs[trackXs.length - 1] - 0.18, 0.06, z0 - 0.15));
+}
+
+export interface SeatBuild {
+  group: THREE.Group;
+  ifeSlots: { seat: string; matrix: THREE.Matrix4 }[];
+  /** Back surface matrix for each seat (used for blankets/pillows). */
+  seatFrames: Map<string, THREE.Matrix4>;
+}
+
+export function buildSeats(mats: MatLib): SeatBuild {
+  const b = new Batcher();
+  const parts = seatGeometries().seat;
+  const ifeSlots: { seat: string; matrix: THREE.Matrix4 }[] = [];
+  const seatFrames = new Map<string, THREE.Matrix4>();
+  const placeSeat = (label: string, x: number, z0: number) => {
+    const T = M.t(x, 0, z0);
+    for (const p of parts) b.add(p.key, p.g, p.m ? T.clone().multiply(p.m) : T);
+    const tilt = -IFE.tiltDeg * Math.PI / 180;
+    ifeSlots.push({ seat: label, matrix: T.clone().multiply(M.trs(v3(0, IFE.y, shellRearZ(IFE.y) + 0.0145), new THREE.Euler(tilt, 0, 0))) });
+    seatFrames.set(label, T);
+  };
+
+  for (const row of ROWS) {
+    const z = row.z;
+    const L = row.label;
+    // left pair (A, B)
+    placeSeat(`${L}A`, LEFT_PAIR.a, z);
+    placeSeat(`${L}B`, LEFT_PAIR.b, z);
+    outerArm(b, LEFT_PAIR.wallArm, z);
+    outerArm(b, LEFT_PAIR.aisleArm, z);
+    centerConsole(b, LEFT_PAIR.consoleX, z);
+    legs(b, [-2.47, -1.62], LEFT_PAIR.wallArm, LEFT_PAIR.aisleArm, z);
+    // right pair (H, J) mirrored positions
+    placeSeat(`${L}H`, -LEFT_PAIR.b, z);
+    placeSeat(`${L}J`, -LEFT_PAIR.a, z);
+    outerArm(b, -LEFT_PAIR.wallArm, z);
+    outerArm(b, -LEFT_PAIR.aisleArm, z);
+    centerConsole(b, -LEFT_PAIR.consoleX, z);
+    legs(b, [1.62, 2.47], -LEFT_PAIR.aisleArm, -LEFT_PAIR.wallArm, z);
+    // centre triple (D, E, F)
+    placeSeat(`${L}D`, CENTER_TRIPLE.d, z);
+    placeSeat(`${L}E`, CENTER_TRIPLE.e, z);
+    placeSeat(`${L}F`, CENTER_TRIPLE.f, z);
+    for (const x of CENTER_TRIPLE.consoles) centerConsole(b, x, z);
+    for (const x of CENTER_TRIPLE.arms) outerArm(b, x, z);
+    legs(b, [-0.66, 0.66], CENTER_TRIPLE.arms[0], CENTER_TRIPLE.arms[1], z);
+  }
+  const group = b.build(mats as any);
+  group.name = 'seats';
+  return { group, ifeSlots, seatFrames };
+}

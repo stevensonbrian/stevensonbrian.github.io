@@ -1,0 +1,307 @@
+import * as THREE from 'three';
+import './style.css';
+import './ui/portfolio.css';
+import { PixelPipeline } from './render/PixelPipeline';
+import { World, type InteractId } from './scene/World';
+import { CameraRig } from './controls/CameraRig';
+import { Input } from './interact/Input';
+import { AudioEngine } from './audio/AudioEngine';
+import { AdaptiveQuality } from './render/AdaptiveQuality';
+import { hydrateIcons, iconSVG } from './ui/icons';
+import { renderPortfolio } from './ui/portfolio';
+import { profile } from './content/profile';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+hydrateIcons();
+
+const portfolioEl = $<HTMLElement>('portfolio');
+let portfolioOpen = false;
+let onPortfolioClosed: () => void = () => {};
+let focusBeforePortfolio: HTMLElement | null = null;
+/** everything behind the overlay: unreachable by Tab / screen readers while it is open */
+const setBackgroundInert = (on: boolean) => {
+  for (const id of ['stage', 'hud-top', 'hud-bottom', 'help', 'tooltip']) {
+    const el = document.getElementById(id);
+    if (el) (el as HTMLElement & { inert: boolean }).inert = on;
+  }
+};
+function openPortfolio(hash?: string) {
+  if (!portfolioEl.innerHTML) renderPortfolio(portfolioEl, closePortfolio);
+  if (!portfolioOpen) focusBeforePortfolio = document.activeElement as HTMLElement | null;
+  setBackgroundInert(true);
+  portfolioEl.hidden = false;
+  requestAnimationFrame(() => portfolioEl.classList.add('open'));
+  portfolioOpen = true;
+  portfolioEl.focus({ preventScroll: true });
+  if (hash) portfolioEl.querySelector(hash)?.scrollIntoView();
+  else portfolioEl.scrollTop = 0;
+}
+function closePortfolio() {
+  portfolioEl.classList.remove('open');
+  portfolioOpen = false;
+  setBackgroundInert(false);
+  setTimeout(() => { if (!portfolioOpen) portfolioEl.hidden = true; }, 500);
+  onPortfolioClosed();
+  const back = focusBeforePortfolio;
+  focusBeforePortfolio = null;
+  if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true });
+}
+// real links (work without JS / in a new tab); a plain click opens the overlay in place
+const intercept = (id: string, hash?: string) => $(id).addEventListener('click', (e) => {
+  const me = e as MouseEvent;
+  if (me.metaKey || me.ctrlKey || me.shiftKey || me.button !== 0) return;
+  e.preventDefault();
+  openPortfolio(hash);
+});
+intercept('btn-portfolio');
+// Resume: open the PDF when one is published, otherwise the résumé section of the portfolio
+{
+  const rb = $<HTMLAnchorElement>('btn-resume');
+  if (profile.resume.url) { rb.href = profile.resume.url; rb.target = '_blank'; rb.rel = 'noopener'; }
+  else intercept('btn-resume', '#pf-resume');
+}
+// shareable deep links: /#portfolio or /#pf-<section> open the standard portfolio directly
+if (location.hash === '#portfolio' || location.hash.startsWith('#pf-')) {
+  const h = location.hash.startsWith('#pf-') ? location.hash : undefined;
+  queueMicrotask(() => openPortfolio(h));
+}
+
+function webgl2Available() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+}
+
+if (!webgl2Available()) {
+  $('loading').classList.add('done');
+  $('stage').hidden = true;
+  $('hud-bottom').hidden = true;
+  onPortfolioClosed = () => openPortfolio();
+  openPortfolio();
+} else {
+  start();
+}
+
+function start() {
+  const canvas = $<HTMLCanvasElement>('view');
+  const params = new URLSearchParams(location.search);
+  const pipeline = new PixelPipeline(canvas);
+  const res = Number(params.get('res'));
+  const fixedRes = res >= 200 && res <= 720;
+  if (fixedRes) pipeline.targetHeight = res;
+  const world = new World();
+  pipeline.insets = world.insets;
+  const rig = new CameraRig(window.innerWidth / window.innerHeight);
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  rig.reducedMotion = reducedQuery.matches;
+  reducedQuery.addEventListener?.('change', (e) => { rig.reducedMotion = e.matches; });
+  const audio = new AudioEngine();
+
+  const resize = () => {
+    pipeline.resize();
+    rig.setAspect(pipeline.lowW / pipeline.lowH);
+  };
+  window.addEventListener('resize', resize);
+  resize();
+  // automatic resolution steps on slow GPUs (off when ?res= is given or under automation, so QA stays repeatable)
+  const quality = new AdaptiveQuality((h) => { pipeline.targetHeight = h; resize(); pipeline.shadowsDirty = true; },
+    !fixedRes && !navigator.webdriver);
+
+  // ------------------------------------------------------------ interactions
+  const help = $('help');
+  const raycaster = new THREE.Raycaster();
+  raycaster.layers.enableAll();
+  const targets = world.raycastTargets();
+  const labels: Record<InteractId, string> = {
+    laptop: 'Open portfolio', ife: 'Flight map', window: 'Look outside', dimmerUp: 'Lighten window',
+    dimmerDown: 'Darken window', readingLight: 'Reading light', earbuds: 'Cabin sound', tray: 'Stow tray',
+  };
+  const tooltip = $<HTMLDivElement>('tooltip');
+  let mode: 'free' | 'laptop' | 'ife' = 'free';
+  let lastActivity = performance.now();
+
+  const pick = (ndc: THREE.Vector2): InteractId | null => {
+    raycaster.setFromCamera(ndc, rig.camera);
+    const hit = raycaster.intersectObjects(targets, false)[0];
+    if (!hit || hit.distance > 3.5) return null;
+    return hit.object.userData.interact as InteractId;
+  };
+
+  let pendingLaptop = false;
+  let lastTrayS = 0;
+  const tm = world.trayMotion;
+  const syncTrayButton = () => {
+    const b = $('btn-tray');
+    const out = tm.target === 0;
+    b.setAttribute('aria-pressed', String(!out));
+    b.setAttribute('aria-label', out ? 'Stow tray table' : 'Open tray table');
+    b.title = `${out ? 'Stow' : 'Open'} tray table (T)`;
+    labels.tray = out ? 'Stow tray' : 'Open tray';
+    labels.laptop = out ? 'Open portfolio' : 'Open laptop';
+  };
+  const toggleTray = () => {
+    if (mode !== 'free') unfocus();
+    pendingLaptop = false;
+    tm.toggle();
+    syncTrayButton();
+  };
+  const focusLaptop = () => {
+    if (!tm.deployed) {
+      // the laptop lives on the tray: bring it back out first, then lean in
+      if (tm.target !== 0) { tm.toggle(); syncTrayButton(); }
+      pendingLaptop = true;
+      return;
+    }
+    const sm = world.ws.screenMesh;
+    const c = sm.getWorldPosition(new THREE.Vector3());
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(sm.getWorldQuaternion(new THREE.Quaternion()));
+    rig.setFocus({ position: c.clone().addScaledVector(n, 0.33).add(new THREE.Vector3(0, 0.01, 0)), target: c, fov: 44 });
+    mode = 'laptop';
+    audio.setFocus(1);
+    document.body.classList.add('focused');
+  };
+  const focusIfe = () => {
+    const m = world.ifeMesh;
+    const c = m.getWorldPosition(new THREE.Vector3());
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion()));
+    rig.setFocus({ position: c.clone().addScaledVector(n, 0.5).add(new THREE.Vector3(0, 0.015, 0)), target: c, fov: 40 });
+    world.ife.mode = 'info';
+    world.ifeFocus = 1;
+    mode = 'ife';
+  };
+  const unfocus = () => {
+    rig.clearFocus();
+    world.ife.mode = 'map';
+    world.ifeFocus = 0;
+    mode = 'free';
+    audio.setFocus(0);
+    document.body.classList.remove('focused');
+  };
+  onPortfolioClosed = () => { if (mode === 'laptop') unfocus(); };
+
+  const setReading = (on: boolean) => {
+    world.lights.setReading(on);
+    pipeline.shadowsDirty = true;
+    const b = $('btn-light');
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `Reading light: ${on ? 'on' : 'off'}`);
+  };
+  const setSound = async (on: boolean) => {
+    await audio.setEnabled(on);
+    const b = $('btn-sound');
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `Cabin sound: ${on ? 'on' : 'off'}`);
+    b.title = `Cabin sound (${on ? 'on' : 'off'})`;
+    b.querySelector('[data-icon]')!.innerHTML = iconSVG(on ? 'soundOn' : 'soundOff');
+    (world.ws.earbudLed.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 2.5 : 0;
+  };
+  const nudgeWindow = (d: number) => {
+    world.windowDimTarget = THREE.MathUtils.clamp(Math.round((world.windowDimTarget + d) * 4) / 4, 0, 1);
+  };
+
+  const act = (id: InteractId) => {
+    audio.click(id === 'window' ? 'soft' : 'button');
+    switch (id) {
+      case 'laptop': focusLaptop(); break;
+      case 'ife': if (mode === 'ife') unfocus(); else focusIfe(); break;
+      case 'window': if (mode !== 'free') unfocus(); rig.lookAtAngles(42, -4, 1); break;
+      case 'dimmerUp': nudgeWindow(-0.25); break;
+      case 'dimmerDown': nudgeWindow(0.25); break;
+      case 'readingLight': setReading(!world.lights.readingOn); break;
+      case 'earbuds': setSound(!audio.enabled); break;
+      case 'tray': toggleTray(); break;
+    }
+  };
+
+  const input = new Input(canvas, rig, {
+    onClick: (ndc) => {
+      const id = pick(ndc);
+      if (id) act(id);
+      else if (mode === 'ife') unfocus();
+    },
+    onHover: (ndc, x, y) => {
+      const id = ndc && !rig.focusing ? pick(ndc) : null;
+      canvas.classList.toggle('hot', !!id);
+      if (id) { tooltip.hidden = false; tooltip.textContent = labels[id]; tooltip.style.left = `${x}px`; tooltip.style.top = `${y}px`; }
+      else tooltip.hidden = true;
+      world.ws.screen.hover = id === 'laptop';
+    },
+    onReset: () => {
+      if (portfolioOpen) { closePortfolio(); return; }
+      if (!help.hidden) { toggleHelp(false); $('btn-help').focus(); return; }
+      if (mode !== 'free') unfocus();
+      rig.reset();
+    },
+    onEnter: () => { if (!portfolioOpen) focusLaptop(); },
+    onActivity: () => { lastActivity = performance.now(); },
+  });
+
+  // ------------------------------------------------------------ HUD wiring
+  $('btn-light').addEventListener('click', () => setReading(!world.lights.readingOn));
+  $('btn-sound').addEventListener('click', () => setSound(!audio.enabled));
+  $('btn-tray').addEventListener('click', () => { audio.click('soft'); toggleTray(); });
+  // single-key shortcuts (ignored while typing or while the portfolio is open)
+  window.addEventListener('keydown', (e) => {
+    if (portfolioOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    const k = e.key.toLowerCase();
+    if (k === 't') act('tray');
+    else if (k === 'l') act('readingLight');
+    else if (k === 'm') act('earbuds');
+    else if (k === 'f') act('ife');
+    else if (k === '[') act('dimmerUp');
+    else if (k === ']') act('dimmerDown');
+  });
+  $('btn-reset').addEventListener('click', () => { if (mode !== 'free') unfocus(); rig.reset(); });
+  $('brand').addEventListener('click', (e) => { e.preventDefault(); if (mode !== 'free') unfocus(); rig.reset(); });
+  $('btn-full').addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+  const toggleHelp = (show?: boolean) => {
+    const s = show ?? help.hidden;
+    help.hidden = !s;
+    $('btn-help').setAttribute('aria-expanded', String(s));
+    if (s) $('help-close').focus({ preventScroll: true });
+  };
+  $('btn-help').addEventListener('click', () => toggleHelp());
+  $('help-close').addEventListener('click', () => toggleHelp(false));
+
+  // ------------------------------------------------------------ loop
+  const clock = new THREE.Clock();
+  let time = 0;
+  let frames = 0;
+  const resetBtn = $<HTMLButtonElement>('btn-reset');
+  let last = performance.now();
+  let portfolioSince = 0;
+  const loop = () => {
+    requestAnimationFrame(loop);
+    const now = performance.now();
+    const raw = now - last; last = now;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    // the portfolio overlay is opaque once faded in: stop drawing the cabin behind it
+    if (portfolioOpen) { if (!portfolioSince) portfolioSince = now; if (now - portfolioSince > 700) return; }
+    else portfolioSince = 0;
+    quality.sample(raw);
+    time += dt;
+    input.update(dt);
+    rig.update(dt);
+    world.update(dt, time, rig.camera, rig.reducedMotion);
+    if (tm.s !== lastTrayS) { pipeline.shadowsDirty = true; lastTrayS = tm.s; }
+    if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
+    if (mode === 'laptop' && rig.focused && !portfolioOpen) openPortfolio();
+    pipeline.render(world.scene, rig.camera, world.exterior.scene, world.exterior.camera);
+    frames++;
+    rig.started = true;
+    if (frames === 3) $('loading').classList.add('done');
+    resetBtn.hidden = rig.isHome || mode !== 'free';
+    document.body.classList.toggle('idle', performance.now() - lastActivity > 7000);
+  };
+  requestAnimationFrame(loop);
+
+  // Debug / QA hook used by the screenshot script (no effect on normal use)
+  (window as any).__mf = {
+    rig, world, pipeline, THREE,
+    setView(yaw: number, pitch: number, lean = 0) { rig.yaw = rig.tYaw = yaw; rig.pitch = rig.tPitch = pitch; rig.lean = rig.tLean = lean; },
+    act, setReading, unfocus, quality, get frames() { return frames; },
+  };
+}

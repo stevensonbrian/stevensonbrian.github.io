@@ -1,24 +1,74 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brian Stevenson — Coming soon</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff)}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Inter Tight",Helvetica,Arial,sans-serif;display:grid;place-items:center;padding:24px;text-align:center}
-h1{font-size:clamp(32px,5vw,44px);font-weight:500;letter-spacing:-0.02em;margin:0}
-p{font-size:17px;margin:0 0 6px}
-</style>
-</head>
-<body>
-<main>
-  <p>Brian Stevenson</p>
-  <h1>Coming soon...</h1>
-</main>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Midnight Flight — Brian Stevenson</title>
+    <meta name="description" content="Brian Stevenson — Electrical & Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on an overnight flight." />
+    <meta name="theme-color" content="#070b18" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23070b18'/%3E%3Cpath fill='%23f2e9d8' d='M7 2h2v4h5v2H9v3h2v2H5v-2h2V8H2V6h5z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="stage" aria-hidden="true"><canvas id="view"></canvas></div>
+
+    <div id="loading" role="status">
+      <div class="load-inner">
+        <div class="load-plane" data-icon="plane"></div>
+        <p>Boarding…</p>
+      </div>
+    </div>
+
+    <header class="hud hud-top" id="hud-top">
+      <a class="brand" href="#" id="brand" aria-label="Midnight Flight — reset view">
+        <span data-icon="plane" aria-hidden="true"></span>
+        <span class="brand-text">Midnight Flight</span>
+      </a>
+      <nav class="hud-links" aria-label="Portfolio">
+        <a class="link" id="btn-portfolio" href="portfolio/">Standard Portfolio</a>
+        <a class="link" id="btn-resume" href="portfolio/#pf-resume">Resume</a>
+      </nav>
+    </header>
+
+    <footer class="hud hud-bottom" id="hud-bottom">
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Cabin sound: off" title="Cabin sound (off)"><span data-icon="soundOff"></span></button>
+        <button class="icon-btn" id="btn-light" type="button" aria-pressed="true" aria-label="Reading light: on" title="Reading light"><span data-icon="bulb"></span></button>
+      </div>
+      <div class="hud-center">
+        <p class="hint" id="hint">Drag to look around · scroll to lean · click the laptop</p>
+        <button class="pill" id="btn-reset" type="button" hidden>Reset view</button>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-tray" type="button" aria-pressed="false" aria-label="Stow tray table" title="Stow tray table (T)"><span data-icon="tray"></span></button>
+        <button class="icon-btn" id="btn-full" type="button" aria-label="Fullscreen" title="Fullscreen"><span data-icon="full"></span></button>
+        <button class="icon-btn" id="btn-help" type="button" aria-label="Help" title="Help" aria-expanded="false"><span data-icon="help"></span></button>
+      </div>
+    </footer>
+
+    <div id="tooltip" role="tooltip" hidden></div>
+
+    <aside id="help" class="sheet" hidden aria-label="Controls">
+      <h2>In your seat</h2>
+      <dl>
+        <dt>Look around</dt><dd>Drag · arrow keys · swipe</dd>
+        <dt>Lean</dt><dd>Scroll · W / S · pinch</dd>
+        <dt>Reset view</dt><dd>Esc · Home</dd>
+        <dt>Open portfolio</dt><dd>Click the laptop · Enter</dd>
+        <dt>Reading light</dt><dd>Click the lamp overhead · L</dd>
+        <dt>Window tint</dt><dd>Dimmer below the window · [ and ]</dd>
+        <dt>Tray table</dt><dd>Click the tray or armrest · T</dd>
+        <dt>Cabin sound</dt><dd>Click the earbud case · M</dd>
+        <dt>Flight map</dt><dd>Click the seatback screen · F</dd>
+      </dl>
+      <button class="link" id="help-close" type="button">Close</button>
+    </aside>
+
+    <main id="portfolio" class="portfolio" hidden tabindex="-1" aria-labelledby="pf-name"></main>
+
+    <noscript>
+      <style>#loading, .hud, #stage { display: none !important; }</style>
+      <main class="portfolio open" aria-labelledby="pf-name"><!--PORTFOLIO_STATIC--></main>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
