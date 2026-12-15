@@ -5,6 +5,7 @@ import { drawText, textWidth } from './pixelfont';
 import { rng } from './textures';
 import type { SkyId } from './exterior';
 import { renderDesert, DESERT_INK } from './desertScene';
+import { site } from '../content/site';
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement('canvas');
@@ -124,7 +125,7 @@ export class LaptopScreen {
 
     // pointed at: a quiet hint that it opens the portfolio
     if (this.hover) {
-      const tip = 'Open portfolio  ↵';
+      const tip = `${site.cabin.laptop_hint}  ↵`;
       g.save();
       g.font = `500 20px ${CLOCK_FONT}`;
       const tw = Math.ceil(g.measureText(tip).width) + 32;

@@ -1,27 +1,46 @@
 # Editing the website's text
 
-All of the wording on the site (name, headline, About, experience, research,
-projects, skills, education, contact) lives in one file:
+Every word on the site lives in one of two files in the `content` folder:
 
-**[`content/profile.yaml`](content/profile.yaml)**
+| File | What's in it |
+|---|---|
+| **[`content/profile.yaml`](content/profile.yaml)** | *Your* content: name, headline, About, interests, experience, research, projects, skills, education, contact. The portfolio page, the seat-pocket cards and the route map are built from it. |
+| **[`content/site.yaml`](content/site.yaml)** | Everything else: the browser-tab title, the loading screen ("Boarding"), the top links, the hints and rotating tips, the labels that appear when you point at things, the **?** help panel, the portfolio's section names and headings, the boarding-pass route (PHX → LAX → MNL), the footer, and the wording on the passport, boarding pass, notebook and safety card. |
 
-The portfolio page, the seat-pocket cards and the route map are all built from it.
+Change the words after the colon; leave the name before the colon alone (the
+site looks things up by that name). In `site.yaml`, `{tap}` becomes "Click" on
+a computer and "Tap" on a phone.
+
+The few words painted *into the 3D scene itself* (the text on the passport
+cover, the boarding-pass prop, and the pixel lettering on the seatback flight
+map) are part of the artwork and aren't in these files.
 
 ## Quickest way: edit on github.com
 
-1. Open `content/profile.yaml` in this repository on github.com.
+1. Open `content/profile.yaml` (or `content/site.yaml`) in this repository on github.com.
 2. Click the pencil icon (**Edit this file**).
 3. Make your changes, then click **Commit changes…** → **Commit changes**.
 4. Wait about a minute. The **Actions** tab shows the rebuild; when it turns
    green, the live site has your changes (hard-refresh the page if it looks old).
 
 If the file has a mistake, the rebuild stops with a red ✗, **the live site stays
-as it was**, and the failed run's log says what to fix, for example:
+as it was**, and nothing changes until it's fixed. To see what went wrong: open
+the **Actions** tab → click the run with the red ✗ → click **build** → the
+error is near the bottom, for example:
 
 ```
-profile.yaml has 1 problem:
-  - experience → item 2 → title: is missing
+content/profile.yaml line 206 could not be read.
+  That line: - group: Project Management:
+  Tip: This line has an extra colon. Remove it, or put the whole text after
+       the first colon in "double quotes".
 ```
+
+```
+content/site.yaml has 1 problem(s):
+  - cabin → resume_lnk: is not a known name (typo?)
+```
+
+Fix that line the same way (pencil icon → commit) and it rebuilds.
 
 ## Format cheat sheet
 
@@ -55,4 +74,4 @@ npm install
 npm run dev
 ```
 
-Then open the address it prints. The page reloads as you save `profile.yaml`.
+Then open the address it prints. The page reloads as you save either file.

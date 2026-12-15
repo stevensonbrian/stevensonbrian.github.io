@@ -1,0 +1,166 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  All the OTHER words on the site: buttons, hints, headings, labels, the
+#  loading screen, the seat-pocket cards. (Your own content, such as jobs,
+#  projects, skills and contact details, lives in profile.yaml.)
+#
+#  How to edit: change the text after a colon and keep everything else as it is.
+#    • Keep the indentation (spaces at the start of a line) exactly as it is.
+#    • If your text contains a colon followed by a space (": ") or starts with
+#      a symbol such as  @ ` * & ! | > % [ {  put the whole text in "double quotes".
+#    • {tap} is replaced by "Click" on computers and "Tap" on phones.
+#  Full guide: EDITING.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Browser tab and search results
+page:
+  title: Brian Stevenson — Portfolio
+  description: Brian Stevenson — Electrical & Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on a long-haul flight.
+
+# The black screen while the cabin loads (the dots after it animate)
+loading: Boarding
+# shown instead if the 3D view has to restart
+reconnecting: Reconnecting
+
+# The cabin view
+cabin:
+  brand: Brian Stevenson
+  portfolio_link: Standard Portfolio
+  resume_link: Resume
+  hint: Drag or two-finger swipe to look · pinch to lean
+  # one of these shows under the hint, changing every few seconds
+  tips:
+    - "{tap} the laptop to open the portfolio"
+    - "{tap} the window for a closer look outside"
+    - "Check the seat pocket: passport, boarding pass, notebook"
+    - "{tap} the seatback screen for the flight map"
+    - Change the view outside with the sky button
+    - "{tap} the lamp overhead for the reading light"
+    - "{tap} the earbud case to hear the cabin"
+    - The dimmer below the window tints the glass
+    - "{tap} the tray or armrest to stow the tray table"
+    - All controls are under the ? button
+  reset_view: Reset view
+  seatbelt_message: Fasten seatbelt sign on · light chop ahead
+  outside_message: Outside
+  laptop_hint: Open portfolio
+  # the little labels that appear when you point at something
+  hover:
+    laptop: Open portfolio
+    laptop_stowed: Open laptop
+    ife: Flight map
+    window: Look outside
+    window_back: Back to seat
+    dimmer_up: Lighten window
+    dimmer_down: Darken window
+    reading_light: Reading light
+    earbuds: Cabin sound
+    tray_out: Stow tray
+    tray_in: Open tray
+    passport: Passport · contact
+    ticket: Boarding pass · education
+    notebook: Notebook · projects & research
+    safety_card: Safety card · skills
+  # the "?" panel
+  help_title: In your seat
+  help:
+    - what: Look around
+      how: "Drag · two-finger swipe on a trackpad · arrow keys"
+    - what: Lean
+      how: "Pinch · mouse wheel · W / S"
+    - what: Reset view
+      how: "Esc · Home"
+    - what: Open portfolio
+      how: "Click the laptop · Enter"
+    - what: Reading light
+      how: "Click the lamp overhead · L"
+    - what: Window tint
+      how: "Dimmer below the window · [ and ]"
+    - what: Tray table
+      how: "Click the tray or armrest · T"
+    - what: Cabin sound
+      how: "Click the earbud case · M"
+    - what: Flight map
+      how: "Click the seatback screen · F"
+    - what: View outside
+      how: "Sky button · O (night, northern lights, sunset, storm, daylight)"
+    - what: Seat pocket
+      how: "Passport, boarding pass, notebook, safety card"
+  help_close: Close
+
+# The standard portfolio page
+portfolio:
+  back_to_cabin: Back to the cabin
+  enter_cabin: Enter the cabin
+  skip_link: Skip to content
+  sections:
+    about: About
+    experience: Experience
+    research: Research
+    projects: Projects
+    skills: Skills
+    education: Education
+    resume: Resume
+    contact: Contact
+  # a short line under a section heading (leave "" for none)
+  intros:
+    about: ""
+    experience: Most recent first. Open a stop for details.
+    research: ""
+    projects: ""
+    skills: ""
+    education: ""
+    resume: ""
+    contact: ""
+  passenger: Passenger
+  route:
+    from: { label: From, code: PHX, city: Phoenix }
+    via: { label: Via, code: LAX, city: Los Angeles }
+    to: { label: To, code: MNL, city: Manila }
+  seat_label: Seat
+  seat: 10A
+  gate_label: Gate
+  map_title: Route so far
+  status:
+    arrived: Arrived
+    now: Now boarding
+    scheduled: Scheduled
+  interests: Interests
+  details_coming: Details coming soon.
+  resume_download: Download résumé (PDF)
+  resume_updated: Updated
+  resume_pending: A PDF résumé will be available here soon.
+  footer: Built with TypeScript, Three.js and GLSL.
+  footer_2: Safe travels.
+
+# The cards from the seat pocket
+cards:
+  see_in_portfolio: in the portfolio
+  close: Close
+  passport:
+    kicker: Passport · Contact
+    surname: Surname
+    given_names: Given names
+    field: Field of study
+    institution: Institution
+    languages: Languages
+    entries: Entries
+    stamp_internship: Internship
+    stamp_research: Research
+    stamp_retail: Retail
+    link: Contact
+  boarding_pass:
+    title: Boarding pass
+    passenger: Passenger
+    seat: Seat
+    departed: Departed
+    arrives: Arrives
+    connecting: Connecting flight
+    link: Education
+  notebook:
+    projects: Projects
+    research: Research
+    link: Projects
+  safety_card:
+    title: Safety information
+    subtitle: Skills on board. Please read before take-off.
+    link: Skills

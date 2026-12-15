@@ -1,4 +1,5 @@
 import { profile, DRAFT } from '../content/profile';
+import { site } from '../content/site';
 import { portfolioHTML } from './portfolioHtml';
 import { setupMotion } from './motion';
 
@@ -7,7 +8,7 @@ import { setupMotion } from './motion';
  * static /portfolio/ page, plus a back control and a section scroll-spy.
  */
 export function renderPortfolio(el: HTMLElement, onBack: () => void) {
-  el.innerHTML = portfolioHTML(profile, { draft: DRAFT, overlay: true });
+  el.innerHTML = portfolioHTML(profile, { draft: DRAFT, overlay: true, text: site.portfolio });
   el.querySelector('#pf-back')!.addEventListener('click', onBack);
 
   // in-page navigation scrolls the overlay (not the window) and keeps focus sensible

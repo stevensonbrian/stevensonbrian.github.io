@@ -1,6 +1,6 @@
 # Brian Stevenson — interactive portfolio
 
-> **Editing the text?** Everything the site says is in [`content/profile.yaml`](content/profile.yaml). See [EDITING.md](EDITING.md).
+> **Editing the text?** Everything the site says is in [`content/profile.yaml`](content/profile.yaml) (your content) and [`content/site.yaml`](content/site.yaml) (buttons, hints, headings and labels). See [EDITING.md](EDITING.md).
 
 An interactive pixel-art portfolio: a window seat (10A) in a Boeing 787-9 premium-economy cabin, on a Phoenix → Los Angeles → Manila trip, somewhere over the Pacific on the second leg.
 
@@ -24,12 +24,12 @@ Useful URL options:
 
 ## Editing the portfolio
 
-All portfolio text lives in **`src/content/profile.ts`**. The in-cabin overlay, the static `/portfolio/` page, the no-JavaScript fallback and the print layout are all generated from it.
+Portfolio content lives in **`content/profile.yaml`** and interface wording in **`content/site.yaml`** (see [EDITING.md](EDITING.md)). The in-cabin overlay, the static `/portfolio/` page, the no-JavaScript fallback and the print layout are all generated from them.
 
 To publish the résumé PDF:
 
 1. Put it at `public/Brian_Stevenson_Resume.pdf`.
-2. Set `resume.url` in `profile.ts` to `'Brian_Stevenson_Resume.pdf'`.
+2. Set `resume: url:` in `content/profile.yaml` to `Brian_Stevenson_Resume.pdf`.
 
 The top-bar "Resume" link then opens the PDF instead of the résumé section.
 

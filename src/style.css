@@ -68,13 +68,15 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .sheet dt { color: var(--ink-3); }
 .sheet dd { margin: 0; color: var(--ink); }
 
-#loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--night); transition: opacity 1.2s ease; }
+#loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000; transition: opacity 1.2s ease; }
 #loading.done { opacity: 0; pointer-events: none; }
-.load-inner { text-align: center; color: var(--ink-3); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
-.load-inner p { margin: 0; }
-.load-plane { width: 26px; height: 26px; margin: 0 auto 16px; color: var(--ink); opacity: .9; animation: drift 2.4s ease-in-out infinite; }
-@keyframes drift { 50% { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .load-plane { animation: none; } }
+/* "Boarding..." in clean type; the three dots light up one after another */
+.load-text { margin: 0; color: #e9e6df; font-size: 17px; font-weight: 400; letter-spacing: .06em; }
+.load-dots i { font-style: normal; opacity: .15; animation: load-dot 1.4s ease-in-out infinite; }
+.load-dots i:nth-child(2) { animation-delay: .2s; }
+.load-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes load-dot { 0%, 80%, 100% { opacity: .15; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .load-dots i { animation: none; opacity: 1; } }
 
 .noscript { padding: 40px; }
 

@@ -12,6 +12,7 @@ import { AdaptiveQuality } from './render/AdaptiveQuality';
 import { hydrateIcons, iconSVG } from './ui/icons';
 import { renderPortfolio } from './ui/portfolio';
 import { profile } from './content/profile';
+import { site } from './content/site';
 import { ItemCards } from './ui/itemCards';
 import { startTips } from './ui/tips';
 import { SKY_ORDER, SKY_LABEL, type SkyId } from './scene/exterior';
@@ -120,7 +121,7 @@ function start() {
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
     const l = $('loading'); l.classList.remove('done');
-    const p = l.querySelector('p'); if (p) p.textContent = 'Reconnecting…';
+    const w = $('load-word'); w.textContent = site.reconnecting;
   });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
   const res = Number(params.get('res'));
@@ -164,11 +165,11 @@ function start() {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.enableAll();
   const targets = world.raycastTargets();
+  const H = site.cabin.hover;
   const labels: Record<InteractId, string> = {
-    laptop: 'Open portfolio', ife: 'Flight map', window: 'Look outside', dimmerUp: 'Lighten window',
-    dimmerDown: 'Darken window', readingLight: 'Reading light', earbuds: 'Cabin sound', tray: 'Stow tray',
-    passport: 'Passport · contact', ticket: 'Boarding pass · education', notebook: 'Notebook · projects & research',
-    safetyCard: 'Safety card · skills',
+    laptop: H.laptop, ife: H.ife, window: H.window, dimmerUp: H.dimmer_up,
+    dimmerDown: H.dimmer_down, readingLight: H.reading_light, earbuds: H.earbuds, tray: H.tray_out,
+    passport: H.passport, ticket: H.ticket, notebook: H.notebook, safetyCard: H.safety_card,
   };
   // the seat-pocket items open small cards over the cabin
   const cards = new ItemCards(profile, {
@@ -196,8 +197,8 @@ function start() {
     b.setAttribute('aria-pressed', String(!out));
     b.setAttribute('aria-label', out ? 'Stow tray table' : 'Open tray table');
     b.title = `${out ? 'Stow' : 'Open'} tray table (T)`;
-    labels.tray = out ? 'Stow tray' : 'Open tray';
-    labels.laptop = out ? 'Open portfolio' : 'Open laptop';
+    labels.tray = out ? H.tray_out : H.tray_in;
+    labels.laptop = out ? H.laptop : H.laptop_stowed;
   };
   const toggleTray = () => {
     if (mode !== 'free') unfocus();
@@ -288,7 +289,7 @@ function start() {
     const i = SKY_ORDER.indexOf(world.exterior.sky_id);
     const id = SKY_ORDER[(i + 1) % SKY_ORDER.length];
     setSky(id);
-    showStatus(`Outside · ${SKY_LABEL[id]}`);
+    showStatus(`${site.cabin.outside_message} · ${SKY_LABEL[id]}`);
   };
   {
     const q = params.get('sky') as SkyId | null;
@@ -332,7 +333,7 @@ function start() {
       const id = ndc && !rig.focusing ? pick(ndc) : null;
       canvas.classList.toggle('hot', !!id);
       if (id) {
-        const text = id === 'window' && Math.abs(rig.tYaw - 42) < 8 && rig.tLean > 0.7 ? 'Back to seat' : labels[id];
+        const text = id === 'window' && Math.abs(rig.tYaw - 42) < 8 && rig.tLean > 0.7 ? H.window_back : labels[id];
         if (tooltip.textContent !== text) tooltip.textContent = text;
         tooltip.hidden = false; tooltip.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
       } else if (!tooltip.hidden) tooltip.hidden = true;
@@ -415,7 +416,7 @@ function start() {
     rig.vibration = 1 + world.life.turbulence * 3.2;
     if (world.life.chime) {
       audio.chime(world.life.chime);
-      if (world.life.chime === 'on') showStatus('Fasten seatbelt sign on · light chop ahead');
+      if (world.life.chime === 'on') showStatus(site.cabin.seatbelt_message);
     }
     const moving = tm.s !== lastTrayS || world.exterior.changing;
     lastTrayS = tm.s;

@@ -1,16 +1,30 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import YAML from 'yaml';
 import { parseProfile, DRAFT } from './src/content/schema.ts';
+import { parseSite, type Site } from './src/content/siteSchema.ts';
+import { parseYamlFile } from './src/content/yamlError.ts';
 import { setupMotion } from './src/ui/motion.ts';
 import { portfolioHTML } from './src/ui/portfolioHtml.ts';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const PROFILE_YAML = here('./content/profile.yaml');
-/** content/profile.yaml, parsed and checked (a mistake stops the build with a clear message) */
-const loadProfile = () => parseProfile(YAML.parse(readFileSync(PROFILE_YAML, 'utf8')));
+const SITE_YAML = here('./content/site.yaml');
+/** content/*.yaml, parsed and checked (a mistake stops the build with a clear message) */
+const loadProfile = () => parseProfile(parseYamlFile(readFileSync(PROFILE_YAML, 'utf8'), 'content/profile.yaml'));
+const loadSite = () => parseSite(parseYamlFile(readFileSync(SITE_YAML, 'utf8'), 'content/site.yaml'));
 let profile = loadProfile();
+let site: Site = loadSite();
+/** index.html placeholders like {{site.cabin.hint}} → the text from site.yaml (HTML-escaped) */
+const escHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+function fillSite(html: string): string {
+  const out = html.replace(/\{\{site\.([\w.]+)\}\}/g, (m, path: string) => {
+    const v = path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], site);
+    if (typeof v !== 'string') throw new Error(`index.html refers to site.${path}, which is not text in content/site.yaml`);
+    return escHtml(v);
+  });
+  return out.replace('<!--HELP_ROWS-->', site.cabin.help.map((r) => `<dt>${escHtml(r.what)}</dt><dd>${escHtml(r.how)}</dd>`).join('\n        '));
+}
 
 /** import '…/profile.yaml' in the browser bundle → the parsed data as a JS module */
 function yamlContent(): Plugin {
@@ -18,11 +32,13 @@ function yamlContent(): Plugin {
     name: 'yaml-content',
     transform(code, id) {
       if (!id.endsWith('.yaml')) return null;
-      return { code: `export default ${JSON.stringify(YAML.parse(code))};`, map: null };
+      return { code: `export default ${JSON.stringify(parseYamlFile(code, id.replace(/^.*\/content\//, 'content/')))};`, map: null };
     },
     handleHotUpdate(ctx) {
-      if (ctx.file !== PROFILE_YAML) return;
-      try { profile = loadProfile(); } catch (err) { console.error(String(err)); }
+      try {
+        if (ctx.file === PROFILE_YAML) profile = loadProfile();
+        if (ctx.file === SITE_YAML) { site = loadSite(); ctx.server.ws.send({ type: 'full-reload' }); }
+      } catch (err) { console.error(String(err)); }
     },
   };
 }
@@ -39,14 +55,14 @@ function staticPortfolio(): Plugin {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${profile.name} — Portfolio</title>
-<meta name="description" content="${profile.name} — ${profile.headline.replace(/&/g, '&amp;')}." />
+<title>${escHtml(site.page.title)}</title>
+<meta name="description" content="${escHtml(site.page.description)}" />
 <meta name="theme-color" content="#070b18" />
 <style>${css()}</style>
 </head>
 <body class="pf-page">
 <main class="portfolio" id="portfolio" aria-labelledby="pf-name">
-${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', assetBase: '../' })}
+${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', assetBase: '../', text: site.portfolio })}
 </main>
 <script>
 /* a route stop or deep link opens the leg it points at */
@@ -58,11 +74,11 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 </html>`;
   return {
     name: 'static-portfolio',
-    transformIndexHtml: (html) => {
-      let out = html.replace('<!--PORTFOLIO_STATIC-->', portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: './' }));
+    transformIndexHtml: { order: 'pre', handler: (html) => {
+      let out = fillSite(html).replace('<!--PORTFOLIO_STATIC-->', portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: './', text: site.portfolio }));
       if (profile.resume.url) out = out.replace('href="portfolio/#pf-resume"', `href="${profile.resume.url}" target="_blank" rel="noopener"`);
       return out;
-    },
+    } },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         if (req.url && /^\/portfolio\/?(\?.*)?(#.*)?$/.test(req.url.split('#')[0])) {

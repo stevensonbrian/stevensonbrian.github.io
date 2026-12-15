@@ -1,4 +1,7 @@
 import type { Profile, Entry } from '../content/profile';
+import { site } from '../content/site';
+
+const C = site.cards;
 
 /**
  * Cards for the things in the seat pocket. Every line of text comes from the
@@ -9,10 +12,10 @@ export type CardId = 'passport' | 'ticket' | 'notebook' | 'safetyCard';
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const shortOrg = (org = '') => org.split(',')[0].trim();
 const sectionFor: Record<CardId, { hash: string; label: string }> = {
-  passport: { hash: '#pf-contact', label: 'Contact' },
-  ticket: { hash: '#pf-education', label: 'Education' },
-  notebook: { hash: '#pf-projects', label: 'Projects' },
-  safetyCard: { hash: '#pf-skills', label: 'Skills' },
+  passport: { hash: '#pf-contact', label: C.passport.link },
+  ticket: { hash: '#pf-education', label: C.boarding_pass.link },
+  notebook: { hash: '#pf-projects', label: C.notebook.link },
+  safetyCard: { hash: '#pf-skills', label: C.safety_card.link },
 };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -33,8 +36,8 @@ function passport(p: Profile): string {
   const mrz = esc(`P<<${surname.toUpperCase()}<<${given.toUpperCase()}`.padEnd(44, '<')) + '<br>' + esc('<'.repeat(44));
   // one stamp design per kind of entry (internship, research, retail), scattered over the
   // page in date order, the way real entry stamps collect
-  const kindOf = (e: Entry, research: boolean) => (research ? { id: 'research', label: 'Research' }
-    : /\bintern/i.test(e.title) ? { id: 'intern', label: 'Internship' } : { id: 'retail', label: 'Retail' });
+  const kindOf = (e: Entry, research: boolean) => (research ? { id: 'research', label: C.passport.stamp_research }
+    : /\bintern/i.test(e.title) ? { id: 'intern', label: C.passport.stamp_internship } : { id: 'retail', label: C.passport.stamp_retail });
   const entries = [...p.research.map((e) => ({ e, k: kindOf(e, true) })), ...p.experience.map((e) => ({ e, k: kindOf(e, false) }))]
     .sort((x, y) => startOf(x.e.when) - startOf(y.e.when));
   const jit = [[-4, 4, -7], [6, -2, 5], [2, 8, 3], [-4, -6, -4], [6, 6, 8], [-6, 2, -2], [4, -6, 6], [-2, 6, -8], [6, 0, 2], [-6, -4, 4]];
@@ -51,20 +54,20 @@ function passport(p: Profile): string {
   return `
   <div class="pp-spread">
     <section class="pp-page pp-data" aria-label="Data page">
-      <p class="pp-kicker">Passport · Contact</p>
+      <p class="pp-kicker">${esc(C.passport.kicker)}</p>
       <h2 id="card-title" class="pp-sr">Passport of ${esc(p.name)}</h2>
       <dl class="pp-fields">
-        <div class="pp-big"><dt>Surname</dt><dd>${esc(surname.toUpperCase())}</dd></div>
-        <div class="pp-big"><dt>Given names</dt><dd>${esc(given.toUpperCase())}</dd></div>
-        ${edu ? `<div><dt>Field of study</dt><dd class="pp-caps">${esc(edu.title)}</dd></div>
-        <div><dt>Institution</dt><dd class="pp-caps">${esc([edu.org, edu.where].filter(Boolean).join(', '))}</dd></div>` : ''}
+        <div class="pp-big"><dt>${esc(C.passport.surname)}</dt><dd>${esc(surname.toUpperCase())}</dd></div>
+        <div class="pp-big"><dt>${esc(C.passport.given_names)}</dt><dd>${esc(given.toUpperCase())}</dd></div>
+        ${edu ? `<div><dt>${esc(C.passport.field)}</dt><dd class="pp-caps">${esc(edu.title)}</dd></div>
+        <div><dt>${esc(C.passport.institution)}</dt><dd class="pp-caps">${esc([edu.org, edu.where].filter(Boolean).join(', '))}</dd></div>` : ''}
         ${p.contact.map((c) => `<div><dt>${esc(c.label)}</dt><dd><a href="${esc(c.href)}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(c.value)}</a></dd></div>`).join('')}
-        ${lang ? `<div><dt>Languages</dt><dd class="pp-caps">${lang.items.map(esc).join(' · ')}</dd></div>` : ''}
+        ${lang ? `<div><dt>${esc(C.passport.languages)}</dt><dd class="pp-caps">${lang.items.map(esc).join(' · ')}</dd></div>` : ''}
       </dl>
       <p class="pp-mrz" aria-hidden="true">${mrz}</p>
     </section>
-    <section class="pp-page pp-visas" aria-label="Entries">
-      <p class="pp-kicker">Entries</p>
+    <section class="pp-page pp-visas" aria-label="${esc(C.passport.entries)}">
+      <p class="pp-kicker">${esc(C.passport.entries)}</p>
       <ul class="stamps">${stamps}</ul>
     </section>
   </div>`;
@@ -80,22 +83,22 @@ function ticket(p: Profile): string {
   return `
   <div class="bp">
     <section class="bp-main">
-      <header class="bp-head"><span>Boarding pass</span><span>${esc(edu?.org ?? '')}</span></header>
+      <header class="bp-head"><span>${esc(C.boarding_pass.title)}</span><span>${esc(edu?.org ?? '')}</span></header>
       <div class="bp-row bp-who">
-        <div><span class="bp-l">Passenger</span><span class="bp-v">${esc(surname)} / ${esc(given)}</span></div>
-        <div><span class="bp-l">Seat</span><span class="bp-v">10A</span></div>
+        <div><span class="bp-l">${esc(C.boarding_pass.passenger)}</span><span class="bp-v">${esc(surname)} / ${esc(given)}</span></div>
+        <div><span class="bp-l">${esc(C.boarding_pass.seat)}</span><span class="bp-v">${esc(site.portfolio.seat)}</span></div>
       </div>
       <div class="bp-route">
-        <div><span class="bp-l">Departed</span><span class="bp-big">${esc(from ?? '')}</span></div>
+        <div><span class="bp-l">${esc(C.boarding_pass.departed)}</span><span class="bp-big">${esc(from ?? '')}</span></div>
         <span class="bp-arrow" aria-hidden="true">&#9992;</span>
-        <div><span class="bp-l">Arrives</span><span class="bp-big">${esc(to ?? '')}</span></div>
+        <div><span class="bp-l">${esc(C.boarding_pass.arrives)}</span><span class="bp-big">${esc(to ?? '')}</span></div>
       </div>
       <h2 id="card-title" class="bp-title">${esc(edu?.title ?? 'Education')}</h2>
       <p class="bp-sub">${esc([edu?.org, edu?.where].filter(Boolean).join(' · '))}</p>
       <ul class="bp-notes">${pts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
     </section>
-    <aside class="bp-stub" aria-label="Connecting flight">
-      <span class="bp-l">Connecting flight</span>
+    <aside class="bp-stub" aria-label="${esc(C.boarding_pass.connecting)}">
+      <span class="bp-l">${esc(C.boarding_pass.connecting)}</span>
       ${next ? `<span class="bp-v">${esc(next.org ?? '')}</span>
       <span class="bp-s">${esc(next.title)}</span>
       <span class="bp-s">${esc(next.when ?? '')}</span>` : ''}
@@ -119,11 +122,11 @@ function notebook(p: Profile): string {
   return `
   <div class="nb">
     <section class="nb-page">
-      <h2 id="card-title" class="nb-h">Projects</h2>
+      <h2 id="card-title" class="nb-h">${esc(C.notebook.projects)}</h2>
       ${p.projects.map(noteEntry).join('')}
     </section>
     <section class="nb-page">
-      <h2 class="nb-h">Research</h2>
+      <h2 class="nb-h">${esc(C.notebook.research)}</h2>
       ${p.research.map(noteEntry).join('')}
     </section>
   </div>`;
@@ -134,8 +137,8 @@ function safetyCard(p: Profile): string {
   return `
   <div class="sc">
     <header class="sc-head">
-      <h2 id="card-title">Safety information</h2>
-      <p>Skills on board. Please read before take-off.</p>
+      <h2 id="card-title">${esc(C.safety_card.title)}</h2>
+      <p>${esc(C.safety_card.subtitle)}</p>
     </header>
     <ol class="sc-grid">
       ${groups.map((g) => `
@@ -174,8 +177,8 @@ export class ItemCards {
       <div class="card-frame" role="dialog" aria-modal="true" aria-labelledby="card-title" tabindex="-1">
         <div class="card-body"></div>
         <div class="card-actions">
-          <a class="link card-more" href="portfolio/">See it in the portfolio</a>
-          <button class="link card-close" type="button" data-close>Close</button>
+          <a class="link card-more" href="portfolio/">${esc(C.see_in_portfolio)}</a>
+          <button class="link card-close" type="button" data-close>${esc(C.close)}</button>
         </div>
       </div>`;
     document.body.appendChild(layer);
@@ -207,7 +210,7 @@ export class ItemCards {
     this.layer.dataset.card = id;
     const s = sectionFor[id];
     this.more.href = `portfolio/${s.hash}`;
-    this.more.textContent = `${s.label} in the portfolio`;
+    this.more.textContent = `${s.label} ${C.see_in_portfolio}`;
     this.host.setBackgroundInert(true);
     this.layer.hidden = false;
     requestAnimationFrame(() => this.layer.classList.add('open'));
