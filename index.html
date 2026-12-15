@@ -6,6 +6,7 @@
     <title>{{site.page.title}}</title>
     <meta name="description" content="{{site.page.description}}" />
     <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://stevensonbrian.github.io/" />
     <meta property="og:title" content="{{site.page.title}}" />
@@ -44,7 +45,7 @@
       </div>
       <div class="hud-center">
         <p class="status" id="status" role="status" aria-live="polite"></p>
-        <p class="hint" id="hint"><span>{{site.cabin.hint}}</span></p>
+        <p class="hint" id="hint"><span><span class="h-mouse">{{site.cabin.hint}}</span><span class="h-touch">{{site.cabin.hint_touch}}</span></span></p>
         <button class="pill" id="btn-reset" type="button" hidden>{{site.cabin.reset_view}}</button>
       </div>
       <div class="hud-group">
@@ -67,7 +68,7 @@
     <!-- around the framed portfolio: the cabin shows through; a click anywhere here (or the button) goes to it -->
     <div id="pf-frame" class="pf-frame" hidden>
       <button class="pf-explore" type="button"><span data-icon="seat" aria-hidden="true"></span><span>{{site.portfolio.explore_cabin}}</span></button>
-      <span class="pf-explore-hint" aria-hidden="true">{{site.portfolio.explore_hint}}</span>
+      <span class="pf-explore-hint" aria-hidden="true"><span class="h-mouse">{{site.portfolio.explore_hint}}</span><span class="h-touch">{{site.portfolio.explore_hint_touch}}</span></span>
     </div>
     <main id="portfolio" class="portfolio" hidden tabindex="-1" aria-labelledby="pf-name"></main>
 

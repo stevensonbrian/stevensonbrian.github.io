@@ -8,7 +8,7 @@ export interface Site {
   page: { title: S; description: S };
   loading: S; reconnecting: S;
   cabin: {
-    brand: S; portfolio_link: S; resume_link: S; hint: S; tips: S[]; reset_view: S;
+    brand: S; portfolio_link: S; resume_link: S; hint: S; hint_touch: S; tips: S[]; reset_view: S;
     seatbelt_message: S; outside_message: S; laptop_hint: S; laptop_app: S; laptop_offline: S; laptop_open: S;
     hover: {
       laptop: S; laptop_stowed: S; ife: S; window: S; window_back: S; dimmer_up: S; dimmer_down: S;
@@ -17,7 +17,7 @@ export interface Site {
     help_title: S; help: { what: S; how: S; touch: S }[]; help_close: S;
   };
   portfolio: {
-    back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S;
+    back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S; explore_hint_touch: S;
     sections: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
     intros: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
     passenger: S;
@@ -44,7 +44,7 @@ const SHAPE: Shape = {
   page: { title: 's', description: 's' },
   loading: 's', reconnecting: 's',
   cabin: {
-    brand: 's', portfolio_link: 's', resume_link: 's', hint: 's', tips: ['s'], reset_view: 's',
+    brand: 's', portfolio_link: 's', resume_link: 's', hint: 's', hint_touch: 's', tips: ['s'], reset_view: 's',
     seatbelt_message: 's', outside_message: 's', laptop_hint: 's', laptop_app: 's', laptop_offline: 's', laptop_open: 's',
     hover: {
       laptop: 's', laptop_stowed: 's', ife: 's', window: 's', window_back: 's', dimmer_up: 's', dimmer_down: 's',
@@ -53,7 +53,7 @@ const SHAPE: Shape = {
     help_title: 's', help: [{ what: 's', how: 's', touch: 's' }], help_close: 's',
   },
   portfolio: {
-    back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
+    back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', explore_hint_touch: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
     route: { from: stop, via: stop, to: stop },
     seat_label: 's', seat: 's', gate_label: 's', map_title: 's', status: { arrived: 's', now: 's', scheduled: 's' },
     interests: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S', notes_link: 's',

@@ -1,6 +1,5 @@
 import * as THREE from 'three';
-import { feature } from 'topojson-client';
-import landTopo from 'world-atlas/land-50m.json';
+import pacificLand from './pacificLand.json';
 import { drawText, textWidth, drawTextCentered } from './pixelfont';
 import { rng } from './textures';
 import type { SkyId } from './exterior';
@@ -394,20 +393,16 @@ export class IfeScreen {
     g.fillStyle = '#0c1a3c';
     for (let lon = 120; lon <= 250; lon += 10) { const p = this.proj(0, lon); for (let y = 0; y < this.h; y += 2) g.fillRect(Math.round(p.x), y, 1, 1); }
     for (let lat = 0; lat <= 50; lat += 10) { const p = this.proj(lat, 180); for (let x = 0; x < this.w; x += 2) g.fillRect(x, Math.round(p.y), 1, 1); }
-    // land: rasterise Natural Earth 1:50m polygons via an offscreen path then threshold
+    // land: rasterise the coastline polygons via an offscreen path then threshold
     const { c: lc, g: lg } = makeCanvas(this.w, this.h);
     lg.fillStyle = '#fff';
-    const land = feature(landTopo as any, (landTopo as any).objects.land) as any;
-    const polys: number[][][][] = land.type === 'FeatureCollection'
-      ? land.features.flatMap((f: any) => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates)
-      : (land.geometry.type === 'Polygon' ? [land.geometry.coordinates] : land.geometry.coordinates);
+    // Natural Earth 1:50m land, already cut to this window and shifted to longitudes 0..360
+    // (scripts/pacific-land.mjs), so the site does not download the whole world
     lg.beginPath();
-    // Natural Earth rings are cut at +-180, so each is drawn as-is and again shifted by 360 degrees
-    for (const shift of [0, 360]) for (const poly of polys) for (const ringPts of poly) {
-      let first = true;
-      for (const [lon, lat] of ringPts) {
-        const p = this.proj(lat, lon + shift);
-        if (first) { lg.moveTo(p.x, p.y); first = false; } else lg.lineTo(p.x, p.y);
+    for (const ring of pacificLand.rings) {
+      for (let i = 0; i < ring.length; i += 2) {
+        const p = this.proj(ring[i + 1], ring[i]);
+        if (i === 0) lg.moveTo(p.x, p.y); else lg.lineTo(p.x, p.y);
       }
       lg.closePath();
     }

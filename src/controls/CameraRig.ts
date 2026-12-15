@@ -58,14 +58,15 @@ export class CameraRig {
     // keep a ~88 deg horizontal view on landscape, clamp vertical on portrait
     const hfov = 94 * D2R;
     let v = 2 * Math.atan(Math.tan(hfov / 2) / aspect) / D2R;
-    v = THREE.MathUtils.clamp(v, 50, 86);
+    // ultrawide screens get a little more height (a slightly wider view) so the seatback screen stays in frame
+    v = THREE.MathUtils.clamp(v, aspect > 2 ? 54 : 50, 86);
     this.baseFov = v;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
-    // On narrow (portrait) screens the horizontal view shrinks; turn the home view toward
-    // the window so it stays in frame instead of cropping it out entirely.
+    // On narrow (portrait) screens the horizontal view shrinks; turn the home view a little toward
+    // the window so a strip of it stays in frame while the screen and laptop stay whole.
     const realH = 2 * Math.atan(Math.tan((v * D2R) / 2) * aspect) / D2R;
-    const homeYaw = 9 + THREE.MathUtils.clamp(94 - realH, 0, 50) * 0.3;
+    const homeYaw = 9 + THREE.MathUtils.clamp(94 - realH, 0, 50) * 0.18;
     const wasHome = this.isHome;
     this.home.yaw = homeYaw;
     if (wasHome) { this.tYaw = homeYaw; if (!this.started) this.yaw = homeYaw; }

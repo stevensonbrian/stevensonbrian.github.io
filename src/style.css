@@ -54,7 +54,7 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .hud-top .hint-tip { position: absolute; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; height: 20px; line-height: 20px;
   font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; pointer-events: none;
   text-shadow: 0 1px 3px rgba(7, 11, 24, .9), 0 0 10px rgba(7, 11, 24, .6); transition: opacity .45s ease; }
-@media (max-width: 900px) { .hud-top .hint-tip { top: calc(max(18px, env(safe-area-inset-top)) + 34px); font-size: 10px; letter-spacing: .08em; white-space: normal; text-align: center; width: max-content; max-width: 82vw; height: auto; line-height: 1.5; } }
+@media (max-width: 900px) { .hud-top .hint-tip { top: calc(max(18px, env(safe-area-inset-top)) + 46px); font-size: 11px; letter-spacing: .07em; white-space: normal; text-align: center; width: max-content; max-width: 82vw; height: auto; line-height: 1.5; } }
 .hint-tip.swap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hint-tip { transition: none; } }
 .status { margin: 0; min-height: 1em; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
@@ -71,8 +71,8 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .sheet dt { color: var(--ink-3); }
 .sheet dd { margin: 0; color: var(--ink); }
 /* touch screens get the tap wording, everything else the mouse and keyboard wording */
-.sheet .h-touch { display: none; }
-@media (hover: none) and (pointer: coarse) { .sheet .h-touch { display: inline; } .sheet .h-mouse { display: none; } }
+.h-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .h-touch { display: inline; } .h-mouse { display: none; } }
 /* short landscape screens (phones on their side): two columns, clear of the top links */
 @media (max-height: 480px) and (min-width: 600px) {
   .sheet { width: min(640px, calc(100vw - 44px)); max-height: calc(100dvh - 124px); padding: 10px 16px; }
@@ -96,6 +96,23 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
   .hud { padding: 12px 14px; }
   .hud-links { gap: 14px; }
   .brand { display: none; }
-  .hint { font-size: 10px; letter-spacing: .08em; white-space: normal; text-align: center; max-width: 60vw; }
+  .hint { font-size: 11px; letter-spacing: .06em; white-space: normal; text-align: center; max-width: 60vw; }
   .hud-center { bottom: 64px; }
+}
+
+/* ---------- phones and tablets: finger-sized targets (44px is the usual minimum) */
+@media (pointer: coarse) {
+  .link { padding: 13px 0; }
+  .hud-links { gap: 18px; }
+  .brand { padding: 12px 0; }
+  .icon-btn { width: 40px; height: 40px; padding: 11px; }
+  .pill { padding: 11px 18px; }
+}
+/* very narrow phones (folded phones, 320px) keep every button on screen */
+@media (max-width: 360px) {
+  .hud { padding-left: 10px; padding-right: 10px; }
+  .hud-group { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; padding: 8px; }
+  .hud-links { gap: 14px; }
+  .link { letter-spacing: .1em; }
 }

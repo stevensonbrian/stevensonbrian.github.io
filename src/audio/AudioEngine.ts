@@ -11,6 +11,14 @@ export class AudioEngine {
   private focusFilter!: BiquadFilterNode;
   enabled = false;
 
+  constructor() {
+    // quiet while the tab is in the background or the phone is locked; back on return
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx || !this.enabled) return;
+      if (document.hidden) void this.ctx.suspend(); else void this.ctx.resume();
+    });
+  }
+
   private ensure() {
     if (this.ctx) return this.ctx;
     const AC = window.AudioContext || (window as any).webkitAudioContext;

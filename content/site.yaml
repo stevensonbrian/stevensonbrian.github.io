@@ -27,6 +27,7 @@ cabin:
   portfolio_link: Standard Portfolio
   resume_link: Resume
   hint: Drag or two-finger swipe to look · pinch to lean
+  hint_touch: Drag to look around · pinch to lean   # what phones and tablets show instead
   # one of these shows under the hint, changing every few seconds
   tips:
     - "{tap} the laptop, then the Portfolio app in its dock"
@@ -116,6 +117,7 @@ portfolio:
   # under the page when it opens over the laptop: the way into the 3D cabin
   explore_cabin: Explore the 3D cabin
   explore_hint: or click anywhere around the page
+  explore_hint_touch: or tap anywhere around the page   # phones and tablets
   sections:
     about: About
     experience: Experience

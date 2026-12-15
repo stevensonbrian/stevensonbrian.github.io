@@ -57,7 +57,8 @@ function staticPortfolio(): Plugin {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escHtml(site.page.title)}</title>
 <meta name="description" content="${escHtml(site.page.description)}" />
-<meta name="theme-color" content="#070b18" />
+<meta name="theme-color" content="#eef0f3" />
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://stevensonbrian.github.io/portfolio/" />
 <meta property="og:title" content="${escHtml(site.page.title)}" />
@@ -93,7 +94,8 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${escHtml(site.notes.title)} – ${escHtml(profile.name)}</title>
 <meta name="description" content="${escHtml(site.notes.title)} for ${escHtml(profile.name)}'s portfolio." />
-<meta name="theme-color" content="#070b18" />
+<meta name="theme-color" content="#eef0f3" />
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
 ${readFileSync(here('./index.html'), 'utf8').match(/<link rel="icon"[^>]*>/)?.[0] ?? ''}
 <style>${css()}</style>
 </head>
