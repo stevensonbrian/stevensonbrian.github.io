@@ -4,7 +4,6 @@ import type { MatLib } from './materials';
 import { tex } from './textures';
 import { LEFT_PAIR, TRAY_TOP, CONSOLE_W } from '../core/constants';
 import { LaptopScreen } from './screens';
-import { liftY } from './seats';
 
 /** Rounded rectangle with individual corner radii (bl, br, tr, tl) in plan. */
 function planRect(x0: number, y0: number, x1: number, y1: number, r: [number, number, number, number]) {
@@ -211,8 +210,8 @@ export function buildWorkspace(mats: MatLib): Workspace {
 }
 
 // ---------------------------------------------------------------- soft goods
-/** A blanket draped over an occupied seat (a sleeping passenger), plus pillow. */
-export function sleeperBlanket(mat: THREE.Material, pillowMat: THREE.Material, seed: number): THREE.Group {
+/** A blanket draped over an occupied seat (a sleeping passenger). */
+export function sleeperBlanket(mat: THREE.Material, seed: number): THREE.Group {
   const g = new THREE.Group();
   const geo = new THREE.PlaneGeometry(0.62, 1.15, 26, 40);
   const p = geo.getAttribute('position') as THREE.BufferAttribute;
@@ -247,13 +246,6 @@ export function sleeperBlanket(mat: THREE.Material, pillowMat: THREE.Material, s
   const blanket = new THREE.Mesh(geo, mat);
   blanket.castShadow = true; blanket.receiveShadow = true;
   g.add(blanket);
-  const pillow = new THREE.Mesh(rbox(0.3, 0.17, 0.08, 0.035, 4), pillowMat);
-  // against the head cushion: at the raised seat back's height, and in front of the cushion's
-  // face (it used to sit inside it, with only its curved edge showing through as a pale crescent)
-  pillow.position.set(0.04 * (seed % 2 ? 1 : -1), liftY(1.02), frontZ(1.02) - 0.115);
-  pillow.rotation.set(-0.25, 0, (seed % 2 ? 1 : -1) * 0.12);
-  pillow.castShadow = true; pillow.receiveShadow = true;
-  g.add(pillow);
   return g;
 }
 

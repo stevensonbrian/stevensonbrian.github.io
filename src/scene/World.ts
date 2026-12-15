@@ -103,7 +103,7 @@ export class World {
     sleepers.forEach((seat, i) => {
       const f = this.seats.seatFrames.get(seat);
       if (!f) return;
-      const b = sleeperBlanket(i % 3 === 1 ? this.mats.blanketAlt : this.mats.blanket, this.mats.pillow, i + 1);
+      const b = sleeperBlanket(i % 3 === 1 ? this.mats.blanketAlt : this.mats.blanket, i + 1);
       b.applyMatrix4(f);
       this.scene.add(b);
     });
