@@ -3,10 +3,10 @@
    orange for the current stop, and a dotted route through every stop. */
 .portfolio {
   --bg: #eef0f3; --card: #ffffff; --ink: #0f1729; --ink-2: #3b4456; --muted: #5a6374; --rule: #e3e6eb;
-  --blue: #2f4b94; --blue-soft: #e8edf8; --navy: #2a447f; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1; --sched: #a15c00; --sched-soft: #fff3df;
+  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1; --sched: #a15c00; --sched-soft: #fff3df;
   --shadow: 0 1px 2px rgba(15, 23, 41, .05), 0 1px 1px rgba(15, 23, 41, .03);
   --shadow-lg: 0 1px 2px rgba(15, 23, 41, .06), 0 18px 44px -18px rgba(15, 23, 41, .22);
-  --line: var(--rule); --amber: var(--blue); --amber-2: #243a75;
+  --line: var(--rule); --amber: var(--blue); --amber-2: #242d8e;
   position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 84px;
   background: var(--bg); color: var(--ink); font-family: var(--font); font-feature-settings: "cv11", "ss01";
   opacity: 0; transition: opacity .7s cubic-bezier(.25, .8, .25, 1); }
@@ -23,7 +23,7 @@
 .pf-page .portfolio { position: static; overflow: visible; min-height: 100vh; }
 html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-page { overflow: visible !important; height: auto !important; background: #eef0f3 !important; }
-.portfolio ::selection { background: rgba(47, 75, 148, .16); }
+.portfolio ::selection { background: rgba(53, 64, 196, .16); }
 
 .pf-skip { position: absolute; left: 12px; top: -40px; z-index: 3; padding: 8px 12px; background: var(--ink); color: #fff; font-size: 13px; border-radius: 8px; }
 .pf-skip:focus { top: 12px; }
@@ -50,15 +50,18 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-pass-main { padding: 34px 40px 32px; min-width: 0; }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
+.pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .pf-route { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
 .pf-route > div:not(.pf-route-line) { display: flex; flex-direction: column; gap: 3px; }
 .pf-route b { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .pf-route span:not(.pf-label) { font-size: 13px; color: var(--muted); }
 .pf-route-line { flex: 1; min-width: 30px; height: 2px; margin-top: 12px; position: relative;
   background: repeating-linear-gradient(90deg, #c9ced8 0 6px, transparent 6px 12px); }
-.pf-route-line::after { content: "✈"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 0 6px; background: var(--card); color: var(--blue); font-size: 15px; line-height: 22px; }
+/* the little plane on the route: a transparent silhouette, so the dashes show around it */
+.pf-route-line::after { content: ""; position: absolute; left: 50%; top: -8px; width: 18px; height: 18px; transform: translateX(-50%); background: var(--blue);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .pf-pass-stub { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 34px 28px 28px; color: #fff;
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .1), transparent 55%), linear-gradient(160deg, #3556a0, var(--navy) 75%); }
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .1), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--blue), #fff 8%), var(--navy) 75%); }
 .pf-pass-stub::before, .pf-pass-stub::after { content: ""; position: absolute; left: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); }
 .pf-pass-stub::before { top: -12px; } .pf-pass-stub::after { bottom: -12px; }
 .pf-pass-stub .pf-label { color: rgba(255, 255, 255, .74); }
@@ -74,7 +77,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .pf-map-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 8px; }
 .pf-map-key .k-arr { background: var(--ink); } .pf-map-key .k-now { background: var(--now); } .pf-map-key .k-sch { border: 2px solid var(--ink); width: 7px; height: 7px; }
-.pf-map-scroll { overflow-x: auto; scrollbar-width: thin; margin: 0 -8px; padding: 0 8px; }
+/* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
+.pf-map-scroll { overflow-x: auto; scrollbar-width: thin; margin: 0 -8px; padding: 0 8px 6px;
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 36px); mask: linear-gradient(90deg, transparent 0, #000 36px); }
 .pf-map svg { display: block; width: 100%; min-width: 760px; height: auto; overflow: visible; }
 .pf-path { fill: none; stroke: #9aa3b2; stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
 .pf-stop { cursor: pointer; text-decoration: none; }
@@ -181,7 +186,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-top-name { display: none; }
   .pf-pass-main { padding: 26px 22px 24px; }
   .pf-route { gap: 10px; margin-top: 22px; } .pf-route b { font-size: 26px; }
-  .pf-route-line::after { font-size: 12px; }
+  .pf-route-line::after { width: 14px; height: 14px; top: -6px; }
   .pf-pass-stub > div:nth-child(2) { display: none; }
   .pf-map { padding: 16px 14px 6px; }
   .pf-leg summary, .pf-leg-head { grid-template-columns: 64px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
@@ -236,8 +241,12 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .portfolio.framed { --fx: max(22px, 4.5vw); --ft: max(22px, 3.5vh); --fb: 78px;
   inset: var(--ft) var(--fx) var(--fb); border-radius: 12px; opacity: 1; transition: none;
   transform-origin: 0 0;
-  /* a thin dark bezel, like the laptop's own, so it reads as that screen brought close */
-  box-shadow: 0 0 0 6px #101114, 0 0 0 7px rgba(255, 255, 255, .09), 0 14px 34px -14px rgba(0, 0, 0, .55); }
+  /* a macOS window: hairline edge, soft layered shadow (the title bar is .mac-bar) */
+  border-radius: 11px; scroll-padding-top: 136px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .18), 0 24px 60px -14px rgba(0, 0, 0, .32);
+  transition: inset .45s cubic-bezier(.3, 0, .2, 1), border-radius .45s ease; }
+/* green button: zoom the window to (almost) fill the screen */
+body.pf-max .portfolio.framed { --fx: 8px; --ft: 8px; --fb: 62px; }
 .portfolio.framed > .pf-wrap, .portfolio.framed > .pf-top { transition: none; transform: none; filter: none; }
 .pf-frame { position: fixed; inset: 0; z-index: 9; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   gap: 6px; padding-bottom: max(14px, env(safe-area-inset-bottom)); opacity: 0; transition: opacity .5s ease .25s; }
@@ -248,7 +257,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   border: 1px solid rgba(245, 215, 156, .55); background: rgba(7, 11, 24, .72); color: #f5ead2;
   font: 500 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase;
   box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .6); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
-.pf-explore [data-icon] { width: 16px; height: 16px; color: #f5d79c; }
+.pf-explore [data-icon] { width: 18px; height: 18px; color: #f5d79c; }
 .pf-explore:hover, .pf-explore:focus-visible { border-color: #f5d79c; background: rgba(7, 11, 24, .88); transform: translateY(-1px); outline: none; }
 .pf-explore-hint { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(233, 230, 223, .8);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; }
@@ -258,3 +267,44 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 }
 @media (max-height: 520px) { .portfolio.framed { --fb: 58px; --ft: 10px; } .pf-explore-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-frame { transition: none; } }
+
+/* the pixel version of the page shown during the laptop transition (see pixelate.ts) */
+.pf-pixels { position: absolute; left: 0; z-index: 50; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; transition: opacity .28s ease; }
+.pf-pixels.gone { opacity: 0; }
+
+/* ---------- the Safari title bar (light, macOS Sonoma style) */
+.mac-bar { display: none; }
+.portfolio.framed .mac-bar { display: grid; grid-template-columns: 1fr minmax(180px, 560px) 1fr; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 6; height: 52px; padding: 0 14px 0 16px; box-sizing: border-box;
+  background: #f6f6f6; border-bottom: 1px solid #dadada; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+  font: 400 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--font); color: #262626; user-select: none; }
+.portfolio.framed .pf-top { top: 52px; }
+.mac-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.mac-right { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.mac-lights { display: flex; gap: 8px; }
+.mac-light { width: 12px; height: 12px; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: transparent;
+  border: .5px solid rgba(0, 0, 0, .18); }
+.mac-light svg { width: 10px; height: 10px; }
+.mac-close { background: #ff5f57; border-color: #e2463f; }
+.mac-min { background: #febc2e; border-color: #e1a116; }
+.mac-zoom { background: #28c840; border-color: #14ae2a; }
+.mac-lights:hover .mac-light, .mac-light:focus-visible { color: rgba(0, 0, 0, .52); }
+.mac-close:focus-visible { outline: 2px solid #2f72e4; outline-offset: 2px; }
+.mac-tool { display: inline-flex; gap: 14px; color: #727272; }
+.mac-tool svg { width: 19px; height: 19px; }
+.mac-nav svg:last-child { opacity: .38; }
+.mac-url { display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  background: #e7e7e7; color: #262626; font-size: 13px; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; }
+.mac-url > svg { width: 12px; height: 12px; color: #6b6b6b; flex: none; }
+.mac-url span { overflow: hidden; text-overflow: ellipsis; }
+.mac-reload { margin-left: auto; display: inline-flex; color: #6b6b6b; }
+.mac-reload svg { width: 14px; height: 14px; }
+.mac-url > span:first-of-type { margin-left: auto; }
+@media (max-width: 860px) {
+  .portfolio.framed .mac-bar { grid-template-columns: auto 1fr; height: 44px; gap: 12px; padding: 0 12px; }
+  .portfolio.framed .pf-top { top: 44px; }
+  .portfolio.framed { scroll-padding-top: 156px; }
+  .mac-tool, .mac-right { display: none; }
+  .mac-url { height: 28px; font-size: 12.5px; }
+}
+.portfolio.framed:focus { outline: none; }

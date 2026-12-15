@@ -11,6 +11,7 @@ import { AudioEngine } from './audio/AudioEngine';
 import { AdaptiveQuality } from './render/AdaptiveQuality';
 import { hydrateIcons, iconSVG } from './ui/icons';
 import { renderPortfolio } from './ui/portfolio';
+import { pixelOverlay } from './ui/pixelate';
 import { profile } from './content/profile';
 import { site } from './content/site';
 import { ItemCards } from './ui/itemCards';
@@ -42,7 +43,7 @@ let requestPortfolio: (hash?: string) => void = (hash) => openPortfolio(hash);
 /** the zoom between the laptop screen and the framed page is running */
 let zooming = false;
 /** the camera's seat while the portfolio is open over the laptop (metres in front of the screen, up, fov) */
-const LAPTOP_DIST = 0.5, LAPTOP_UP = 0.02, LAPTOP_FOV = 50;
+const LAPTOP_DIST = 0.46, LAPTOP_UP = 0.02, LAPTOP_FOV = 50;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const frameEl = $<HTMLElement>('pf-frame');
 
@@ -80,6 +81,8 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
   frameEl.hidden = !framed;
   portfolioEl.hidden = false;
   const wasOpen = portfolioOpen;
+  // the route map opens at the latest stop; earlier ones are a scroll to the left
+  if (!wasOpen) portfolioEl.querySelectorAll('.pf-map-scroll').forEach((m) => { m.scrollLeft = m.scrollWidth; });
   portfolioOpen = true;
   if (hash) portfolioEl.querySelector(hash)?.scrollIntoView();
   else if (!wasOpen) portfolioEl.scrollTop = 0;
@@ -88,13 +91,18 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
     frameEl.classList.add('open');
     const from = how === 'zoom' && !wasOpen && !reduceMotion() ? screenPose() : null;
     if (from) {
+      // the page lights up on the laptop screen as a coarse pixel version of itself, then
+      // comes forward and sharpens step by step (a pixel-art "resolve")
       zooming = true;
-      // the screen wakes (a quick brighten), then the page comes forward out of it
+      const D = 900;
+      const px = makePixels(24);
       const a = portfolioEl.animate([
-        { ...from, opacity: 0, filter: 'brightness(1.5)' },
-        { ...from, opacity: 1, filter: 'brightness(1.25)', offset: 0.14 },
-        { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, filter: 'brightness(1)' },
-      ], { duration: 820, easing: 'cubic-bezier(.55, 0, .15, 1)' });
+        { ...from, opacity: 0 },
+        { ...from, opacity: 1, offset: 0.12 },
+        { ...from, opacity: 1, offset: 0.2, easing: 'cubic-bezier(.3, 0, .15, 1)' },
+        { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1 },
+      ], { duration: D });
+      pixelSteps(px, a, D, [[0, 24], [0.46, 12], [0.6, 6], [0.73, 3], [0.86, 0]]);
       a.onfinish = a.oncancel = () => { zooming = false; };
     }
   } else {
@@ -102,6 +110,24 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
     requestAnimationFrame(() => portfolioEl.classList.add('open'));
   }
   portfolioEl.focus({ preventScroll: true });
+}
+/** step a pixel version of the page along with an animation: [fraction, block size (0 = the real page)] */
+/** the pixel copy is drawn from the page's unscaled layout: make it before the zoom starts */
+function makePixels(first: number) {
+  try { const px = pixelOverlay(portfolioEl); px.step(first); return px; } catch { return null; }
+}
+function pixelSteps(px: ReturnType<typeof makePixels>, a: Animation, duration: number, steps: [number, number][], keepAtEnd = false) {
+  if (!px) return;
+  const tick = () => {
+    const over = a.playState === 'finished' || a.playState === 'idle';
+    if (over) { if (keepAtEnd) setTimeout(() => px.remove(), 50); else { px.step(0); setTimeout(() => px.remove(), 400); } return; }
+    const f = Number(a.currentTime ?? 0) / duration;
+    let b = steps[0][1];
+    for (const [at, size] of steps) if (f >= at) b = size;
+    px.step(b);
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 function closePortfolio() {
   if (!portfolioOpen) return;
@@ -116,15 +142,20 @@ function closePortfolio() {
     document.body.classList.remove('pf-framed');
   };
   const framed = portfolioEl.classList.contains('framed');
+  // closing mid-way through the opening zoom: drop it and go back from where the page is now
+  for (const an of portfolioEl.getAnimations()) an.cancel();
   const to = framed && !reduceMotion() ? screenPose() : null;
   if (to) {
-    // back into the laptop screen, which then goes dark as the camera sits back
+    // the reverse: the page coarsens into pixels as it settles back onto the laptop screen
     zooming = true;
+    const D = 760;
+    const px = makePixels(0);
     const a = portfolioEl.animate([
-      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, filter: 'brightness(1)' },
-      { ...to, opacity: 1, filter: 'brightness(1.15)', offset: 0.84 },
-      { ...to, opacity: 0, filter: 'brightness(1.4)' },
-    ], { duration: 640, easing: 'cubic-bezier(.6, 0, .3, 1)' });
+      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, easing: 'cubic-bezier(.6, 0, .4, 1)' },
+      { ...to, opacity: 1, offset: 0.82 },
+      { ...to, opacity: 0 },
+    ], { duration: D });
+    pixelSteps(px, a, D, [[0, 0], [0.14, 3], [0.3, 6], [0.48, 12], [0.64, 24]], true);
     a.onfinish = a.oncancel = () => { zooming = false; done(); onPortfolioClosed(); };
   } else {
     portfolioEl.classList.remove('open');
@@ -286,8 +317,8 @@ function start() {
     const sm = world.ws.screenMesh;
     const c = sm.getWorldPosition(new THREE.Vector3());
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(sm.getWorldQuaternion(new THREE.Quaternion()));
-    // far enough back that the keyboard, tray and window frame the page around its edges
-    rig.setFocus({ position: c.clone().addScaledVector(n, LAPTOP_DIST).add(new THREE.Vector3(0, LAPTOP_UP, 0)), target: c.clone().add(new THREE.Vector3(0, rig.camera.aspect < 0.8 ? 0.09 : LAPTOP_UP * 0.4, 0)), fov: laptopFov() });
+    // far enough back that the tray and window frame the page; aimed a touch low so the keyboard sits behind the page
+    rig.setFocus({ position: c.clone().addScaledVector(n, LAPTOP_DIST).add(new THREE.Vector3(0, LAPTOP_UP, 0)), target: c.clone().add(new THREE.Vector3(0, rig.camera.aspect < 0.8 ? 0.09 : -0.028, 0)), fov: laptopFov() });
     if (instant) rig.snapFocus();
     mode = 'laptop';
     suppressAutoOpen = false;
@@ -504,7 +535,7 @@ function start() {
     if (moving) { if (++shadowTick % 3 === 0) pipeline.shadowsDirty = true; wasMoving = true; }
     else if (wasMoving) { pipeline.shadowsDirty = true; wasMoving = false; }
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
-    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen && !suppressAutoOpen) { openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; }
+    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.93 && !portfolioOpen && !suppressAutoOpen) { openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; }
     pipeline.shafts = world.shafts;
     pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
     pipeline.grade.warm = world.exterior.look.warm;

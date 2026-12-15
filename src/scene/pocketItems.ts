@@ -25,7 +25,7 @@ const GOLD = '#c8a75e';
 
 function passportCover() {
   return canvasTex(176, 250, (g) => {
-    g.fillStyle = '#1a2540'; g.fillRect(0, 0, 176, 250);
+    g.fillStyle = '#262f8f'; g.fillRect(0, 0, 176, 250);
     // subtle leather grain
     for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`; g.fillRect(Math.random() * 176, Math.random() * 250, 2, 2); }
     g.fillStyle = GOLD; g.strokeStyle = GOLD;
@@ -49,7 +49,7 @@ function passportCover() {
 function boardingPass() {
   return canvasTex(166, 406, (g) => {
     g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, 166, 406);
-    g.fillStyle = '#23506e'; g.fillRect(0, 0, 166, 40);
+    g.fillStyle = '#3540c4'; g.fillRect(0, 0, 166, 40);
     g.fillStyle = '#f4f1ea'; g.font = 'bold 15px system-ui, sans-serif'; g.textAlign = 'center';
     g.fillText('BOARDING PASS', 83, 26);
     g.fillStyle = '#1c1c1f';
@@ -122,7 +122,7 @@ export function buildPocketItems(): PocketItems {
     const w = 0.088, h = 0.125, t = 0.006;
     const pp = new THREE.Group();
     const coverMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, map: passportCover() });
-    const dark = new THREE.MeshStandardMaterial({ color: '#1a2540', roughness: 0.65 });
+    const dark = new THREE.MeshStandardMaterial({ color: '#262f8f', roughness: 0.65 });
     const pages = new THREE.MeshStandardMaterial({ color: '#e3ddcf', roughness: 0.9 });
     const book = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), [pages, dark, pages, pages, coverMat, dark]);
     book.castShadow = true; book.receiveShadow = true;

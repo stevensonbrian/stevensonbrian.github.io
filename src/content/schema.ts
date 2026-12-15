@@ -26,6 +26,8 @@ export interface Entry {
 export interface Profile {
   name: string;
   headline: string;
+  /** an optional second line under the headline */
+  subheadline?: string;
   about: string[];
   interests: string[];
   experience: Entry[];
@@ -102,6 +104,7 @@ export function parseProfile(raw: unknown): Profile {
   const p: Profile = {
     name: str(r.name, 'name') ?? '',
     headline: str(r.headline, 'headline') ?? '',
+    subheadline: str(r.subheadline, 'subheadline', false),
     about: strList(r.about, 'about', true) ?? [],
     interests: strList(r.interests, 'interests') ?? [],
     experience: entries(r.experience, 'experience'),

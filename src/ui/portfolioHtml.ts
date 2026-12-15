@@ -131,7 +131,7 @@ function routeMap(p: Profile): string {
   return `
     <figure class="pf-map">
       <figcaption><span class="pf-label">${esc(T.map_title)}</span><span class="pf-map-key"><i class="k-arr"></i>${esc(T.status.arrived)} <i class="k-now"></i>${esc(T.status.now)} <i class="k-sch"></i>${esc(T.status.scheduled)}</span></figcaption>
-      <div class="pf-map-scroll"><svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Every stop so far, in date order">
+      <div class="pf-map-scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:${stops.length * 112}px" role="group" aria-label="Every stop so far, in date order">
         <path class="pf-path" d="${d}"/>${nodes}
       </svg></div>
     </figure>`;
@@ -190,6 +190,7 @@ export function portfolioHTML(p: Profile, o: RenderOptions): string {
             <p class="pf-label">${esc(T.passenger)}</p>
             <h1 id="pf-name">${esc(p.name)}</h1>
             <p class="pf-headline">${esc(p.headline)}</p>
+            ${p.subheadline ? `<p class="pf-subheadline">${esc(p.subheadline)}</p>` : ''}
             <div class="pf-route" role="img" aria-label="${esc(`${R.from.city} to ${R.to.city} via ${R.via.city}, ${T.seat_label.toLowerCase()} ${T.seat}`)}">
               ${stop(R.from)}
               <div class="pf-route-line"></div>

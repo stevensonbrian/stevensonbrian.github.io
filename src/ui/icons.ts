@@ -142,6 +142,8 @@ const ICONS: Record<string, string[]> = {
 
 /** Smooth vector marks (the brand airliner reads better as a silhouette than as pixels). */
 const VECTOR: Record<string, string> = {
+  /** an airline seat, side view: the way into the 3D cabin */
+  seat: '<path d="M5.6 2.9c1-.3 2 .3 2.3 1.3l2.5 8.3h6.3c1.2 0 2.1.9 2.1 2.1v.5c0 .6-.5 1.1-1.1 1.1H9.9c-1 0-1.8-.6-2.1-1.6L4.3 5.2c-.3-1 .3-2 1.3-2.3z"/><path d="M11 10.4h5.6M13.4 16.6v3.6M10 20.4h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
   /** the site mark: a pixel-font B in a rounded square */
   monogram: '<rect x="1.4" y="1.4" width="21.2" height="21.2" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z"/>',
   plane: '<path d="M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z"/><rect x="15.5" y="9.7" width="1.35" height="2.5" rx=".6"/><rect x="7.15" y="9.7" width="1.35" height="2.5" rx=".6"/>',

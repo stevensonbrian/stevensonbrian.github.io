@@ -1,0 +1,110 @@
+/**
+ * A pixel-art version of whatever part of the page is in view, for the transition between
+ * the laptop screen and the portfolio. It paints a quick sketch of the visible boxes and
+ * text onto a canvas (their real positions, colours, corners and fonts), then shows that
+ * sketch at a chosen block size with hard pixel edges. Stepping the block size down
+ * (24 → 12 → 6 → 3) and fading the canvas out reveals the real page underneath.
+ *
+ * Plain 2D canvas drawing: no SVG filters, which some browsers drop on scaled elements.
+ */
+export interface PixelOverlay {
+  /** show the sketch in blocks of `size` CSS px; 0 fades it out to the real page */
+  step(size: number): void;
+  remove(): void;
+}
+
+const TRANSPARENT = /rgba\([^)]*,\s*0\)|transparent/;
+
+/** the last solid colour named in a gradient (backgrounds such as the boarding-pass stub) */
+function gradientColour(img: string): string | null {
+  const all = img.match(/rgba?\([^)]*\)/g);
+  return all ? all[all.length - 1] : null;
+}
+
+export function pixelOverlay(root: HTMLElement): PixelOverlay {
+  const box = root.getBoundingClientRect();
+  const W = Math.max(1, Math.round(root.clientWidth)), H = Math.max(1, Math.round(root.clientHeight));
+  const sketch = document.createElement('canvas');
+  sketch.width = W; sketch.height = H;
+  const g = sketch.getContext('2d')!;
+  const rs = getComputedStyle(root);
+  g.fillStyle = rs.backgroundColor || '#eef0f3';
+  g.fillRect(0, 0, W, H);
+
+  const inView = (r: DOMRect) => r.width > 0 && r.height > 0 && r.bottom > box.top && r.top < box.top + H && r.right > box.left && r.left < box.left + W;
+  const range = document.createRange();
+  const texts: { n: Text; cs: CSSStyleDeclaration; svg: boolean }[] = [];
+  // boxes in document order (close enough to paint order here); whole subtrees that are out
+  // of view (most of the page, below the fold) are skipped, so this stays quick
+  const visit = (el: Element) => {
+    for (const child of el.children) {
+      if (child instanceof HTMLCanvasElement || child instanceof HTMLScriptElement) continue;
+      const r = child.getBoundingClientRect();
+      if (!inView(r)) continue;
+      const cs = getComputedStyle(child);
+      if (cs.display === 'none') continue;
+      // (opacity is ignored: cards waiting for their scroll-reveal are drawn as they will look)
+      if (cs.visibility !== 'hidden') {
+        let fill = TRANSPARENT.test(cs.backgroundColor) ? null : cs.backgroundColor;
+        if (!fill && cs.backgroundImage !== 'none') fill = gradientColour(cs.backgroundImage);
+        if (child instanceof SVGCircleElement) fill = cs.fill !== 'none' ? cs.fill : cs.stroke;
+        if (fill) {
+          const cap = (v: string) => Math.min(parseFloat(v) || 0, r.width / 2, r.height / 2);
+          g.fillStyle = fill;
+          g.beginPath();
+          g.roundRect(r.left - box.left, r.top - box.top, r.width, r.height,
+            [cap(cs.borderTopLeftRadius), cap(cs.borderTopRightRadius), cap(cs.borderBottomRightRadius), cap(cs.borderBottomLeftRadius)]);
+          g.fill();
+        }
+        for (const n of child.childNodes) if (n.nodeType === 3 && n.textContent!.trim()) texts.push({ n: n as Text, cs, svg: child instanceof SVGElement });
+      }
+      visit(child);
+    }
+  };
+  visit(root);
+  // text on top: real glyphs for one-line runs, soft bars for wrapped ones (both blur into blocks)
+  for (const { n, cs, svg } of texts) {
+    const text = n.textContent!.replace(/\s+/g, ' ').trim();
+    range.selectNodeContents(n);
+    const rects = [...range.getClientRects()].filter(inView);
+    if (!rects.length) continue;
+    g.fillStyle = svg ? cs.fill : cs.color;
+    if (rects.length === 1) {
+      const r = rects[0];
+      g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      g.fillText(cs.textTransform === 'uppercase' ? text.toUpperCase() : text, r.left - box.left, r.top - box.top + r.height * 0.78, r.width + 2);
+    } else {
+      g.globalAlpha = 0.55;
+      for (const r of rects) g.fillRect(r.left - box.left, r.top - box.top + r.height * 0.28, r.width, r.height * 0.44);
+      g.globalAlpha = 1;
+    }
+  }
+
+  // the visible layer: a small canvas stretched over the page with hard pixel edges
+  const view = document.createElement('canvas');
+  view.className = 'pf-pixels';
+  view.setAttribute('aria-hidden', 'true');
+  Object.assign(view.style, { top: `${root.scrollTop}px`, width: `${W}px`, height: `${H}px` });
+  root.appendChild(view);
+  const v = view.getContext('2d')!;
+  let current = -1;
+  return {
+    step(size) {
+      if (size === current) return;
+      current = size;
+      if (!size) { view.classList.add('gone'); return; }
+      view.classList.remove('gone');
+      // average the sketch down in two hops so each block takes the mean colour under it
+      const w = Math.max(1, Math.ceil(W / size)), h = Math.max(1, Math.ceil(H / size));
+      const mid = document.createElement('canvas');
+      mid.width = Math.max(w, Math.ceil(W / 2)); mid.height = Math.max(h, Math.ceil(H / 2));
+      const m = mid.getContext('2d')!;
+      m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high';
+      m.drawImage(sketch, 0, 0, mid.width, mid.height);
+      view.width = w; view.height = h;
+      v.imageSmoothingEnabled = true; v.imageSmoothingQuality = 'high';
+      v.drawImage(mid, 0, 0, w, h);
+    },
+    remove() { view.remove(); },
+  };
+}

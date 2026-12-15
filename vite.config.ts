@@ -68,7 +68,8 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 <script>
 /* a route stop or deep link opens the leg it points at */
 (function () { function open() { var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; }
-  addEventListener('hashchange', open); open(); })();
+  addEventListener('hashchange', open); open();
+  document.querySelectorAll('.pf-map-scroll').forEach(function (m) { m.scrollLeft = m.scrollWidth; }); })();
 (${setupMotion.toString()})(document.getElementById('portfolio'), null);
 </script>
 </body>

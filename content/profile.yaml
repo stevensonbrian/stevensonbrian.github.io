@@ -26,6 +26,8 @@
 name: Brian Stevenson
 
 headline: Electrical & Computer Engineering @ Rice University
+# a second, smaller line under the headline (delete the line to leave it out)
+subheadline: Incoming Software Engineer Intern @ Iridium
 
 about:
   - I study Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.
