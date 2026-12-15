@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Batcher, M, MIRROR_X } from './geom';
 import type { MatLib } from './materials';
-import { liningX, archY, ARCH_HALF } from './cabin';
+import { liningX, archY, ARCH_HALF, outboardBinProfile } from './cabin';
 import {
   ROWS, PITCH, LEFT_PAIR, CENTER_TRIPLE, BIN_BOTTOM, CENTER_BIN_BOTTOM, PSU_OUTBOARD_X,
   FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z, BIN_INNER_X,
@@ -211,7 +211,31 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
   // ---- row placards on the aisle edge of each bin, angled down toward the aisle so they
   // read as you walk down it (and, across the aisle, from your seat)
   const TILT = THREE.MathUtils.degToRad(40);
-  const placardGeo = new THREE.PlaneGeometry(0.13, 0.049);
+  const placardGeo = new THREE.PlaneGeometry(0.13, 0.049, 1, 12);
+  // the outboard bin's lower edge, from the lip up the door face, and a point at arc length s on it
+  const prof = outboardBinProfile().filter((p) => p.y < BIN_BOTTOM + 0.2);
+  const along = (s: number) => {
+    for (let i = 0; i < prof.length - 1; i++) {
+      const a = prof[i], b = prof[i + 1], d = a.distanceTo(b);
+      if (s <= d) return { p: a.clone().lerp(b, s / d), n: new THREE.Vector2(b.y - a.y, -(b.x - a.x)).normalize() };
+      s -= d;
+    }
+    return { p: prof[prof.length - 1].clone(), n: new THREE.Vector2(1, 0) };
+  };
+  // where the plate's bottom edge starts: where the lip has curved up to about 1.705 m
+  let s0 = 0;
+  while (along(s0).p.y < BIN_BOTTOM + 0.025 && s0 < 0.2) s0 += 0.001;
+  const flushPlate = (side: number, face: number) => {
+    const g = placardGeo.clone().rotateY(face * Math.PI / 2);
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const { p, n } = along(s0 + pos.getY(i) + 0.049 / 2);
+      // the left profile; the right side is its mirror. Lifted 1.5 mm off the surface (outward = toward the aisle)
+      pos.setXY(i, side < 0 ? p.x + n.x * 0.0015 : -(p.x + n.x * 0.0015), p.y + n.y * 0.0015);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
   for (const r of ROWS) {
     const sides: [number, number, number, string][] = [ // edge x, bin bottom, facing (+1: toward +x), letters
       [outX1, BIN_BOTTOM, 1, 'A B'], [-outX1, BIN_BOTTOM, -1, 'H J'],
@@ -228,8 +252,11 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
       // upright just inboard of the edge (BIN_INNER_X), clear of the handrail below
       const outboard = y === BIN_BOTTOM;
       if (outboard) {
-        m.rotation.x = THREE.MathUtils.degToRad(8);
-        m.position.set(Math.sign(x) * (BIN_INNER_X - 0.012), y + 0.075, r.z - 0.16);
+        // bent to lie flush on the rounded lower edge of the bin door, so it tips down toward
+        // the aisle the way that edge does (more at the bottom, nearly upright at the top)
+        m.geometry = flushPlate(Math.sign(x), face);
+        m.rotation.set(0, 0, 0);
+        m.position.set(0, 0, r.z - 0.16);
       } else {
         m.rotation.x = TILT;
         m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);

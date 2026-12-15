@@ -123,13 +123,6 @@ function seatGeometries(): SeatGeos {
   add('leather', panel(0.465, 0.7, 0.06, 0.055, 0.44, 0.022));
   add('leather', panel(0.708, 0.915, 0.05, 0.045, 0.44, 0.012));
   add('leatherDark', panel(0.925, 1.118, 0.05, 0.045, 0.36, 0.015));
-  // headrest wings (adjustable side flaps)
-  for (const s of [-1, 1]) {
-    // kept inside the shell's outline, so they don't poke out past its sides when seen from the aisle
-    const g = rbox(0.066, 0.16, 0.04, 0.016, 3);
-    const m = M.trs(v3(s * 0.183, 1.015, frontZ(1.015) - 0.032 - WRAP * 0.55), new THREE.Euler(0, -s * 0.3, 0));
-    add('leatherDark', g, m);
-  }
   // stitched seams: thin light lines across the panel joins
   for (const y of [0.703, 0.92]) {
     const g = rbox(0.4, 0.003, 0.004, 0.001, 1);

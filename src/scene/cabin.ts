@@ -13,6 +13,14 @@ import {
 
 const Z0 = FRONT_BULKHEAD_Z, Z1 = REAR_BULKHEAD_Z;
 
+/** The left outboard bin door's cross-section (x, y), bottom lip first; the right side mirrors it. */
+export function outboardBinProfile(): THREE.Vector2[] {
+  return roundPolyline([
+    v2(-1.5, BIN_BOTTOM), v2(-BIN_INNER_X, BIN_BOTTOM + 0.03), v2(-BIN_INNER_X + 0.015, BIN_BOTTOM + 0.2),
+    v2(-BIN_INNER_X - 0.01, BIN_BOTTOM + 0.36), v2(-1.52, 2.12), v2(-ARCH_HALF - 0.02, 2.16),
+  ], [0, 0.05, 0.12, 0.12, 0.05, 0], 6);
+}
+
 export function liningX(y: number) { return -Math.sqrt(R * R - (y - YC) * (y - YC)); }
 /** Point on the (left) lining, pushed `off` metres outward along the surface normal. */
 export function liningPoint(z: number, y: number, off = 0) {
@@ -167,10 +175,7 @@ export function buildCabin(mats: MatLib): CabinBuild {
   }
 
   // Outboard bins: door profile swept per door segment, PSU rail underneath.
-  const binProfile = roundPolyline([
-    v2(-1.5, BIN_BOTTOM), v2(-BIN_INNER_X, BIN_BOTTOM + 0.03), v2(-BIN_INNER_X + 0.015, BIN_BOTTOM + 0.2),
-    v2(-BIN_INNER_X - 0.01, BIN_BOTTOM + 0.36), v2(-1.52, 2.12), v2(-ARCH_HALF - 0.02, 2.16),
-  ], [0, 0.05, 0.12, 0.12, 0.05, 0], 6);
+  const binProfile = outboardBinProfile();
   const binLen = PITCH * 1.25;
   const binDoors: [number, number][] = [];
   for (let z = Z0; z < Z1 - 0.05; z += binLen) binDoors.push([z + 0.004, Math.min(Z1, z + binLen) - 0.004]);
