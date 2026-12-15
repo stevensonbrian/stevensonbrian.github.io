@@ -76,7 +76,7 @@ export class Atmosphere {
     const additive = { transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending } as const;
     // ---- dust around our row
     const boxMin = new THREE.Vector3(-2.3, 0.35, -2.4), boxSize = new THREE.Vector3(2.9, 1.95, 4.0);
-    const N = 1100;
+    const N = 360;
     const pos = new Float32Array(N * 3), seed = new Float32Array(N * 4);
     let s = 7;
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -97,7 +97,7 @@ export class Atmosphere {
     this.group.add(dust);
 
     // ---- air wisps from the linear outlets above the bins (both sides of both aisles)
-    const M = 140;
+    const M = 48;
     const ap = new Float32Array(M * 3), as = new Float32Array(M * 4);
     const xs = [-1.5, -0.66, 0.66, 1.5];
     for (let i = 0; i < M; i++) {

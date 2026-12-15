@@ -87,6 +87,8 @@ export class CameraRig {
   }
   clearFocus() { this.tFocusW = 0; }
   get focused() { return this.tFocusW > 0.5 && this.focusW > 0.97; }
+  /** 0..1 progress of the move into a focus view */
+  get focusProgress() { return this.focusW; }
   get focusing() { return this.tFocusW > 0.5; }
   get isHome() {
     return Math.abs(this.tYaw - this.home.yaw) < 0.5 && Math.abs(this.tPitch - this.home.pitch) < 0.5 && Math.abs(this.tLean) < 0.02 && this.tFocusW === 0;

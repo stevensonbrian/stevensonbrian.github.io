@@ -54,7 +54,7 @@ export class Lighting {
 
     // fake first bounce: warm light reflected up from the lit tray and laptop
     this.bounce = new THREE.PointLight(new THREE.Color('#ffcf9e'), 0.0, 2.6, 2);
-    this.bounce.position.set(-2.33, TRAY_TOP + 0.12, -0.36);
+    this.bounce.position.set(-2.33, TRAY_TOP + 0.02, -0.36);
     this.group.add(this.bounce);
 
     // two other passengers still awake, far from us
@@ -151,8 +151,7 @@ export class Lighting {
     const k = 1 - Math.exp(-dt * 9);
     this.readingLevel += ((this.readingOn ? 1 : 0) - this.readingLevel) * k;
     this.reading.intensity = this.readingFull * this.readingLevel;
-    this.reading.visible = this.readingLevel > 0.001;
-    this.bounce.intensity = 1.2 * this.readingLevel * this.bounceScale;
+    this.bounce.intensity = 0.75 * this.readingLevel * this.bounceScale;
     this.moon.intensity = this.moonBase * moonIntensity * (0.25 + 0.75 * this.windowLevel);
     const fl = this.outside.flash;
     this.moon.intensity += fl * 2.5 * (0.25 + 0.75 * this.windowLevel);

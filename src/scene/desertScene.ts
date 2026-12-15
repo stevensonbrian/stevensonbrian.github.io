@@ -250,7 +250,7 @@ export function renderDesert(id: SkyId, W: number, H: number): HTMLCanvasElement
   const items: Item[] = [];
   for (let i = 0; i < 620; i++) { const k = r(); items.push({ kind: k < 0.05 ? 1 : k < 0.07 ? 3 : k < 0.24 ? 2 : 0, u: r(), d: Math.pow(r(), 1.35) }); }
   // hero saguaros
-  items.push({ kind: 9, u: 0.12, d: 0.92 }, { kind: 9, u: 0.86, d: 0.7 }, { kind: 9, u: 0.66, d: 0.32 }, { kind: 9, u: 0.31, d: 0.14 }, { kind: 9, u: 0.48, d: 0.06 }, { kind: 9, u: 0.94, d: 0.1 });
+  items.push({ kind: 9, u: 0.1, d: 0.78 }, { kind: 9, u: 0.86, d: 0.7 }, { kind: 9, u: 0.66, d: 0.32 }, { kind: 9, u: 0.31, d: 0.14 }, { kind: 9, u: 0.48, d: 0.06 }, { kind: 9, u: 0.94, d: 0.1 });
   items.push({ kind: 4, u: 0.24, d: 0.8 }, { kind: 4, u: 0.58, d: 0.5 }, { kind: 5, u: 0.74, d: 0.86 }, { kind: 5, u: 0.4, d: 0.3 }, { kind: 6, u: 0.03, d: 0.66 }, { kind: 6, u: 0.55, d: 0.22 });
   items.sort((a, b) => a.d - b.d);
   const yAt = (u: number, d: number) => { const gt = groundTop(u); return (gt + (1 - gt) * Math.pow(d, 1.55) + 0.006) * H; };
@@ -267,15 +267,15 @@ export function renderDesert(id: SkyId, W: number, H: number): HTMLCanvasElement
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = css(shade(base, 0.12, near)); g.lineWidth = w; path(); g.stroke();
     g.save(); g.translate(sunDirX * w * 0.18, 0);
-    g.strokeStyle = css(shade(base, 0.42, near)); g.lineWidth = w * 0.6; path(); g.stroke();
+    g.strokeStyle = css(shade(base, 0.3, near)); g.lineWidth = w * 0.6; path(); g.stroke();
     g.translate(sunDirX * w * 0.12, 0);
-    g.strokeStyle = css(shade(base, 0.72, near)); g.lineWidth = w * 0.25; path(); g.stroke();
+    g.strokeStyle = css(shade(base, 0.46, near)); g.lineWidth = w * 0.25; path(); g.stroke();
     g.restore();
     if (w > 5) { // ribs
       g.strokeStyle = css(shade(base, 0.05, near), 0.5); g.lineWidth = Math.max(0.6, w * 0.05);
       for (const o of [-0.3, 0, 0.3]) { g.save(); g.translate(w * o, 0); path(); g.stroke(); g.restore(); }
     }
-    if (L.rim > 0.3) { g.save(); g.translate(sunDirX * w * 0.46, 0); g.strokeStyle = css(add(L.key, [0.2, 0.1, 0]), 0.8 * L.rim); g.lineWidth = Math.max(0.8, w * 0.08); path(); g.stroke(); g.restore(); }
+    if (L.rim > 0.3) { g.save(); g.translate(sunDirX * w * 0.46, 0); g.strokeStyle = css(mix(base, L.key, 0.6), 0.35 * L.rim); g.lineWidth = Math.max(0.8, w * 0.08); path(); g.stroke(); g.restore(); }
   };
 
   for (const it of items) {
@@ -347,9 +347,9 @@ export function renderDesert(id: SkyId, W: number, H: number): HTMLCanvasElement
         g.fillRect(lx, ly, 1.6 * s + 0.6, 1.2 * s + 0.6);
       }
     } else if (it.kind === 9) { // saguaro
-      const hgt = (90 + r() * 30) * s, w = 9 * s;
+      const hgt = (72 + r() * 22) * s, w = 7.5 * s;
       shadow(x, y, w * 2, w * 0.35);
-      const base = hex('#66704f');
+      const base = mix(hex('#5f644c'), L.ground, 0.18); // muted, dusty olive
       const arms: [number, number, number, number][] = it.d > 0.6 ? [[-1, 0.42, 0.28, 2.2], [1, 0.55, 0.24, 1.8]] : it.d > 0.25 ? [[1, 0.45, 0.25, 1.9]] : r() < 0.5 ? [[-1, 0.5, 0.2, 1.6]] : [];
       for (const [side, at, len, reach] of arms) {
         const ay = y - hgt * at, ax = x + side * w * 0.3;

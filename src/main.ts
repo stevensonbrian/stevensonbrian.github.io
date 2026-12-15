@@ -44,7 +44,7 @@ function closePortfolio() {
   portfolioEl.classList.remove('open');
   portfolioOpen = false;
   setBackgroundInert(false);
-  setTimeout(() => { if (!portfolioOpen) portfolioEl.hidden = true; }, 500);
+  setTimeout(() => { if (!portfolioOpen) portfolioEl.hidden = true; }, 700);
   onPortfolioClosed();
   const back = focusBeforePortfolio;
   focusBeforePortfolio = null;
@@ -110,8 +110,12 @@ function start() {
   {
     rig.camera.layers.enable(1);
     try {
+      // compile() skips hidden objects, so show everything for the duration
+      const hidden: THREE.Object3D[] = [];
+      for (const root of [world.scene, world.exterior.scene]) root.traverse((o) => { if (!o.visible && o.layers.mask !== 1 << 31) { hidden.push(o); o.visible = true; } });
       pipeline.renderer.compile(world.scene, rig.camera);
       pipeline.renderer.compile(world.exterior.scene, world.exterior.camera);
+      for (const o of hidden) o.visible = false;
     } catch (err) { console.warn('shader precompile skipped', err); }
   }
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -261,7 +265,12 @@ function start() {
     switch (id) {
       case 'laptop': focusLaptop(); break;
       case 'ife': if (mode === 'ife') unfocus(); else focusIfe(); break;
-      case 'window': if (mode !== 'free') unfocus(); rig.lookAtAngles(42, -4, 1); break;
+      case 'window': {
+        if (mode !== 'free') unfocus();
+        const atWindow = Math.abs(rig.tYaw - 42) < 8 && Math.abs(rig.tPitch + 4) < 8 && rig.tLean > 0.7;
+        if (atWindow) rig.reset(); else rig.lookAtAngles(42, -4, 1);
+        break;
+      }
       case 'dimmerUp': nudgeWindow(-0.25); break;
       case 'dimmerDown': nudgeWindow(0.25); break;
       case 'readingLight': setReading(!world.lights.readingOn); break;
@@ -285,7 +294,8 @@ function start() {
       const id = ndc && !rig.focusing ? pick(ndc) : null;
       canvas.classList.toggle('hot', !!id);
       if (id) {
-        if (tooltip.textContent !== labels[id]) tooltip.textContent = labels[id];
+        const text = id === 'window' && Math.abs(rig.tYaw - 42) < 8 && rig.tLean > 0.7 ? 'Back to seat' : labels[id];
+        if (tooltip.textContent !== text) tooltip.textContent = text;
         tooltip.hidden = false; tooltip.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
       } else if (!tooltip.hidden) tooltip.hidden = true;
       world.ws.screen.hover = id === 'laptop';
@@ -343,6 +353,7 @@ function start() {
   let last = performance.now();
   let portfolioSince = 0;
   let loopErrors = 0;
+  let shadowTick = 0, wasMoving = false;
   const loop = () => {
     requestAnimationFrame(loop);
     try { frame(); loopErrors = 0; } catch (err) {
@@ -356,17 +367,19 @@ function start() {
     const raw = now - last; last = now;
     const dt = Math.min(clock.getDelta(), 0.05);
     // the portfolio overlay is opaque once faded in: stop drawing the cabin behind it
-    if (portfolioOpen) { if (!portfolioSince) portfolioSince = now; if (now - portfolioSince > 700) return; }
+    if (portfolioOpen) { if (!portfolioSince) portfolioSince = now; if (now - portfolioSince > 900) return; }
     else portfolioSince = 0;
     quality.sample(raw);
     time += dt;
     input.update(dt);
     rig.update(dt);
     world.update(dt, time, rig.camera, rig.reducedMotion);
-    if (tm.s !== lastTrayS) { pipeline.shadowsDirty = true; lastTrayS = tm.s; }
-    if (world.exterior.changing) pipeline.shadowsDirty = true;
+    const moving = tm.s !== lastTrayS || world.exterior.changing;
+    lastTrayS = tm.s;
+    if (moving) { if (++shadowTick % 3 === 0) pipeline.shadowsDirty = true; wasMoving = true; }
+    else if (wasMoving) { pipeline.shadowsDirty = true; wasMoving = false; }
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
-    if (mode === 'laptop' && rig.focused && !portfolioOpen) openPortfolio();
+    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen) openPortfolio();
     pipeline.shafts = world.shafts;
     pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
     pipeline.grade.warm = world.exterior.look.warm;

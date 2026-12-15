@@ -278,10 +278,12 @@ const BLIT_FRAG = /* glsl */ `
     ray(frag, ro, rd);
     if (!hitScreen(ro, rd, O, U, V, uv, vz)) uv = clamp(uvc, 0.0, 1.0);
     vec2 tuv = (floor(uv * G) + 0.5) / G;
-    vec3 s = texture2D(tex, tuv).rgb * on.y;
     float texelPx = max(fwidth(uv.x * G.x), fwidth(uv.y * G.y));
-    float w = on.z * (1.0 - smoothstep(0.75, 1.3, texelPx));
-    return mix(col, toSRGB(clamp(s, 0.0, 1.0)), w);
+    // magnified: exact texel centres (crisp); minified (small window): mip-filtered, never hazy
+    vec3 crisp = textureLod(tex, tuv, 0.0).rgb;
+    vec3 soft = textureGrad(tex, uv, dFdx(uv), dFdy(uv)).rgb;
+    vec3 s = mix(crisp, soft, smoothstep(0.8, 1.4, texelPx)) * on.y;
+    return mix(col, toSRGB(clamp(s, 0.0, 1.0)), on.z);
   }
   void main(){
     vec2 frag = gl_FragCoord.xy;

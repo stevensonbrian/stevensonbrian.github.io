@@ -1,10 +1,30 @@
 import { defineConfig, type Plugin } from 'vite';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { profile, DRAFT } from './src/content/profile.ts';
+import YAML from 'yaml';
+import { parseProfile, DRAFT } from './src/content/schema.ts';
 import { portfolioHTML } from './src/ui/portfolioHtml.ts';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+const PROFILE_YAML = here('./content/profile.yaml');
+/** content/profile.yaml, parsed and checked (a mistake stops the build with a clear message) */
+const loadProfile = () => parseProfile(YAML.parse(readFileSync(PROFILE_YAML, 'utf8')));
+let profile = loadProfile();
+
+/** import '…/profile.yaml' in the browser bundle → the parsed data as a JS module */
+function yamlContent(): Plugin {
+  return {
+    name: 'yaml-content',
+    transform(code, id) {
+      if (!id.endsWith('.yaml')) return null;
+      return { code: `export default ${JSON.stringify(YAML.parse(code))};`, map: null };
+    },
+    handleHotUpdate(ctx) {
+      if (ctx.file !== PROFILE_YAML) return;
+      try { profile = loadProfile(); } catch (err) { console.error(String(err)); }
+    },
+  };
+}
 
 /**
  * The standard portfolio is also published as plain HTML, rendered from the
@@ -61,6 +81,6 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 // base './' so the build works from any GitHub Pages path.
 export default defineConfig({
   base: './',
-  plugins: [staticPortfolio()],
+  plugins: [yamlContent(), staticPortfolio()],
   build: { target: 'es2020', chunkSizeWarningLimit: 1500 },
 });

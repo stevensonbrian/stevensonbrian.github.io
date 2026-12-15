@@ -121,8 +121,8 @@ export class World {
 
     // ---- crisp screen insets
     this.insets = [
-      { enabled: true, texture: this.ws.screen.crisp, grid: new THREE.Vector2(320, 200), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 1.05, mix: 0.9 },
-      { enabled: true, texture: this.ife.crisp, grid: new THREE.Vector2(320, 180), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 0.95, mix: 0.85 },
+      { enabled: true, texture: this.ws.screen.world, grid: new THREE.Vector2(this.ws.screen.w, this.ws.screen.h), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 1.05, mix: 0.9 },
+      { enabled: true, texture: this.ife.world, grid: new THREE.Vector2(this.ife.w, this.ife.h), origin: new THREE.Vector3(), u: new THREE.Vector3(), v: new THREE.Vector3(), brightness: 0.95, mix: 0.85 },
     ];
     this.scene.updateMatrixWorld(true);
     this.updateInsets();

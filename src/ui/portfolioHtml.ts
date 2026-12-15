@@ -1,4 +1,4 @@
-import { SECTIONS, type Entry, type Profile, type SectionId } from '../content/profile.ts';
+import { SECTIONS, type Entry, type Profile, type SectionId } from '../content/schema.ts';
 
 /**
  * Pure string renderer for the standard portfolio (no DOM access), shared by

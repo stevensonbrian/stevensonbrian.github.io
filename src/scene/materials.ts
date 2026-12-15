@@ -59,7 +59,7 @@ export function createMaterials(): MatLib {
     trayEdge: std({ color: '#9e9a92', roughness: 0.55 }),
     laptopAlu: std({ color: '#c3c5c9', roughness: 0.34, metalness: 0.8, map: tex.brushed(), repeat: 2 }),
     laptopDark: std({ color: '#17181b', roughness: 0.4, metalness: 0.2 }),
-    keys: std({ color: '#26272b', roughness: 0.55 }),
+    keys: std({ color: '#111215', roughness: 0.85 }),
     trackpad: std({ color: '#b4b6ba', roughness: 0.22, metalness: 0.7 }),
     earbud: std({ color: '#f2f0ea', roughness: 0.28 }),
     black: std({ color: '#050506', roughness: 0.6 }),

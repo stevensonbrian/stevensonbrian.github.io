@@ -9,8 +9,15 @@
   --line: var(--rule); --amber: var(--blue); --amber-2: #1e40af;
   position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 84px;
   background: var(--bg); color: var(--ink); font-family: var(--font); font-feature-settings: "cv11", "ss01";
-  opacity: 0; transition: opacity .45s ease; }
+  opacity: 0; transition: opacity .7s cubic-bezier(.25, .8, .25, 1); }
 .portfolio.open, .pf-page .portfolio { opacity: 1; }
+/* arriving from the laptop: the page settles into place as it fades in */
+.portfolio > .pf-top, .portfolio > .pf-wrap { transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .7s ease; }
+.portfolio:not(.open) > .pf-wrap { transform: translateY(18px) scale(.985); filter: blur(3px); }
+.portfolio:not(.open) > .pf-top { transform: translateY(-6px); }
+.pf-page .portfolio > .pf-wrap, .pf-page .portfolio > .pf-top { transform: none; filter: none; }
+/* a little zoomed out on larger screens */
+@media (min-width: 861px) { .portfolio > .pf-top, .portfolio > .pf-wrap { zoom: .92; } }
 .pf-page .portfolio { position: static; overflow: visible; min-height: 100vh; }
 .pf-page { overflow: auto !important; height: auto !important; background: #eef0f3 !important; }
 .portfolio ::selection { background: rgba(29, 78, 216, .16); }
@@ -181,7 +188,7 @@
   .pf-panel { padding: 20px; }
   .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .portfolio, .pf-chev::before, .pf-leg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-chev::before, .pf-leg { transition: none; transform: none !important; filter: none !important; } }
 
 @media print {
   html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }

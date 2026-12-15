@@ -3,3 +3,4 @@ dist/
 qa-shots/
 *.log
 .DS_Store
+.previews/

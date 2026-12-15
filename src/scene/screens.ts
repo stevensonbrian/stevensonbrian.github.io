@@ -69,18 +69,18 @@ export class LaptopScreen {
 
   draw(time: number) {
     const now = new Date();
-    const tick = Math.floor(time * 4); // the slow drift steps four times a second
-    const key = `${this.hover}|${this.sky}|${tick}|${now.getHours()}:${now.getMinutes()}`;
-    if (key === this.lastKey) return;
-    this.lastKey = key;
     const g = this.g, W = this.w, H = this.h;
     const S = this.scene(this.sky);
-    // a slow, looping drift across the scene (about two minutes each way)
-    const ph = (Math.sin(tick / 4 * 0.026) + 1) / 2;
-    // drift in whole scene pixels so the pixel grid never shimmers
-    g.imageSmoothingEnabled = false;
+    // a slow, looping drift across the scene (about two minutes each way), in whole scene
+    // pixels so the grid never shimmers; the screen is only redrawn when something changed
     const sw = S.width * PIX, sh = S.height * PIX;
-    g.drawImage(S, -Math.round((sw - W) * ph / PIX) * PIX, -Math.round((sh - H) * 0.5 / PIX) * PIX, sw, sh);
+    const ph = (Math.sin(time * 0.026) + 1) / 2;
+    const ox = -Math.round((sw - W) * ph / PIX) * PIX, oy = -Math.round((sh - H) * 0.5 / PIX) * PIX;
+    const key = `${this.hover}|${this.sky}|${ox}|${now.getHours()}:${now.getMinutes()}`;
+    if (key === this.lastKey) return;
+    this.lastKey = key;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(S, ox, oy, sw, sh);
     g.imageSmoothingEnabled = true;
     // soft darkening at the top for the clock
     const vg = g.createLinearGradient(0, 0, 0, H * 0.45);
@@ -116,7 +116,17 @@ export class LaptopScreen {
       Object.assign(this.button, { x: tx, y: ty, w: tw, h: 32 });
     }
     this.world.needsUpdate = true;
-    this.crisp.needsUpdate = true;
+    if (!this.prerendered) this.prerender();
+  }
+
+  /** Render the other skies' scenes while the browser is idle, so a sky change never stalls. */
+  private prerendered = false;
+  private prerender() {
+    this.prerendered = true;
+    const ids: SkyId[] = ['day', 'night', 'storm', 'aurora', 'sunset'];
+    const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 400));
+    const next = () => { const id = ids.shift(); if (!id) return; this.scene(id); idle(next); };
+    idle(next);
   }
 
   /** Hint rectangle in screen-pixel coordinates. */
@@ -318,7 +328,6 @@ export class IfeScreen {
     drawText(g, 'SIMULATED FLIGHT DATA', this.w - 6 - textWidth('SIMULATED FLIGHT DATA', 1, true), 5, '#56628f', 1, true);
     drawText(g, 'LAX → MNL', 6, 5, '#c9cbe0', 1, true);
     this.world.needsUpdate = true;
-    this.crisp.needsUpdate = true;
   }
 
   private drawPlane(x: number, y: number, ang: number) {

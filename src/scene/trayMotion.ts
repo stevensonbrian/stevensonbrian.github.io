@@ -83,7 +83,6 @@ export class TrayMotion {
     const lid = phase(s, 0, 0.18);
     ws.lid.rotation.x = THREE.MathUtils.lerp(this.lidOpen, Math.PI / 2 - 0.004, lid);
     ws.screenLight.intensity = this.screenLightBase * (1 - lid);
-    ws.screenLight.visible = lid < 0.999;
     ws.keyGlow.emissiveIntensity = this.keyGlowBase * (1 - lid);
     // 2. carry the laptop, then the earbud case, along gentle arcs
     move(ws.laptop, this.from.laptop, this.to.laptop, phase(s, 0.16, 0.5), 0.16);

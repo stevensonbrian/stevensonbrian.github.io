@@ -95,7 +95,7 @@ export function buildWorkspace(mats: MatLib): Workspace {
   base.position.y = LH / 2; base.castShadow = true; base.receiveShadow = true;
   laptop.add(base);
   // keyboard well (dark, faint backlight glow between keys)
-  const keyGlow = new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: 0.8, emissive: new THREE.Color('#ffe7c4'), emissiveIntensity: 0.06 });
+  const keyGlow = new THREE.MeshStandardMaterial({ color: '#0c0d10', roughness: 0.8, emissive: new THREE.Color('#ffe7c4'), emissiveIntensity: 0.025 });
   const well = new THREE.Mesh(new THREE.BoxGeometry(0.276, 0.001, 0.112), keyGlow);
   well.position.set(0, LH + 0.0001, -0.032);
   laptop.add(well);
@@ -173,7 +173,7 @@ export function buildWorkspace(mats: MatLib): Workspace {
   // screen glow onto the keyboard, tray and the seatback ahead
   // (a soft spot rather than a RectAreaLight: LTC area lights produce negative/saturated
   // artefacts on surfaces this close to the emitter plane, e.g. the keyboard deck)
-  const screenLight = new THREE.SpotLight(new THREE.Color('#9fb6ff'), 0.35, 1.6, 1.25, 1.0, 2);
+  const screenLight = new THREE.SpotLight(new THREE.Color('#9fb6ff'), 0.12, 1.6, 1.25, 1.0, 2);
   screenLight.position.set(0, DCY, 0.03);
   screenLight.target.position.set(0, DCY - 0.05, 0.6);
   lid.add(screenLight, screenLight.target);

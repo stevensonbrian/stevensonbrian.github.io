@@ -1,5 +1,7 @@
 # Brian Stevenson — interactive portfolio
 
+> **Editing the text?** Everything the site says is in [`content/profile.yaml`](content/profile.yaml). See [EDITING.md](EDITING.md).
+
 An interactive pixel-art portfolio: a window seat (10A) in a Boeing 787-9 premium-economy cabin, on a Phoenix → Los Angeles → Manila trip, somewhere over the Pacific on the second leg.
 
 Built with Three.js, TypeScript, Vite and custom GLSL. The scene renders at a low internal resolution (about 640×360), then scales up by whole pixels. A plain-HTML version of the portfolio is always available for recruiters at `/portfolio/`.
