@@ -24,8 +24,9 @@ export interface Site {
     route: Record<'from' | 'via' | 'to', { label: S; code: S; city: S }>;
     seat_label: S; seat: S; gate_label: S; map_title: S;
     status: { arrived: S; now: S; scheduled: S };
-    interests: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; footer: S; footer_2: S;
+    interests: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; footer: S; footer_2: S; notes_link: S;
   };
+  notes: { title: S; updated: S; sections: { heading: S; body: S[] }[] };
   cards: {
     see_in_portfolio: S; close: S;
     passport: { kicker: S; surname: S; given_names: S; field: S; institution: S; languages: S; entries: S; stamp_internship: S; stamp_research: S; stamp_retail: S; link: S };
@@ -55,8 +56,9 @@ const SHAPE: Shape = {
     back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
     route: { from: stop, via: stop, to: stop },
     seat_label: 's', seat: 's', gate_label: 's', map_title: 's', status: { arrived: 's', now: 's', scheduled: 's' },
-    interests: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S',
+    interests: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S', notes_link: 's',
   },
+  notes: { title: 's', updated: 'S', sections: [{ heading: 's', body: ['s'] }] },
   cards: {
     see_in_portfolio: 's', close: 's',
     passport: { kicker: 's', surname: 's', given_names: 's', field: 's', institution: 's', languages: 's', entries: 's', stamp_internship: 's', stamp_research: 's', stamp_retail: 's', link: 's' },

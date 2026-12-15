@@ -83,6 +83,42 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 </script>
 </body>
 </html>`;
+  // [text](address) → a link (the only markup the notes page understands)
+  const inline = (t: string) => escHtml(t).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_m, txt: string, href: string) =>
+    `<a href="${href}"${/^https?:/.test(href) ? ' rel="noopener"' : ''}>${txt}</a>`);
+  const notesPage = () => `<!doctype html>
+<html lang="en" class="pf-html">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${escHtml(site.notes.title)} – ${escHtml(profile.name)}</title>
+<meta name="description" content="${escHtml(site.notes.title)} for ${escHtml(profile.name)}'s portfolio." />
+<meta name="theme-color" content="#070b18" />
+${readFileSync(here('./index.html'), 'utf8').match(/<link rel="icon"[^>]*>/)?.[0] ?? ''}
+<style>${css()}</style>
+</head>
+<body class="pf-page">
+<main class="portfolio pf-notes-page" id="portfolio">
+<div class="pf-wrap pf-notes">
+<p><a class="pf-back" href="../portfolio/"><span aria-hidden="true">←</span> ${escHtml(profile.name)}</a></p>
+<h1>${escHtml(site.notes.title)}</h1>
+${site.notes.updated ? `<p class="pf-updated">${escHtml(site.notes.updated)}</p>` : ''}
+${site.notes.sections.map((sec) => `<h2>${escHtml(sec.heading)}</h2>\n${sec.body.map((b) => `<p>${inline(b)}</p>`).join('\n')}`).join('\n')}
+<footer class="pf-foot"><p class="pf-legal">© ${new Date().getFullYear()} ${escHtml(profile.name)}</p></footer>
+</div>
+</main>
+</body>
+</html>`;
+  const notices = () => {
+    const lic = (pkg: string, file = 'LICENSE') => readFileSync(here(`./node_modules/${pkg}/${file}`), 'utf8').trim();
+    const block = (name: string, text: string) => `${'='.repeat(72)}\n${name}\n${'='.repeat(72)}\n\n${text}\n`;
+    return [
+      `Third-party notices for ${profile.name}'s portfolio site.\nThe site's own code and artwork are not covered by these licences.\nFont licences (SIL Open Font License 1.1) are in the fonts/ folder next to the font files.\n`,
+      block('three.js', lic('three')),
+      block('topojson-client', lic('topojson-client')),
+      block('world-atlas', lic('world-atlas') + '\n\nMap data: Natural Earth (naturalearthdata.com), public domain.'),
+    ].join('\n');
+  };
   return {
     name: 'static-portfolio',
     transformIndexHtml: { order: 'pre', handler: (html) => {
@@ -92,6 +128,8 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
     } },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        if (req.url && /^\/notes\/?(\?.*)?$/.test(req.url)) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(notesPage()); return; }
+        if (req.url === '/THIRD-PARTY-NOTICES.txt') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.end(notices()); return; }
         if (req.url && /^\/portfolio\/?(\?.*)?(#.*)?$/.test(req.url.split('#')[0])) {
           if (!req.url.startsWith('/portfolio/')) { res.statusCode = 301; res.setHeader('Location', '/portfolio/'); res.end(); return; }
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -103,6 +141,8 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'portfolio/index.html', source: page() });
+      this.emitFile({ type: 'asset', fileName: 'notes/index.html', source: notesPage() });
+      this.emitFile({ type: 'asset', fileName: 'THIRD-PARTY-NOTICES.txt', source: notices() });
     },
   };
 }

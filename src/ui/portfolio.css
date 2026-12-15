@@ -166,6 +166,15 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-draft-banner { margin-top: 18px !important; padding: 8px 12px; border: 1px dashed rgba(138, 90, 18, .5); border-radius: 10px; }
 .pf-foot { margin-top: 64px; padding-top: 18px; border-top: 1px solid #dde1e7; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .pf-foot p { margin: 0; font-size: 13px; color: var(--muted); }
+.pf-foot .pf-legal { flex-basis: 100%; font-size: 12px; }
+.pf-foot .pf-legal a { color: inherit; text-underline-offset: 2px; }
+/* the Privacy & site notes page */
+.pf-notes { max-width: 720px; }
+.pf-notes h1 { font-size: 34px; letter-spacing: -.02em; margin: 28px 0 4px; }
+.pf-notes .pf-updated { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+.pf-notes h2 { font-size: 19px; margin: 32px 0 8px; }
+.pf-notes p { line-height: 1.6; margin: 0 0 10px; }
+.pf-notes a { color: var(--blue); text-underline-offset: 2px; }
 
 .portfolio a:focus-visible, .portfolio button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 

@@ -142,6 +142,8 @@ portfolio:
   resume_pending: A PDF résumé will be available here soon.
   footer: Built with TypeScript, Three.js and GLSL.
   footer_2: Safe travels.
+  # the small print at the very bottom: "© <year> <name>" is added in front of it
+  notes_link: Privacy & site notes
 
 # The cards from the seat pocket
 cards:
@@ -175,3 +177,32 @@ cards:
     title: Safety information
     subtitle: Skills on board. Please read before take-off.
     link: Skills
+
+# The "Privacy & site notes" page (/notes/), linked from the bottom of the portfolio.
+# A link is written [text](address). Keep this true to how the site actually works:
+# if you ever add analytics, a contact form or embeds, update the Privacy part.
+notes:
+  title: Privacy & site notes
+  updated: Last updated December 2026
+  sections:
+    - heading: Privacy
+      body:
+        - This site doesn't use cookies, analytics, trackers, ads or forms, and it doesn't collect, store or share any personal information.
+        - Nothing is saved in your browser. Settings like the view, sound and reading light reset when you leave.
+        - Fonts, the 3D cabin and the map are all served from this site, so the page doesn't send requests to any other company's servers.
+        - The site is hosted on GitHub Pages. GitHub logs visitors' IP addresses for security purposes; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+        - The LinkedIn and GitHub links take you to those sites, which have their own privacy policies. If you email me, I'll only use your message and address to reply.
+    - heading: Accessibility
+      body:
+        - Everything on the site is in the [standard portfolio](../portfolio/), which needs no 3D and works with a keyboard and screen readers. The cabin can be explored with a keyboard too; its controls are listed under the ? button.
+        - If your device is set to reduce motion, the site skips its transitions, stops the flashing lights outside and slows the moving scenery.
+        - If something doesn't work for you, email [bs163@rice.edu](mailto:bs163@rice.edu) and I'll fix it.
+    - heading: Credits & licences
+      body:
+        - The cabin, pixel art, icons and passport stamps are drawn in code for this site. No stock images or other people's artwork are used.
+        - Built with [Three.js](https://threejs.org/) (MIT licence), [topojson-client](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (ISC licence), with map data from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+        - Fonts are Inter, Archivo Narrow, Share Tech Mono, Kalam and Caveat, all under the SIL Open Font License 1.1.
+        - Full licence texts are in [third-party notices](../THIRD-PARTY-NOTICES.txt).
+    - heading: Trademarks
+      body:
+        - This is an independent personal project. The Boeing 787-9 cabin and the Mac-style window are only descriptive references; the site isn't affiliated with or endorsed by Boeing, Apple or any airline. Employers and schools are named only to describe my own experience.

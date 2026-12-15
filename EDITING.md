@@ -5,7 +5,7 @@ Every word on the site lives in one of two files in the `content` folder:
 | File | What's in it |
 |---|---|
 | **[`content/profile.yaml`](content/profile.yaml)** | *Your* content: name, headline, About, interests, experience, research, projects, skills, education, contact. The portfolio page, the seat-pocket cards and the route map are built from it. |
-| **[`content/site.yaml`](content/site.yaml)** | Everything else: the browser-tab title, the loading screen ("Boarding"), the top links, the hints and rotating tips, the labels that appear when you point at things, the **?** help panel, the portfolio's section names and headings, the boarding-pass route (PHX → LAX → MNL), the footer, and the wording on the passport, boarding pass, notebook and safety card. |
+| **[`content/site.yaml`](content/site.yaml)** | Everything else: the browser-tab title, the loading screen ("Boarding"), the top links, the hints and rotating tips, the labels that appear when you point at things, the **?** help panel, the portfolio's section names and headings, the boarding-pass route (PHX → LAX → MNL), the footer, the wording on the passport, boarding pass, notebook and safety card, and the **Privacy & site notes** page (`notes:` at the bottom; keep it true if you ever add analytics or a contact form). |
 
 Change the words after the colon; leave the name before the colon alone (the
 site looks things up by that name). In `site.yaml`, `{tap}` becomes "Click" on

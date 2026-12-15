@@ -209,6 +209,6 @@ export function portfolioHTML(p: Profile, o: RenderOptions): string {
         ${routeMap(p)}
       </div>
       ${SECTIONS.map((s) => section(s.id, label(s.id), body[s.id][0], body[s.id][1], p, o)).join('')}
-      <footer class="pf-foot"><p>${esc(p.name)}${T.footer ? ` · ${esc(T.footer)}` : ''}</p>${T.footer_2 ? `<p>${esc(T.footer_2)}</p>` : ''}</footer>
+      <footer class="pf-foot"><p>${esc(p.name)}${T.footer ? ` · ${esc(T.footer)}` : ''}</p>${T.footer_2 ? `<p>${esc(T.footer_2)}</p>` : ''}<p class="pf-legal">© ${new Date().getFullYear()} ${esc(p.name)} · <a href="${esc(base)}notes/">${esc(T.notes_link)}</a></p></footer>
     </div>`;
 }
