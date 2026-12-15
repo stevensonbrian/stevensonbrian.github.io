@@ -48,6 +48,32 @@ export class LaptopScreen {
   sky: SkyId = 'sunset';
   private scenes = new Map<SkyId, HTMLCanvasElement>();
   private lastKey = '';
+  private clockCanvas?: HTMLCanvasElement;
+  /** draw centred text at 1/cp resolution with hard pixel edges and a soft 1px drop shadow */
+  private pixelText(g: CanvasRenderingContext2D, text: string, font: string, cp: number, baseline: number, ink: string, alpha: number) {
+    const W = g.canvas.width;
+    const tc = this.clockCanvas ??= document.createElement('canvas');
+    const w = Math.ceil(W / cp), h = Math.ceil(140 / cp), top = Math.floor((baseline - 120) / cp);
+    tc.width = w; tc.height = h;
+    const t = tc.getContext('2d', { willReadFrequently: true })!;
+    t.font = font; t.textAlign = 'center'; t.textBaseline = 'alphabetic'; t.fillStyle = '#fff';
+    t.fillText(text, w / 2, baseline / cp - top);
+    const img = t.getImageData(0, 0, w, h), d = img.data;
+    const mask = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) mask[i] = d[i * 4 + 3] > 110 ? 1 : 0;
+    const c = new THREE.Color(ink);
+    const [r, gg, b] = [c.r, c.g, c.b].map((v) => Math.round(v * 255));
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, o = i * 4;
+      if (mask[i]) { d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = Math.round(255 * alpha); }
+      else if (y > 0 && mask[i - w]) { d[o] = 12; d[o + 1] = 8; d[o + 2] = 22; d[o + 3] = 80; }
+      else d[o + 3] = 0;
+    }
+    t.putImageData(img, 0, 0);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(tc, 0, top * cp, w * cp, h * cp);
+    g.imageSmoothingEnabled = true;
+  }
 
   constructor() {
     const { c, g } = makeCanvas(this.w, this.h);
@@ -90,16 +116,11 @@ export class LaptopScreen {
     // clock and date
     const time12 = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
     const date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-    g.save();
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.shadowColor = 'rgba(10, 6, 20, 0.35)'; g.shadowBlur = 12; g.shadowOffsetY = 2;
-    g.fillStyle = DESERT_INK[this.sky];
-    g.font = `500 108px ${CLOCK_FONT}`;
-    g.fillText(time12, W / 2, 148);
-    g.font = `500 24px ${CLOCK_FONT}`;
-    g.globalAlpha = 0.92;
-    g.fillText(date, W / 2, 184);
-    g.restore();
+    // pixel-art clock: the time at a third of the screen's resolution and the date at half,
+    // hard-edged (alpha thresholded) with a one-pixel drop shadow, scaled up without smoothing
+    const ink = DESERT_INK[this.sky];
+    this.pixelText(g, time12, `500 ${108 / 3}px ${CLOCK_FONT}`, 3, 148, ink, 1);
+    this.pixelText(g, date, `500 ${24 / 2}px ${CLOCK_FONT}`, 2, 184, ink, 0.92);
 
     // pointed at: a quiet hint that it opens the portfolio
     if (this.hover) {

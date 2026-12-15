@@ -1,5 +1,6 @@
 import { profile, DRAFT } from '../content/profile';
 import { portfolioHTML } from './portfolioHtml';
+import { setupMotion } from './motion';
 
 /**
  * In-cabin overlay version of the standard portfolio: same markup as the
@@ -23,6 +24,7 @@ export function renderPortfolio(el: HTMLElement, onBack: () => void) {
     });
   });
   setupScrollSpy(el);
+  setupMotion(el, el);
   // print every leg expanded
   addEventListener('beforeprint', () => el.querySelectorAll('details.pf-leg').forEach((d) => ((d as HTMLDetailsElement).open = true)));
 }

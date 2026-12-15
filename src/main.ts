@@ -30,11 +30,30 @@ const setBackgroundInert = (on: boolean) => {
     if (el) (el as HTMLElement & { inert: boolean }).inert = on;
   }
 };
-function openPortfolio(hash?: string) {
+/** where the laptop screen sits on screen right now (set once the cabin runs) */
+let laptopScreenRect: (() => { l: number; t: number; r: number; b: number } | null) | null = null;
+let portfolioFromScreen = false;
+/** set on close so the laptop's camera move does not reopen the portfolio while it eases out */
+let suppressAutoOpen = false;
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** clip the overlay to the laptop screen's rectangle (the start of "growing out of the screen") */
+function clipToScreen(): boolean {
+  const r = laptopScreenRect?.();
+  if (!r || reduceMotion()) return false;
+  const st = portfolioEl.style;
+  st.setProperty('--ct', `${Math.max(0, r.t)}px`); st.setProperty('--cl', `${Math.max(0, r.l)}px`);
+  st.setProperty('--cr', `${Math.max(0, innerWidth - r.r)}px`); st.setProperty('--cb', `${Math.max(0, innerHeight - r.b)}px`);
+  portfolioEl.classList.add('from-screen');
+  return true;
+}
+function openPortfolio(hash?: string, fromScreen = false) {
   if (!portfolioEl.innerHTML) renderPortfolio(portfolioEl, closePortfolio);
   if (!portfolioOpen) focusBeforePortfolio = document.activeElement as HTMLElement | null;
   setBackgroundInert(true);
+  portfolioFromScreen = !portfolioOpen && fromScreen && clipToScreen();
+  if (!portfolioFromScreen && !portfolioOpen) portfolioEl.classList.remove('from-screen');
   portfolioEl.hidden = false;
+  void portfolioEl.offsetWidth; // start the transition from the clipped / faded state
   requestAnimationFrame(() => portfolioEl.classList.add('open'));
   portfolioOpen = true;
   portfolioEl.focus({ preventScroll: true });
@@ -42,11 +61,15 @@ function openPortfolio(hash?: string) {
   else portfolioEl.scrollTop = 0;
 }
 function closePortfolio() {
+  // opened from the laptop: shrink back into its screen while the camera eases out
+  const intoScreen = portfolioFromScreen && clipToScreen();
+  suppressAutoOpen = true;
   portfolioEl.classList.remove('open');
   portfolioOpen = false;
   setBackgroundInert(false);
-  setTimeout(() => { if (!portfolioOpen) portfolioEl.hidden = true; }, 700);
-  onPortfolioClosed();
+  setTimeout(() => { if (!portfolioOpen) { portfolioEl.hidden = true; portfolioEl.classList.remove('from-screen'); } }, 800);
+  if (intoScreen) setTimeout(() => { if (!portfolioOpen) onPortfolioClosed(); }, 260);
+  else onPortfolioClosed();
   const back = focusBeforePortfolio;
   focusBeforePortfolio = null;
   if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true });
@@ -194,6 +217,7 @@ function start() {
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(sm.getWorldQuaternion(new THREE.Quaternion()));
     rig.setFocus({ position: c.clone().addScaledVector(n, 0.33).add(new THREE.Vector3(0, 0.01, 0)), target: c, fov: 44 });
     mode = 'laptop';
+    suppressAutoOpen = false;
     audio.setFocus(1);
     document.body.classList.add('focused');
   };
@@ -215,6 +239,18 @@ function start() {
     document.body.classList.remove('focused');
   };
   onPortfolioClosed = () => { if (mode === 'laptop') unfocus(); };
+  laptopScreenRect = () => {
+    const ins = world.insets[0];
+    if (!ins.enabled) return null;
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    const v = new THREE.Vector3();
+    for (const [a, c] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      v.copy(ins.origin).addScaledVector(ins.u, a).addScaledVector(ins.v, c).project(rig.camera);
+      const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
+      l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+    }
+    return r - l > 20 && b - t > 20 ? { l, t, r, b } : null;
+  };
 
   const setReading = (on: boolean) => {
     world.lights.setReading(on);
@@ -376,12 +412,17 @@ function start() {
     input.update(dt);
     rig.update(dt);
     world.update(dt, time, rig.camera, rig.reducedMotion);
+    rig.vibration = 1 + world.life.turbulence * 3.2;
+    if (world.life.chime) {
+      audio.chime(world.life.chime);
+      if (world.life.chime === 'on') showStatus('Fasten seatbelt sign on · light chop ahead');
+    }
     const moving = tm.s !== lastTrayS || world.exterior.changing;
     lastTrayS = tm.s;
     if (moving) { if (++shadowTick % 3 === 0) pipeline.shadowsDirty = true; wasMoving = true; }
     else if (wasMoving) { pipeline.shadowsDirty = true; wasMoving = false; }
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
-    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen) openPortfolio();
+    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen && !suppressAutoOpen) openPortfolio(undefined, true);
     pipeline.shafts = world.shafts;
     pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
     pipeline.grade.warm = world.exterior.look.warm;
@@ -398,6 +439,7 @@ function start() {
 
   // Debug / QA hook used by the screenshot script (no effect on normal use)
   (window as any).__mf = {
+    life: world.life,
     rig, world, pipeline, THREE,
     setView(yaw: number, pitch: number, lean = 0) { rig.yaw = rig.tYaw = yaw; rig.pitch = rig.tPitch = pitch; rig.lean = rig.tLean = lean; },
     act, setReading, unfocus, quality, cards, setSky, get frames() { return frames; },

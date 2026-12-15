@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createMaterials, type MatLib } from './materials';
 import { buildCabin, type CabinBuild } from './cabin';
+import { CabinLife } from './cabinLife';
 import { buildSeats, IFE, type SeatBuild } from './seats';
 import { buildWorkspace, sleeperBlanket, type Workspace } from './workspace';
 import { Lighting } from './lighting';
@@ -24,6 +25,8 @@ export class World {
   readonly scene = new THREE.Scene();
   readonly mats: MatLib;
   readonly cabin: CabinBuild;
+  /** ambient happenings: seatbelt sign, neighbours' lights, passing traffic */
+  life!: CabinLife;
   readonly seats: SeatBuild;
   readonly ws: Workspace;
   readonly lights: Lighting;
@@ -60,6 +63,7 @@ export class World {
     this.mats = createMaterials();
     this.cabin = buildCabin(this.mats);
     this.scene.add(this.cabin.group);
+    this.life = new CabinLife(this.cabin, this.exterior);
     this.scene.add(buildOverhead(this.mats).group);
     this.seats = buildSeats(this.mats);
     this.scene.add(this.seats.group);
@@ -225,10 +229,7 @@ export class World {
     const lm = lens.material as THREE.MeshStandardMaterial;
     lm.emissive.set('#ffd8a8');
     lm.emissiveIntensity = 2.2 * this.lights.readingAmount;
-    for (const seat of ['9F', '11J', '12D', '8H']) {
-      const l = this.cabin.readingLenses.get(seat);
-      if (l) { const m = l.material as THREE.MeshStandardMaterial; m.emissive.set('#ffd8a8'); m.emissiveIntensity = 1.8; }
-    }
+    this.life.update(dt);
     // a neighbour's film: slow, muted colour drift
     const ph = time * 0.11;
     this.movieMat.color.setRGB(0.035 + 0.02 * Math.sin(ph), 0.05 + 0.02 * Math.sin(ph * 1.3 + 1), 0.09 + 0.03 * Math.sin(ph * 0.7 + 2));

@@ -119,7 +119,7 @@ function routeMap(p: Profile): string {
     const year = e.when!.match(/\d{4}/)?.[0] ?? '';
     return `
       <a class="pf-stop pf-st-${st}" href="#pf-e-${slug(e)}" aria-label="${esc(`${e.title}, ${e.org ?? ''}, ${e.when}`)}">
-        <circle cx="${x.toFixed(1)}" cy="${y}" r="${st === 'now' ? 8 : 6.5}"/>
+        ${st === 'now' ? `<circle class="pf-pulse" cx="${x.toFixed(1)}" cy="${y}" r="8"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y}" r="${st === 'now' ? 8 : 6.5}"/>
         <text class="pf-stop-code" x="${x.toFixed(1)}" y="${ly}">${esc(code)}</text>
         <text class="pf-stop-org" x="${x.toFixed(1)}" y="${sy}">${esc(shortOrg(e.org))} · ${year}</text>
       </a>`;

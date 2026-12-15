@@ -80,6 +80,23 @@ export class AudioEngine {
     this.focusFilter.frequency.setTargetAtTime(9000 - amount * 7200, this.ctx.currentTime, 0.4);
   }
 
+  /** the cabin PA chime: two soft tones for "on", one for "off" */
+  chime(kind: 'on' | 'off') {
+    if (!this.ctx || !this.enabled) return;
+    const ctx = this.ctx;
+    const tones = kind === 'on' ? [[1175, 0], [932, 0.55]] : [[932, 0]];
+    for (const [f, at] of tones) {
+      const t = ctx.currentTime + at + 0.02;
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.01;
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.3, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t + 1.8);
+      const g2 = ctx.createGain(); g2.gain.value = 0.18;
+      o.connect(g); o2.connect(g2).connect(g); g.connect(this.master);
+      o.start(t); o2.start(t); o.stop(t + 1.9); o2.stop(t + 1.9);
+    }
+  }
+
   click(kind: 'soft' | 'button' = 'button') {
     if (!this.ctx || !this.enabled) return;
     const ctx = this.ctx;

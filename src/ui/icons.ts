@@ -140,7 +140,13 @@ const ICONS: Record<string, string[]> = {
   ],
 };
 
+/** Smooth vector marks (the brand airliner reads better as a silhouette than as pixels). */
+const VECTOR: Record<string, string> = {
+  plane: '<path d="M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z"/><rect x="15.5" y="9.7" width="1.35" height="2.5" rx=".6"/><rect x="7.15" y="9.7" width="1.35" height="2.5" rx=".6"/>',
+};
+
 export function iconSVG(name: string): string {
+  if (VECTOR[name]) return `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${VECTOR[name]}</svg>`;
   const rows = ICONS[name];
   if (!rows) return '';
   let rects = '';

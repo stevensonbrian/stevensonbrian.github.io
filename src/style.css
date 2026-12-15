@@ -34,7 +34,7 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .hint > span:first-child { transition: opacity 1.2s ease; }
 
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); opacity: .86; }
-.brand [data-icon] { width: 18px; height: 18px; }
+.brand [data-icon] { width: 20px; height: 20px; }
 .brand-text { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
 .brand:hover { opacity: 1; }
 
@@ -71,7 +71,8 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 #loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: var(--night); transition: opacity 1.2s ease; }
 #loading.done { opacity: 0; pointer-events: none; }
 .load-inner { text-align: center; color: var(--ink-3); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; }
-.load-plane { width: 28px; height: 28px; margin: 0 auto 14px; color: var(--ink); animation: drift 2.4s ease-in-out infinite; }
+.load-inner p { margin: 0; }
+.load-plane { width: 26px; height: 26px; margin: 0 auto 16px; color: var(--ink); opacity: .9; animation: drift 2.4s ease-in-out infinite; }
 @keyframes drift { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .load-plane { animation: none; } }
 

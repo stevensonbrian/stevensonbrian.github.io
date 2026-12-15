@@ -15,6 +15,15 @@ const sectionFor: Record<CardId, { hash: string; label: string }> = {
   safetyCard: { hash: '#pf-skills', label: 'Skills' },
 };
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+/** sortable start of a date range like "Sep 2026 – Present" or "Summer 2027" */
+const startOf = (when = '') => {
+  const y = Number(when.match(/\d{4}/)?.[0] ?? 0);
+  const m = MONTHS.indexOf(when.slice(0, 3).toLowerCase());
+  const season = /spring/i.test(when) ? 3 : /summer/i.test(when) ? 6 : /fall|autumn/i.test(when) ? 9 : 0;
+  return y * 12 + (m >= 0 ? m : season);
+};
+
 function passport(p: Profile): string {
   const [given, ...rest] = p.name.split(' ');
   const surname = rest.join(' ');
@@ -22,21 +31,35 @@ function passport(p: Profile): string {
   const lang = p.skills.find((s) => s.group === 'Languages');
   // machine-readable-zone styling only: name line, then filler (no document number or country code)
   const mrz = esc(`P<<${surname.toUpperCase()}<<${given.toUpperCase()}`.padEnd(44, '<')) + '<br>' + esc('<'.repeat(44));
-  const stamps = [...p.research, ...p.experience].map((e, i) => `
-    <li class="stamp s${i % 4}">
-      <span class="stamp-org">${esc(shortOrg(e.org))}</span>
-      <span class="stamp-meta">${esc([e.where, e.when, /incoming/i.test(e.title) ? 'Incoming' : ''].filter(Boolean).join(' · '))}</span>
-    </li>`).join('');
+  // one stamp design per kind of entry (internship, research, retail), scattered over the
+  // page in date order, the way real entry stamps collect
+  const kindOf = (e: Entry, research: boolean) => (research ? { id: 'research', label: 'Research' }
+    : /\bintern/i.test(e.title) ? { id: 'intern', label: 'Internship' } : { id: 'retail', label: 'Retail' });
+  const entries = [...p.research.map((e) => ({ e, k: kindOf(e, true) })), ...p.experience.map((e) => ({ e, k: kindOf(e, false) }))]
+    .sort((x, y) => startOf(x.e.when) - startOf(y.e.when));
+  const jit = [[-4, 4, -7], [6, -2, 5], [2, 8, 3], [-4, -6, -4], [6, 6, 8], [-6, 2, -2], [4, -6, 6], [-2, 6, -8], [6, 0, 2], [-6, -4, 4]];
+  const just = ['start', 'end', 'center', 'end', 'start', 'center', 'end', 'start', 'center', 'end'];
+  const stamps = entries.map(({ e, k }, i) => {
+    const [x, y, r] = jit[i % jit.length];
+    return `
+      <li class="stamp stamp-${k.id}" style="--x:${x}px;--y:${y}px;--tilt:${r}deg;justify-self:${just[i % just.length]}">
+        <span class="stamp-cat">${esc(k.label)}</span>
+        <span class="stamp-org">${esc(shortOrg(e.org))}</span>
+        <span class="stamp-meta">${esc([e.where, e.when, /incoming/i.test(e.title) ? 'Incoming' : ''].filter(Boolean).join(' · '))}</span>
+      </li>`;
+  }).join('');
   return `
   <div class="pp-spread">
     <section class="pp-page pp-data" aria-label="Data page">
       <p class="pp-kicker">Passport · Contact</p>
-      <h2 id="card-title" class="pp-name"><span>${esc(surname.toUpperCase())}</span> ${esc(given)}</h2>
+      <h2 id="card-title" class="pp-sr">Passport of ${esc(p.name)}</h2>
       <dl class="pp-fields">
-        ${edu ? `<div><dt>Field</dt><dd>${esc(edu.title)}</dd></div>
-        <div><dt>Institution</dt><dd>${esc([edu.org, edu.where].filter(Boolean).join(', '))}</dd></div>` : ''}
+        <div class="pp-big"><dt>Surname</dt><dd>${esc(surname.toUpperCase())}</dd></div>
+        <div class="pp-big"><dt>Given names</dt><dd>${esc(given.toUpperCase())}</dd></div>
+        ${edu ? `<div><dt>Field of study</dt><dd class="pp-caps">${esc(edu.title)}</dd></div>
+        <div><dt>Institution</dt><dd class="pp-caps">${esc([edu.org, edu.where].filter(Boolean).join(', '))}</dd></div>` : ''}
         ${p.contact.map((c) => `<div><dt>${esc(c.label)}</dt><dd><a href="${esc(c.href)}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${esc(c.value)}</a></dd></div>`).join('')}
-        ${lang ? `<div><dt>Languages</dt><dd>${lang.items.map(esc).join(' · ')}</dd></div>` : ''}
+        ${lang ? `<div><dt>Languages</dt><dd class="pp-caps">${lang.items.map(esc).join(' · ')}</dd></div>` : ''}
       </dl>
       <p class="pp-mrz" aria-hidden="true">${mrz}</p>
     </section>

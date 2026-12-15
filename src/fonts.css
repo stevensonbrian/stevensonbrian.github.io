@@ -1,2 +1,9 @@
 /* Inter, self-hosted (public/fonts, SIL Open Font License; see LICENSE.txt). */
 @font-face { font-family: "Inter"; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Caveat, self-hosted for the handwritten notebook (SIL Open Font License; see LICENSE-caveat.txt). */
+@font-face { font-family: "Caveat"; src: url("/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Kalam Light, self-hosted for the notebook's handwriting (SIL Open Font License; see LICENSE-kalam.txt). */
+@font-face { font-family: "Kalam"; src: url("/fonts/kalam-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+/* Passport data page: Archivo Narrow (personalisation text) and Share Tech Mono (machine-readable zone), self-hosted, SIL OFL. */
+@font-face { font-family: "Archivo Narrow"; src: url("/fonts/archivo-narrow-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Share Tech Mono"; src: url("/fonts/share-tech-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }

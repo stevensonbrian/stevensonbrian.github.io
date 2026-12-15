@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import { parseProfile, DRAFT } from './src/content/schema.ts';
+import { setupMotion } from './src/ui/motion.ts';
 import { portfolioHTML } from './src/ui/portfolioHtml.ts';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
@@ -34,7 +35,7 @@ function yamlContent(): Plugin {
 function staticPortfolio(): Plugin {
   const css = () => readFileSync(here('./src/fonts.css'), 'utf8') + '\n' + readFileSync(here('./src/style.css'), 'utf8') + '\n' + readFileSync(here('./src/ui/portfolio.css'), 'utf8');
   const page = () => `<!doctype html>
-<html lang="en">
+<html lang="en" class="pf-html">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,6 +52,7 @@ ${portfolioHTML(profile, { draft: DRAFT, overlay: false, cabinHref: '../', asset
 /* a route stop or deep link opens the leg it points at */
 (function () { function open() { var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; }
   addEventListener('hashchange', open); open(); })();
+(${setupMotion.toString()})(document.getElementById('portfolio'), null);
 </script>
 </body>
 </html>`;
