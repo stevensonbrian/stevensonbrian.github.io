@@ -51,7 +51,11 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .hud-center { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hint { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); opacity: .75; transition: opacity 1.2s ease; white-space: nowrap; }
 .hint { display: flex; flex-direction: column; align-items: center; gap: 6px; text-shadow: 0 1px 3px rgba(7, 11, 24, .9), 0 0 10px rgba(7, 11, 24, .6); }
-.hint-tip { color: var(--ink-2); letter-spacing: .1em; transition: opacity .45s ease; }
+/* rotating tips: centred along the top bar (below it on narrow screens) */
+.hud-top .hint-tip { position: absolute; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; height: 20px; line-height: 20px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(7, 11, 24, .9), 0 0 10px rgba(7, 11, 24, .6); transition: opacity .45s ease; }
+@media (max-width: 900px) { .hud-top .hint-tip { top: calc(max(18px, env(safe-area-inset-top)) + 34px); font-size: 10px; letter-spacing: .08em; white-space: normal; text-align: center; width: max-content; max-width: 82vw; height: auto; line-height: 1.5; } }
 .hint-tip.swap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hint-tip { transition: none; } }
 .status { margin: 0; min-height: 1em; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }

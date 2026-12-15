@@ -194,9 +194,14 @@ export const tex = {
     g.beginPath(); g.arc(16, 16, 10, 0, Math.PI * 2); g.stroke();
     g.fillRect(9, 15, 12, 3);
     g.beginPath(); g.moveTo(9, 9); g.lineTo(23, 23); g.stroke();
-    // seatbelt: buckle (unlit: a faint grey pictogram)
-    const ink = belt ? '#fff' : '#2a2a2a';
-    g.strokeStyle = ink; g.fillStyle = ink;
+    // seatbelt: buckle. Unlit it is a faint grey pictogram; lit it glows amber in a lit box,
+    // so it reads at a glance from the seat (and the bloom pass gives it a halo)
+    if (belt) {
+      g.fillStyle = '#3a2200'; g.fillRect(33, 6, 29, 20);
+      g.strokeStyle = '#ffb02e'; g.lineWidth = 1; g.strokeRect(33.5, 6.5, 28, 19);
+    }
+    const ink = belt ? '#ffc04a' : '#2a2a2a';
+    g.lineWidth = 2; g.strokeStyle = ink; g.fillStyle = ink;
     g.strokeRect(38, 11, 18, 10);
     g.fillRect(34, 15, 4, 2); g.fillRect(56, 15, 4, 2);
     g.fillRect(45, 13, 4, 6);

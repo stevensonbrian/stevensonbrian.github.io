@@ -5,9 +5,11 @@ import type { Exterior } from './exterior';
 
 /**
  * Small things that happen on their own, so the cabin feels lived in:
- * - now and then the fasten-seatbelt sign comes on (with the chime) through a patch of
- *   light chop, then goes off again
- * - other passengers switch their reading lights on and off
+ * - now and then the air gets bumpy: the first bumps arrive, the fasten-seatbelt sign
+ *   comes on with its chime, the chop builds and lasts a minute or two, eases off, and
+ *   once it has been smooth for a while the sign goes off again
+ * - other passengers switch their reading lights on and leave them on for a few
+ *   minutes (reading, eating), then switch them off
  * - at night and sunset, another aircraft's lights slide past outside the window
  * Nothing here adds or removes a light (that would recompile every shader); it only swaps
  * textures and changes emissive levels and opacities.
@@ -20,16 +22,18 @@ export class CabinLife {
   beltOn = false;
 
   private t = 0;
-  private nextBelt = 95 + Math.random() * 50;
-  private beltStart = 0;
-  private beltEnd = 0;
+  /** a turbulence episode: [start, sign on, chop peaks, chop eases, smooth, sign off] times */
+  private ep: number[] | null = null;
+  private nextBumps = 70 + Math.random() * 40;
+  private flash = 0;
   private signOff: THREE.Texture;
   private signOn: THREE.Texture;
 
   private seats: string[];
   private lit = new Map<string, number>();     // seat -> target 0/1
   private level = new Map<string, number>();   // seat -> current 0..1
-  private nextSeat = 20 + Math.random() * 25;
+  private until = new Map<string, number>();   // seat -> when that lit light goes off
+  private nextSeat = 30 + Math.random() * 30;
 
   private plane: THREE.Points;
   private strobe: THREE.Points;
@@ -46,7 +50,9 @@ export class CabinLife {
     this.setSign(false);
 
     this.seats = [...cabin.readingLenses.keys()].filter((s) => s !== '10A' && s !== '10B');
-    for (const s of ['9F', '11J', '12D', '8H']) if (this.seats.includes(s)) { this.lit.set(s, 1); this.level.set(s, 1); }
+    for (const s of ['9F', '11J', '12D', '8H']) if (this.seats.includes(s)) {
+      this.lit.set(s, 1); this.level.set(s, 1); this.until.set(s, 60 + Math.random() * 300);
+    }
 
     // another aircraft: red/green wingtips + white tail (steady), white strobes (blinking)
     const steady = new THREE.BufferGeometry();
@@ -63,7 +69,7 @@ export class CabinLife {
 
   /** for QA: make something happen now */
   trigger(what: 'belt' | 'plane' | 'light') {
-    if (what === 'belt') this.nextBelt = this.t;
+    if (what === 'belt') { this.nextBumps = this.t; this.ep = null; }
     if (what === 'plane') { this.nextPlane = this.t; this.planeT = -1; }
     if (what === 'light') this.nextSeat = this.t;
   }
@@ -71,39 +77,60 @@ export class CabinLife {
   private setSign(on: boolean) {
     const m = this.cabin.signMaterial;
     m.map = m.emissiveMap = on ? this.signOn : this.signOff;
-    m.emissiveIntensity = on ? 1.15 : 0.8;
+    m.emissiveIntensity = on ? 2.4 : 0.8;
   }
 
   update(dt: number) {
     this.t += dt;
     this.chime = null;
 
-    // ---- fasten seatbelt: a patch of light chop every few minutes
-    if (!this.beltOn && this.t >= this.nextBelt) {
-      this.beltOn = true; this.chime = 'on'; this.setSign(true);
-      this.beltStart = this.t;
-      this.beltEnd = this.t + 40 + Math.random() * 35;
-    } else if (this.beltOn && this.t >= this.beltEnd) {
-      this.beltOn = false; this.chime = 'off'; this.setSign(false);
-      this.nextBelt = this.t + 180 + Math.random() * 200;
-    }
-    // the bumps start a few seconds after the chime and ease off before the sign goes out
+    // ---- turbulence and the fasten-seatbelt sign, as one episode
     const S = THREE.MathUtils.smoothstep;
-    const want = this.beltOn ? S(this.t, this.beltStart + 5, this.beltStart + 12) * (1 - S(this.t, this.beltEnd - 14, this.beltEnd - 3)) : 0;
-    this.turbulence += (want - this.turbulence) * Math.min(1, dt * 0.8);
+    if (!this.ep && this.t >= this.nextBumps) {
+      const t0 = this.t, chop = 70 + Math.random() * 60;
+      // first bumps → sign on after 4 s → builds → chop → eases → 15 s smooth → sign off
+      this.ep = [t0, t0 + 4, t0 + 12, t0 + 12 + chop, t0 + 22 + chop, t0 + 37 + chop];
+    }
+    let want = 0;
+    if (this.ep) {
+      const [t0, on, peak, ease, calm, off] = this.ep;
+      if (!this.beltOn && this.t >= on && this.t < off) { this.beltOn = true; this.chime = 'on'; this.flash = 1.6; }
+      if (this.t >= off) {
+        this.beltOn = false; this.chime = 'off'; this.setSign(false);
+        this.ep = null; this.nextBumps = this.t + 150 + Math.random() * 150;
+      } else {
+        // a first jolt, then the chop builds; it swells and settles in slow waves while it lasts
+        const jolt = S(this.t, t0, t0 + 0.6) * (1 - S(this.t, t0 + 1.2, t0 + 3)) * 0.6;
+        const body = S(this.t, on, peak) * (1 - S(this.t, ease, calm));
+        const swell = 0.75 + 0.25 * Math.sin(this.t * 0.21) * Math.sin(this.t * 0.083 + 1);
+        want = Math.max(jolt, body * swell);
+      }
+    }
+    this.turbulence += (want - this.turbulence) * Math.min(1, dt * 1.2);
+    // the sign: on steady, after a short double blink as it comes on to catch the eye
+    if (this.beltOn) {
+      this.flash = Math.max(0, this.flash - dt);
+      const blink = this.flash > 0 && (this.flash % 0.8) < 0.3;
+      this.setSign(!blink);
+    }
 
-    // ---- other passengers' reading lights
+    // ---- other passengers' reading lights: on for a few minutes at a time
+    for (const [s, end] of this.until) {
+      if (this.t >= end) { this.lit.set(s, 0); this.until.delete(s); }
+    }
     if (this.t >= this.nextSeat) {
-      this.nextSeat = this.t + 25 + Math.random() * 45;
-      const s = this.seats[Math.floor(Math.random() * this.seats.length)];
-      const litCount = [...this.lit.values()].filter((v) => v > 0).length;
-      const on = this.lit.get(s) ? 0 : litCount >= 7 ? 0 : 1;
-      this.lit.set(s, on);
-      if (!this.level.has(s)) this.level.set(s, 0);
+      this.nextSeat = this.t + 40 + Math.random() * 50;
+      const off = this.seats.filter((s) => !this.lit.get(s));
+      if (this.until.size < 6 && off.length) {
+        const s = off[Math.floor(Math.random() * off.length)];
+        this.lit.set(s, 1);
+        this.until.set(s, this.t + 150 + Math.random() * 330);
+        if (!this.level.has(s)) this.level.set(s, 0);
+      }
     }
     for (const [s, target] of this.lit) {
       const cur = this.level.get(s) ?? 0;
-      const next = cur + THREE.MathUtils.clamp(target - cur, -dt * 3, dt * 3);
+      const next = cur + THREE.MathUtils.clamp(target - cur, -dt * 2, dt * 4);
       this.level.set(s, next);
       const m = this.cabin.readingLenses.get(s)!.material as THREE.MeshStandardMaterial;
       m.emissive.set('#ffd8a8');

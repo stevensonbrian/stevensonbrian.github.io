@@ -24,6 +24,11 @@ export class Input {
   private hoverPending: { x: number; y: number } | null = null;
   private trackpadUntil = 0;
   private ndcV = new THREE.Vector2();
+  /** drag velocity (deg/s), kept after release so a flick glides to a stop */
+  private vel = new THREE.Vector2();
+  private lastMoveT = 0;
+  private gliding = false;
+  private keyRate = 0;
 
   constructor(private el: HTMLElement, private rig: CameraRig, private h: InputHandlers) {
     el.addEventListener('pointerdown', this.onDown);
@@ -49,7 +54,7 @@ export class Input {
     if (!this.enabled) return;
     this.el.setPointerCapture?.(e.pointerId);
     this.down.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
-    if (this.down.size === 1) this.dragged = false;
+    if (this.down.size === 1) { this.dragged = false; this.gliding = false; this.vel.set(0, 0); this.lastMoveT = performance.now(); }
     if (this.down.size === 2) {
       const [a, b] = [...this.down.values()];
       this.pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
@@ -80,6 +85,10 @@ export class Input {
       // drag the world: moving the pointer right turns the head left
       const s = this.sens;
       this.rig.look(dx * s, dy * s);
+      // smoothed velocity for the glide after release
+      const now = performance.now(), mdt = Math.max(4, now - this.lastMoveT) / 1000;
+      this.lastMoveT = now;
+      this.vel.lerp(new THREE.Vector2((dx * s) / mdt, (dy * s) / mdt), 0.35);
       this.h.onHover(null, 0, 0);
     }
     this.h.onActivity();
@@ -90,6 +99,12 @@ export class Input {
     if (!p) return;
     this.down.delete(e.pointerId);
     if (!this.dragged && this.down.size === 0 && this.enabled) this.h.onClick(this.ndc(e.clientX, e.clientY));
+    // a flick keeps turning the head for a moment; a drag that stopped before release does not
+    if (this.dragged && this.down.size === 0) {
+      const still = performance.now() - this.lastMoveT > 60;
+      this.gliding = !still && !this.rig.reducedMotion && this.vel.length() > 12;
+      if (this.gliding) this.vel.clampLength(0, 260);
+    }
   };
 
   private onWheel = (e: WheelEvent) => {
@@ -135,8 +150,15 @@ export class Input {
       this.h.onHover(this.ndc(x, y, this.ndcV), x, y);
     }
     this.hoverPending = null;
-    if (!this.enabled || this.keys.size === 0) return;
-    const rate = 70 * dt;
+    if (this.gliding) {
+      this.rig.look(this.vel.x * dt, this.vel.y * dt);
+      this.vel.multiplyScalar(Math.exp(-dt * 5));
+      if (this.vel.length() < 3 || !this.enabled) this.gliding = false;
+    }
+    if (!this.enabled || this.keys.size === 0) { this.keyRate = 0; return; }
+    // arrow keys ease up to speed instead of starting at full rate
+    this.keyRate = Math.min(1, this.keyRate + dt * 4);
+    const rate = 70 * dt * (0.35 + 0.65 * this.keyRate);
     if (this.keys.has('ArrowLeft')) this.rig.look(rate, 0);
     if (this.keys.has('ArrowRight')) this.rig.look(-rate, 0);
     if (this.keys.has('ArrowUp')) this.rig.look(0, rate);

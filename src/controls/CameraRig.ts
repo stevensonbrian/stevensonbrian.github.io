@@ -36,6 +36,8 @@ export class CameraRig {
   time = 0;
   /** Gentle structural vibration and rare light turbulence (disabled for reduced motion). */
   vibration = 1;
+  /** 0..1 light chop from the cabin's turbulence episode */
+  chop = 0;
 
   constructor(aspect: number) {
     this.camera = new THREE.PerspectiveCamera(58, aspect, 0.03, 40);
@@ -86,6 +88,8 @@ export class CameraRig {
     if (f.fov) this.focusFov = f.fov;
   }
   clearFocus() { this.tFocusW = 0; }
+  /** jump straight into the focus view (no ease) */
+  snapFocus() { if (this.focus) this.focusW = this.tFocusW = 1; }
   get focused() { return this.tFocusW > 0.5 && this.focusW > 0.97; }
   /** 0..1 progress of the move into a focus view */
   get focusProgress() { return this.focusW; }
@@ -96,7 +100,7 @@ export class CameraRig {
 
   update(dt: number) {
     this.time += dt;
-    const k = 1 - Math.exp(-dt * (this.reducedMotion ? 14 : 7.5));
+    const k = 1 - Math.exp(-dt * (this.reducedMotion ? 14 : 6));
     this.yaw += (this.tYaw - this.yaw) * k;
     this.pitch += (this.tPitch - this.pitch) * k;
     this.lean += (this.tLean - this.lean) * (1 - Math.exp(-dt * 5));
@@ -123,9 +127,12 @@ export class CameraRig {
       const v = 0.00025 * this.vibration;
       this.freePos.x += Math.sin(t * 37.1) * v + Math.sin(t * 23.3) * v * 0.6;
       this.freePos.y += Math.sin(t * 41.7 + 1.3) * v;
-      const gust = Math.max(0, Math.sin(t * 0.071) * Math.sin(t * 0.033 + 2.0) - 0.55) * 2.2;
-      this.freePos.y += Math.sin(t * 2.3) * 0.0028 * gust * this.vibration;
-      this.freePos.x += Math.sin(t * 1.7 + 0.5) * 0.0012 * gust * this.vibration;
+      // light chop: only while the cabin's turbulence episode runs (the seatbelt sign is on then)
+      const c = this.chop;
+      if (c > 0.001) {
+        this.freePos.y += (Math.sin(t * 2.3) * 0.0035 + Math.sin(t * 5.1 + 0.7) * 0.0012) * c;
+        this.freePos.x += Math.sin(t * 1.7 + 0.5) * 0.0015 * c;
+      }
     }
 
     // blend toward a focus pose

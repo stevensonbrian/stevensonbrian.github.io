@@ -142,6 +142,8 @@ const ICONS: Record<string, string[]> = {
 
 /** Smooth vector marks (the brand airliner reads better as a silhouette than as pixels). */
 const VECTOR: Record<string, string> = {
+  /** the site mark: a pixel-font B in a rounded square */
+  monogram: '<rect x="1.4" y="1.4" width="21.2" height="21.2" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z"/>',
   plane: '<path d="M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z"/><rect x="15.5" y="9.7" width="1.35" height="2.5" rx=".6"/><rect x="7.15" y="9.7" width="1.35" height="2.5" rx=".6"/>',
 };
 

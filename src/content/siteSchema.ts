@@ -17,7 +17,7 @@ export interface Site {
     help_title: S; help: { what: S; how: S }[]; help_close: S;
   };
   portfolio: {
-    back_to_cabin: S; enter_cabin: S; skip_link: S;
+    back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S;
     sections: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
     intros: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
     passenger: S;
@@ -52,7 +52,7 @@ const SHAPE: Shape = {
     help_title: 's', help: [{ what: 's', how: 's' }], help_close: 's',
   },
   portfolio: {
-    back_to_cabin: 's', enter_cabin: 's', skip_link: 's', sections: sec('s'), intros: sec('S'), passenger: 's',
+    back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
     route: { from: stop, via: stop, to: stop },
     seat_label: 's', seat: 's', gate_label: 's', map_title: 's', status: { arrived: 's', now: 's', scheduled: 's' },
     interests: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S',

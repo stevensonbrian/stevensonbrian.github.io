@@ -20,7 +20,8 @@ npm run dev
 Useful URL options:
 
 - `?res=300`: fixed internal resolution (200–720 lines). This turns off automatic quality scaling.
-- `/#portfolio` or `/#pf-projects`: open the standard portfolio directly.
+- `/#pf-projects` (any section): open the portfolio at that section. The portfolio opens first anyway, framed over the laptop.
+- `/#cabin`: start in the seat instead of on the portfolio.
 
 ## Editing the portfolio
 

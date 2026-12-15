@@ -33,54 +33,115 @@ const setBackgroundInert = (on: boolean) => {
 };
 /** where the laptop screen sits on screen right now (set once the cabin runs) */
 let laptopScreenRect: (() => { l: number; t: number; r: number; b: number } | null) | null = null;
-let portfolioFromScreen = false;
 /** set on close so the laptop's camera move does not reopen the portfolio while it eases out */
 let suppressAutoOpen = false;
+/** the cabin is running: the portfolio opens framed over the laptop, with the cabin around it */
+let cabinRunning = false;
+/** ask the cabin to lean in to the laptop (the portfolio then zooms out of its screen) */
+let requestPortfolio: (hash?: string) => void = (hash) => openPortfolio(hash);
+/** the zoom between the laptop screen and the framed page is running */
+let zooming = false;
+/** the camera's seat while the portfolio is open over the laptop (metres in front of the screen, up, fov) */
+const LAPTOP_DIST = 0.5, LAPTOP_UP = 0.02, LAPTOP_FOV = 50;
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/** clip the overlay to the laptop screen's rectangle (the start of "growing out of the screen") */
-function clipToScreen(): boolean {
-  const r = laptopScreenRect?.();
-  if (!r || reduceMotion()) return false;
-  const st = portfolioEl.style;
-  st.setProperty('--ct', `${Math.max(0, r.t)}px`); st.setProperty('--cl', `${Math.max(0, r.l)}px`);
-  st.setProperty('--cr', `${Math.max(0, innerWidth - r.r)}px`); st.setProperty('--cb', `${Math.max(0, innerHeight - r.b)}px`);
-  portfolioEl.classList.add('from-screen');
-  return true;
+const frameEl = $<HTMLElement>('pf-frame');
+
+/**
+ * The page as a transform of the laptop screen: scaled to the screen's width, centred on it,
+ * and cropped to its height, so it looks like the screen itself coming toward you.
+ */
+function screenPose(): Keyframe | null {
+  const s = laptopScreenRect?.();
+  if (!s) return null;
+  const f = portfolioEl.getBoundingClientRect();
+  if (f.width < 50 || f.height < 50) return null;
+  const k = (s.r - s.l) / f.width;
+  const sh = s.b - s.t;
+  const cropY = Math.max(0, (f.height - sh / k) / 2);
+  const tx = s.l - f.left, ty = (s.t + s.b) / 2 - f.top - (f.height / 2) * k;
+  return {
+    transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`,
+    clipPath: `inset(${cropY.toFixed(1)}px 0px ${cropY.toFixed(1)}px 0px round ${(6 / k).toFixed(1)}px)`,
+  };
 }
-function openPortfolio(hash?: string, fromScreen = false) {
+
+/**
+ * Open the standard portfolio. With the cabin running it sits framed over the laptop
+ * (the cabin stays visible around it). `zoom` grows it out of the laptop screen; `first`
+ * shows it at once (the first visit, revealed as the loading screen fades).
+ */
+function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain') {
   if (!portfolioEl.innerHTML) renderPortfolio(portfolioEl, closePortfolio);
   if (!portfolioOpen) focusBeforePortfolio = document.activeElement as HTMLElement | null;
   setBackgroundInert(true);
-  portfolioFromScreen = !portfolioOpen && fromScreen && clipToScreen();
-  if (!portfolioFromScreen && !portfolioOpen) portfolioEl.classList.remove('from-screen');
+  const framed = cabinRunning;
+  portfolioEl.classList.toggle('framed', framed);
+  document.body.classList.toggle('pf-framed', framed);
+  frameEl.hidden = !framed;
   portfolioEl.hidden = false;
-  void portfolioEl.offsetWidth; // start the transition from the clipped / faded state
-  requestAnimationFrame(() => portfolioEl.classList.add('open'));
+  const wasOpen = portfolioOpen;
   portfolioOpen = true;
-  portfolioEl.focus({ preventScroll: true });
   if (hash) portfolioEl.querySelector(hash)?.scrollIntoView();
-  else portfolioEl.scrollTop = 0;
+  else if (!wasOpen) portfolioEl.scrollTop = 0;
+  if (framed) {
+    portfolioEl.classList.add('open');
+    frameEl.classList.add('open');
+    const from = how === 'zoom' && !wasOpen && !reduceMotion() ? screenPose() : null;
+    if (from) {
+      zooming = true;
+      // the screen wakes (a quick brighten), then the page comes forward out of it
+      const a = portfolioEl.animate([
+        { ...from, opacity: 0, filter: 'brightness(1.5)' },
+        { ...from, opacity: 1, filter: 'brightness(1.25)', offset: 0.14 },
+        { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, filter: 'brightness(1)' },
+      ], { duration: 820, easing: 'cubic-bezier(.55, 0, .15, 1)' });
+      a.onfinish = a.oncancel = () => { zooming = false; };
+    }
+  } else {
+    void portfolioEl.offsetWidth;
+    requestAnimationFrame(() => portfolioEl.classList.add('open'));
+  }
+  portfolioEl.focus({ preventScroll: true });
 }
 function closePortfolio() {
-  // opened from the laptop: shrink back into its screen while the camera eases out
-  const intoScreen = portfolioFromScreen && clipToScreen();
+  if (!portfolioOpen) return;
   suppressAutoOpen = true;
-  portfolioEl.classList.remove('open');
   portfolioOpen = false;
   setBackgroundInert(false);
-  setTimeout(() => { if (!portfolioOpen) { portfolioEl.hidden = true; portfolioEl.classList.remove('from-screen'); } }, 800);
-  if (intoScreen) setTimeout(() => { if (!portfolioOpen) onPortfolioClosed(); }, 260);
-  else onPortfolioClosed();
+  frameEl.classList.remove('open');
+  const done = () => {
+    if (portfolioOpen) return;
+    portfolioEl.hidden = true; frameEl.hidden = true;
+    portfolioEl.classList.remove('open', 'framed');
+    document.body.classList.remove('pf-framed');
+  };
+  const framed = portfolioEl.classList.contains('framed');
+  const to = framed && !reduceMotion() ? screenPose() : null;
+  if (to) {
+    // back into the laptop screen, which then goes dark as the camera sits back
+    zooming = true;
+    const a = portfolioEl.animate([
+      { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 12px)', opacity: 1, filter: 'brightness(1)' },
+      { ...to, opacity: 1, filter: 'brightness(1.15)', offset: 0.84 },
+      { ...to, opacity: 0, filter: 'brightness(1.4)' },
+    ], { duration: 640, easing: 'cubic-bezier(.6, 0, .3, 1)' });
+    a.onfinish = a.oncancel = () => { zooming = false; done(); onPortfolioClosed(); };
+  } else {
+    portfolioEl.classList.remove('open');
+    setTimeout(done, framed ? 0 : 800);
+    onPortfolioClosed();
+  }
   const back = focusBeforePortfolio;
   focusBeforePortfolio = null;
   if (back && back !== document.body && document.contains(back)) back.focus({ preventScroll: true });
 }
+frameEl.addEventListener('click', () => closePortfolio());
 // real links (work without JS / in a new tab); a plain click opens the overlay in place
 const intercept = (id: string, hash?: string) => $(id).addEventListener('click', (e) => {
   const me = e as MouseEvent;
   if (me.metaKey || me.ctrlKey || me.shiftKey || me.button !== 0) return;
   e.preventDefault();
-  openPortfolio(hash);
+  requestPortfolio(hash);
 });
 intercept('btn-portfolio');
 // Resume: open the PDF when one is published, otherwise the résumé section of the portfolio
@@ -90,10 +151,10 @@ intercept('btn-portfolio');
   else intercept('btn-resume', '#pf-resume');
 }
 // shareable deep links: /#portfolio or /#pf-<section> open the standard portfolio directly
-if (location.hash === '#portfolio' || location.hash.startsWith('#pf-')) {
-  const h = location.hash.startsWith('#pf-') ? location.hash : undefined;
-  queueMicrotask(() => openPortfolio(h));
-}
+// (with the cabin running, the first visit opens the portfolio anyway: see start())
+const deepHash = location.hash.startsWith('#pf-') ? location.hash : undefined;
+/** /#cabin starts in the seat instead of on the portfolio */
+const startInCabin = location.hash === '#cabin';
 
 function webgl2Available() {
   try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
@@ -104,8 +165,10 @@ function fallbackToPortfolio() {
   $('loading').classList.add('done');
   $('stage').hidden = true;
   $('hud-bottom').hidden = true;
+  cabinRunning = false;
   onPortfolioClosed = () => openPortfolio();
-  openPortfolio();
+  requestPortfolio = (hash) => openPortfolio(hash);
+  openPortfolio(deepHash);
 }
 
 if (!webgl2Available()) fallbackToPortfolio();
@@ -174,7 +237,7 @@ function start() {
   // the seat-pocket items open small cards over the cabin
   const cards = new ItemCards(profile, {
     onClose: () => {},
-    openPortfolio: (hash) => openPortfolio(hash),
+    openPortfolio: (hash) => requestPortfolio(hash),
     setBackgroundInert,
   });
   const tooltip = $<HTMLDivElement>('tooltip');
@@ -189,6 +252,7 @@ function start() {
   };
 
   let pendingLaptop = false;
+  let pendingHash: string | undefined;
   let lastTrayS = 0;
   const tm = world.trayMotion;
   const syncTrayButton = () => {
@@ -206,7 +270,13 @@ function start() {
     tm.toggle();
     syncTrayButton();
   };
-  const focusLaptop = () => {
+  /** on narrow (portrait) screens widen the view so the cabin still shows beside the page */
+  const laptopFov = () => {
+    const aspect = rig.camera.aspect, minH = 62;
+    const v = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(minH) / 2) / aspect) * 180 / Math.PI;
+    return THREE.MathUtils.clamp(Math.max(LAPTOP_FOV, v), LAPTOP_FOV, 100);
+  };
+  const focusLaptop = (instant = false) => {
     if (!tm.deployed) {
       // the laptop lives on the tray: bring it back out first, then lean in
       if (tm.target !== 0) { tm.toggle(); syncTrayButton(); }
@@ -216,7 +286,9 @@ function start() {
     const sm = world.ws.screenMesh;
     const c = sm.getWorldPosition(new THREE.Vector3());
     const n = new THREE.Vector3(0, 0, 1).applyQuaternion(sm.getWorldQuaternion(new THREE.Quaternion()));
-    rig.setFocus({ position: c.clone().addScaledVector(n, 0.33).add(new THREE.Vector3(0, 0.01, 0)), target: c, fov: 44 });
+    // far enough back that the keyboard, tray and window frame the page around its edges
+    rig.setFocus({ position: c.clone().addScaledVector(n, LAPTOP_DIST).add(new THREE.Vector3(0, LAPTOP_UP, 0)), target: c.clone().add(new THREE.Vector3(0, rig.camera.aspect < 0.8 ? 0.09 : LAPTOP_UP * 0.4, 0)), fov: laptopFov() });
+    if (instant) rig.snapFocus();
     mode = 'laptop';
     suppressAutoOpen = false;
     audio.setFocus(1);
@@ -240,6 +312,13 @@ function start() {
     document.body.classList.remove('focused');
   };
   onPortfolioClosed = () => { if (mode === 'laptop') unfocus(); };
+  cabinRunning = true;
+  requestPortfolio = (hash) => {
+    if (portfolioOpen) { if (hash) portfolioEl.querySelector(hash)?.scrollIntoView(); return; }
+    pendingHash = hash;
+    if (mode === 'laptop' && rig.focusProgress > 0.8) { openPortfolio(hash, 'zoom'); pendingHash = undefined; return; }
+    focusLaptop();
+  };
   laptopScreenRect = () => {
     const ins = world.insets[0];
     if (!ins.enabled) return null;
@@ -390,7 +469,6 @@ function start() {
   let frames = 0;
   const resetBtn = $<HTMLButtonElement>('btn-reset');
   let last = performance.now();
-  let portfolioSince = 0;
   let loopErrors = 0;
   let shadowTick = 0, wasMoving = false;
   const loop = () => {
@@ -403,17 +481,20 @@ function start() {
   };
   const frame = () => {
     const now = performance.now();
+    // framed over the laptop the cabin stays in view around the page: keep it moving, at half
+    // rate once the zoom has finished (the page is what is being read). Skipped frames leave
+    // the clock running, so the next drawn frame catches up.
+    const halfRate = portfolioOpen && !zooming;
+    if (halfRate && (frames & 1) === 1) { frames++; return; }
     const raw = now - last; last = now;
-    const dt = Math.min(clock.getDelta(), 0.05);
-    // the portfolio overlay is opaque once faded in: stop drawing the cabin behind it
-    if (portfolioOpen) { if (!portfolioSince) portfolioSince = now; if (now - portfolioSince > 900) return; }
-    else portfolioSince = 0;
-    quality.sample(raw);
+    const dt = Math.min(clock.getDelta(), 0.1);
+    if (!halfRate) quality.sample(raw);
     time += dt;
     input.update(dt);
     rig.update(dt);
     world.update(dt, time, rig.camera, rig.reducedMotion);
-    rig.vibration = 1 + world.life.turbulence * 3.2;
+    rig.vibration = 1 + world.life.turbulence * 2;
+    rig.chop = world.life.turbulence;
     if (world.life.chime) {
       audio.chime(world.life.chime);
       if (world.life.chime === 'on') showStatus(site.cabin.seatbelt_message);
@@ -423,7 +504,7 @@ function start() {
     if (moving) { if (++shadowTick % 3 === 0) pipeline.shadowsDirty = true; wasMoving = true; }
     else if (wasMoving) { pipeline.shadowsDirty = true; wasMoving = false; }
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
-    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen && !suppressAutoOpen) openPortfolio(undefined, true);
+    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.8 && !portfolioOpen && !suppressAutoOpen) { openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; }
     pipeline.shafts = world.shafts;
     pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
     pipeline.grade.warm = world.exterior.look.warm;
@@ -433,6 +514,12 @@ function start() {
     frames++;
     rig.started = true;
     if (frames === 3) $('loading').classList.add('done');
+    // first visit: the portfolio, framed over the laptop, is what the loading screen reveals
+    if (frames === 1 && !startInCabin && !portfolioOpen) {
+      focusLaptop(true);
+      rig.update(0);
+      openPortfolio(deepHash, 'first');
+    }
     resetBtn.hidden = rig.isHome || mode !== 'free';
     document.body.classList.toggle('idle', performance.now() - lastActivity > 7000);
   };

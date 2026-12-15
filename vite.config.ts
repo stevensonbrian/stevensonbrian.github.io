@@ -58,6 +58,7 @@ function staticPortfolio(): Plugin {
 <title>${escHtml(site.page.title)}</title>
 <meta name="description" content="${escHtml(site.page.description)}" />
 <meta name="theme-color" content="#070b18" />
+${readFileSync(here('./index.html'), 'utf8').match(/<link rel="icon"[^>]*>/)?.[0] ?? ''}
 <style>${css()}</style>
 </head>
 <body class="pf-page">

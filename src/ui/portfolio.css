@@ -13,12 +13,7 @@
 .portfolio.open, .pf-page .portfolio { opacity: 1; }
 .portfolio:not(.open) { pointer-events: none; }
 .pf-page .portfolio { pointer-events: auto; }
-/* opened from the laptop: the page grows out of the laptop screen (and shrinks back into it) */
-.portfolio.from-screen { clip-path: inset(var(--ct, 0) var(--cr, 0) var(--cb, 0) var(--cl, 0) round 8px);
-  transition: opacity .45s ease, clip-path .85s cubic-bezier(.7, 0, .2, 1); }
-.portfolio.from-screen.open { clip-path: inset(0 0 0 0 round 0); }
-.portfolio.from-screen:not(.open) { transition: opacity .6s ease .15s, clip-path .6s cubic-bezier(.5, 0, .3, 1); }
-/* arriving from the laptop: the page settles into place as it fades in */
+/* without the 3D cabin (no WebGL) the page fades in full-screen and settles into place */
 .portfolio > .pf-top, .portfolio > .pf-wrap { transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .7s ease; }
 .portfolio:not(.open) > .pf-wrap { transform: translateY(18px) scale(.985); filter: blur(3px); }
 .portfolio:not(.open) > .pf-top { transform: translateY(-6px); }
@@ -234,3 +229,32 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
 @media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
+
+/* ---------- framed over the laptop (the cabin running behind it)
+   The page sits inset from the edges so the seat, keyboard and window stay in view
+   around it; it zooms out of the laptop screen (and back into it) by script. */
+.portfolio.framed { --fx: max(22px, 4.5vw); --ft: max(22px, 3.5vh); --fb: 78px;
+  inset: var(--ft) var(--fx) var(--fb); border-radius: 12px; opacity: 1; transition: none;
+  transform-origin: 0 0;
+  /* a thin dark bezel, like the laptop's own, so it reads as that screen brought close */
+  box-shadow: 0 0 0 6px #101114, 0 0 0 7px rgba(255, 255, 255, .09), 0 14px 34px -14px rgba(0, 0, 0, .55); }
+.portfolio.framed > .pf-wrap, .portfolio.framed > .pf-top { transition: none; transform: none; filter: none; }
+.pf-frame { position: fixed; inset: 0; z-index: 9; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  gap: 6px; padding-bottom: max(14px, env(safe-area-inset-bottom)); opacity: 0; transition: opacity .5s ease .25s; }
+.pf-frame[hidden] { display: none; }
+.pf-frame.open { opacity: 1; }
+.pf-frame:not(.open) { transition: opacity .25s ease; pointer-events: none; }
+.pf-explore { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px; border-radius: 99px; cursor: pointer;
+  border: 1px solid rgba(245, 215, 156, .55); background: rgba(7, 11, 24, .72); color: #f5ead2;
+  font: 500 12px/1 var(--font); letter-spacing: .16em; text-transform: uppercase;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .6); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.pf-explore [data-icon] { width: 16px; height: 16px; color: #f5d79c; }
+.pf-explore:hover, .pf-explore:focus-visible { border-color: #f5d79c; background: rgba(7, 11, 24, .88); transform: translateY(-1px); outline: none; }
+.pf-explore-hint { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(233, 230, 223, .8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; }
+@media (max-width: 640px) {
+  .portfolio.framed { --fx: 16px; --ft: max(16px, env(safe-area-inset-top)); --fb: 80px; border-radius: 10px; }
+  .pf-explore-hint { display: none; }
+}
+@media (max-height: 520px) { .portfolio.framed { --fb: 58px; --ft: 10px; } .pf-explore-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-frame { transition: none; } }

@@ -92,6 +92,9 @@ portfolio:
   back_to_cabin: Back to the cabin
   enter_cabin: Enter the cabin
   skip_link: Skip to content
+  # under the page when it opens over the laptop: the way into the 3D cabin
+  explore_cabin: Explore the 3D cabin
+  explore_hint: or click anywhere around the page
   sections:
     about: About
     experience: Experience
