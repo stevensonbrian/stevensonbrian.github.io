@@ -13,6 +13,7 @@ import { hydrateIcons, iconSVG } from './ui/icons';
 import { renderPortfolio } from './ui/portfolio';
 import { profile } from './content/profile';
 import { ItemCards } from './ui/itemCards';
+import { startTips } from './ui/tips';
 import { SKY_ORDER, SKY_LABEL, type SkyId } from './scene/exterior';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -121,6 +122,7 @@ function start() {
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   rig.reducedMotion = reducedQuery.matches;
   reducedQuery.addEventListener?.('change', (e) => { rig.reducedMotion = e.matches; });
+  startTips(document.getElementById('hint-tip')!, () => reducedQuery.matches);
   const audio = new AudioEngine();
 
   const resize = () => {

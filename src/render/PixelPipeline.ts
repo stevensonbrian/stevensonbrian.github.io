@@ -283,7 +283,12 @@ const BLIT_FRAG = /* glsl */ `
     vec3 crisp = textureLod(tex, tuv, 0.0).rgb;
     vec3 soft = textureGrad(tex, uv, dFdx(uv), dFdy(uv)).rgb;
     vec3 s = mix(crisp, soft, smoothstep(0.8, 1.4, texelPx)) * on.y;
-    return mix(col, toSRGB(clamp(s, 0.0, 1.0)), on.z);
+    // sit the screen in the cabin air: softer contrast, slightly desaturated, a faint warm veil
+    vec3 sc = toSRGB(clamp(s, 0.0, 1.0));
+    float sl = dot(sc, vec3(0.2126, 0.7152, 0.0722));
+    sc = mix(vec3(sl), sc, 0.88);
+    sc = sc * 0.86 + vec3(0.075, 0.062, 0.07);
+    return mix(col, sc, on.z);
   }
   void main(){
     vec2 frag = gl_FragCoord.xy;

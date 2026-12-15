@@ -352,9 +352,9 @@ export function buildCabin(mats: MatLib): CabinBuild {
     B.add('binSeam', new THREE.BoxGeometry(1.84, 0.004, 0.004), M.t(0, 1.2, z + facing * 0.002));
     // curtains in both aisle openings
     for (const sx of [-1, 1]) {
-      const g = new THREE.PlaneGeometry(0.54, 2.0, 48, 6);
+      const g = new THREE.PlaneGeometry(0.64, 2.03, 56, 6); // overlaps the opening's frame so no light leaks past its edges
       deformCurtain(g);
-      B.add('curtain', g, M.t(sx * 1.18, 1.01, z + facing * 0.04));
+      B.add('curtain', g, M.t(sx * 1.18, 1.005, z + facing * 0.04));
       B.add('latch', new THREE.BoxGeometry(0.55, 0.015, 0.02), M.t(sx * 1.18, 2.015, z + facing * 0.04));
     }
   };
@@ -432,7 +432,7 @@ function deformCurtain(g: THREE.PlaneGeometry) {
   const p = g.getAttribute('position') as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);
-    const fold = Math.sin((x + 0.27) * Math.PI * 2 / 0.085) * 0.022 * (0.75 + 0.25 * Math.sin(y * 2.3));
+    const fold = Math.sin((x + 0.32) * Math.PI * 2 / 0.085) * 0.022 * (0.75 + 0.25 * Math.sin(y * 2.3));
     p.setZ(i, fold);
   }
   g.computeVertexNormals();

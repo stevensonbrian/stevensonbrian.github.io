@@ -314,7 +314,7 @@ const LOOKS: Record<SkyId, Look> = {
     cloudShadow: rgb(0.16, 0.09, 0.14), cloudLit: rgb(0.95, 0.52, 0.30), cloudRim: rgb(1.0, 0.55, 0.25),
     cover: [0.5, 0.78, 2.0], opacity: [0.95, 0.75, 0], storm: 0, rain: 0,
     windowCol: c('#ff9a52'), windowI: 3.2, keyCol: c('#ff9d5c'), keyLight: 3.2, reflScale: 0.6,
-    rays: 0.55, rayCol: rgb(1.0, 0.5, 0.2), warm: 0.85, bloom: 0.47,
+    rays: 0.4, rayCol: rgb(1.0, 0.5, 0.2), warm: 0.62, bloom: 0.42,
   },
   storm: {
     zen: rgb(0.008, 0.010, 0.016), mid: rgb(0.014, 0.017, 0.026), hor: rgb(0.025, 0.028, 0.040), air: rgb(0.006, 0.008, 0.012),
