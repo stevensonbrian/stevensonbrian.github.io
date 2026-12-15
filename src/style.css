@@ -70,6 +70,15 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 12px; font-size: 13px; }
 .sheet dt { color: var(--ink-3); }
 .sheet dd { margin: 0; color: var(--ink); }
+/* touch screens get the tap wording, everything else the mouse and keyboard wording */
+.sheet .h-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .sheet .h-touch { display: inline; } .sheet .h-mouse { display: none; } }
+/* short landscape screens (phones on their side): two columns, clear of the top links */
+@media (max-height: 480px) and (min-width: 600px) {
+  .sheet { width: min(640px, calc(100vw - 44px)); max-height: calc(100dvh - 124px); padding: 10px 16px; }
+  .sheet h2 { margin-bottom: 8px; }
+  .sheet dl { grid-template-columns: auto 1fr auto 1fr; gap: 3px 12px; margin-bottom: 6px; }
+}
 
 #loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000; transition: opacity 1.2s ease; }
 #loading.done { opacity: 0; pointer-events: none; }

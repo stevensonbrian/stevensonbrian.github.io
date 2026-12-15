@@ -38,6 +38,7 @@
 .pp-fields a { color: #3540c4; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(53, 64, 196, .35); }
 .pp-fields a:hover { text-decoration-color: currentColor; }
 .pp-mrz { margin: 22px 0 0; font-family: "Share Tech Mono", var(--mono); font-size: 12.5px; letter-spacing: .12em; color: #3a4560; opacity: .75; overflow: hidden; white-space: nowrap; }
+@media (max-width: 480px) { .pp-mrz { font-size: 11px; letter-spacing: .05em; } }
 .stamps { list-style: none; margin: 0; padding: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 6px; align-items: start; }
 .stamp {
   display: block; line-height: 0; max-width: 100%; opacity: .84; mix-blend-mode: multiply;
@@ -98,7 +99,8 @@
 .nb-h { margin: 0 0 var(--rule-h); font-family: var(--hand); font-size: 34px; line-height: calc(var(--rule-h) * 2); font-weight: 700; color: #1f3d6e; transform: rotate(-1.2deg); transform-origin: left; }
 .nb-entry { margin: 0 0 var(--rule-h); }
 .nb-entry h3 { margin: 0; font-family: var(--hand); font-size: 23px; line-height: var(--rule-h); font-weight: 700; color: #16203d; }
-.nb-when { font-family: var(--hand); font-weight: 500; font-size: 18px; color: #6f6452; margin-left: 6px; }
+.nb-greek { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; font-weight: 400; color: var(--pen); }
+.nb-when { display: inline-block; white-space: nowrap; font-family: var(--hand); font-weight: 500; font-size: 18px; color: #6f6452; margin-left: 6px; }
 .nb-org { margin: 0; color: #3e4560; }
 .nb-entry p { margin: 0; }
 .nb-entry ul { margin: 0; padding-left: 16px; list-style: none; }

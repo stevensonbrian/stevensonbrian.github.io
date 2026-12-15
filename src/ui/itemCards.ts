@@ -188,13 +188,16 @@ function ticket(p: Profile): string {
   </div>`;
 }
 
+/** The handwriting fonts have no Greek, so symbols such as Ψ/Δ get a matching italic instead of a random fallback. */
+const ink = (t: string) => esc(t).replace(/[\u0370-\u03ff]+/g, (g) => `<span class="nb-greek">${g}</span>`);
+
 function noteEntry(e: Entry): string {
   return `
     <article class="nb-entry">
       <h3>${esc(e.title)}${e.when ? ` <span class="nb-when">${esc(e.when)}</span>` : ''}</h3>
       ${e.org ? `<p class="nb-org">${esc(e.org)}</p>` : ''}
-      ${e.summary ? `<p>${esc(e.summary)}</p>` : ''}
-      ${e.points?.length ? `<ul>${e.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${e.summary ? `<p>${ink(e.summary)}</p>` : ''}
+      ${e.points?.length ? `<ul>${e.points.map((t) => `<li>${ink(t)}</li>`).join('')}</ul>` : ''}
       ${e.tags?.length ? `<p class="nb-tags">${e.tags.map(esc).join(' · ')}</p>` : ''}
     </article>`;
 }

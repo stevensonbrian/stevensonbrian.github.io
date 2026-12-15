@@ -68,31 +68,44 @@ cabin:
     safety_card: Safety card · skills
   # the "?" panel
   help_title: In your seat
+  # each control: how = mouse and keyboard, touch = what phones and tablets show instead
   help:
     - what: Look around
       how: "Drag · two-finger swipe on a trackpad · arrow keys"
+      touch: "Drag"
     - what: Lean
       how: "Pinch · mouse wheel · W / S"
+      touch: "Pinch"
     - what: Stand in the aisle
       how: "Person button · V (lean to walk along it)"
+      touch: "Person button, then pinch to walk"
     - what: Reset view
       how: "Esc · Home"
+      touch: "Reset view button"
     - what: Open portfolio
       how: "Click the laptop, then Portfolio in its dock · Enter"
+      touch: "Tap the laptop, then Portfolio in its dock"
     - what: Reading light
       how: "Click the lamp overhead · L"
+      touch: "Tap the lamp overhead"
     - what: Window tint
       how: "Dimmer below the window · [ and ]"
+      touch: "Dimmer below the window"
     - what: Tray table
       how: "Click the tray or armrest · T"
+      touch: "Tap the tray or armrest"
     - what: Cabin sound
       how: "Click the earbud case · M"
+      touch: "Tap the earbud case"
     - what: Flight map
       how: "Click the seatback screen · F"
+      touch: "Tap the seatback screen"
     - what: View outside
       how: "Sky button · O (night, northern lights, sunset, storm, daylight)"
+      touch: "Sky button (5 views)"
     - what: Seat pocket
       how: "Passport, boarding pass, notebook, safety card"
+      touch: "Tap an item in the pocket ahead"
   help_close: Close
 
 # The standard portfolio page
@@ -197,12 +210,12 @@ notes:
         - Everything on the site is in the [standard portfolio](../portfolio/), which needs no 3D and works with a keyboard and screen readers. The cabin can be explored with a keyboard too; its controls are listed under the ? button.
         - If your device is set to reduce motion, the site skips its transitions, stops the flashing lights outside and slows the moving scenery.
         - If something doesn't work for you, email [bs163@rice.edu](mailto:bs163@rice.edu) and I'll fix it.
-    - heading: Credits & licences
+    - heading: Credits & licenses
       body:
         - The cabin, pixel art, icons and passport stamps are drawn in code for this site. No stock images or other people's artwork are used.
-        - Built with [Three.js](https://threejs.org/) (MIT licence), [topojson-client](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (ISC licence), with map data from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+        - Built with [Three.js](https://threejs.org/) (MIT license), [topojson-client](https://github.com/topojson/topojson-client) and [world-atlas](https://github.com/topojson/world-atlas) (ISC license), with map data from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
         - Fonts are Inter, Archivo Narrow, Share Tech Mono, Kalam and Caveat, all under the SIL Open Font License 1.1.
-        - Full licence texts are in [third-party notices](../THIRD-PARTY-NOTICES.txt).
+        - Full license texts are in [third-party notices](../THIRD-PARTY-NOTICES.txt).
     - heading: Trademarks
       body:
         - This is an independent personal project. The Boeing 787-9 cabin and the Mac-style window are only descriptive references; the site isn't affiliated with or endorsed by Boeing, Apple or any airline. Employers and schools are named only to describe my own experience.

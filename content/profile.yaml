@@ -157,7 +157,7 @@ projects:
       - TI MSPM0
   - title: Interactive 3D Portfolio
     when: "2026"
-    summary: "This site: a real-time 3D Boeing 787-9 premium-economy cabin modelled in metres and rendered through a custom low-resolution pixel-art pipeline."
+    summary: "This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline."
     tags:
       - TypeScript
       - Three.js

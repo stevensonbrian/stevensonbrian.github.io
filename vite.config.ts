@@ -23,7 +23,7 @@ function fillSite(html: string): string {
     if (typeof v !== 'string') throw new Error(`index.html refers to site.${path}, which is not text in content/site.yaml`);
     return escHtml(v);
   });
-  return out.replace('<!--HELP_ROWS-->', site.cabin.help.map((r) => `<dt>${escHtml(r.what)}</dt><dd>${escHtml(r.how)}</dd>`).join('\n        '));
+  return out.replace('<!--HELP_ROWS-->', site.cabin.help.map((r) => `<dt>${escHtml(r.what)}</dt><dd><span class="h-mouse">${escHtml(r.how)}</span><span class="h-touch">${escHtml(r.touch)}</span></dd>`).join('\n        '));
 }
 
 /** import '…/profile.yaml' in the browser bundle → the parsed data as a JS module */
@@ -113,7 +113,7 @@ ${site.notes.sections.map((sec) => `<h2>${escHtml(sec.heading)}</h2>\n${sec.body
     const lic = (pkg: string, file = 'LICENSE') => readFileSync(here(`./node_modules/${pkg}/${file}`), 'utf8').trim();
     const block = (name: string, text: string) => `${'='.repeat(72)}\n${name}\n${'='.repeat(72)}\n\n${text}\n`;
     return [
-      `Third-party notices for ${profile.name}'s portfolio site.\nThe site's own code and artwork are not covered by these licences.\nFont licences (SIL Open Font License 1.1) are in the fonts/ folder next to the font files.\n`,
+      `Third-party notices for ${profile.name}'s portfolio site.\nThe site's own code and artwork are not covered by these licenses.\nFont licenses (SIL Open Font License 1.1) are in the fonts/ folder next to the font files.\n`,
       block('three.js', lic('three')),
       block('topojson-client', lic('topojson-client')),
       block('world-atlas', lic('world-atlas') + '\n\nMap data: Natural Earth (naturalearthdata.com), public domain.'),

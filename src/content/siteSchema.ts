@@ -14,7 +14,7 @@ export interface Site {
       laptop: S; laptop_stowed: S; ife: S; window: S; window_back: S; dimmer_up: S; dimmer_down: S;
       reading_light: S; earbuds: S; tray_out: S; tray_in: S; passport: S; ticket: S; notebook: S; safety_card: S;
     };
-    help_title: S; help: { what: S; how: S }[]; help_close: S;
+    help_title: S; help: { what: S; how: S; touch: S }[]; help_close: S;
   };
   portfolio: {
     back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S;
@@ -50,7 +50,7 @@ const SHAPE: Shape = {
       laptop: 's', laptop_stowed: 's', ife: 's', window: 's', window_back: 's', dimmer_up: 's', dimmer_down: 's',
       reading_light: 's', earbuds: 's', tray_out: 's', tray_in: 's', passport: 's', ticket: 's', notebook: 's', safety_card: 's',
     },
-    help_title: 's', help: [{ what: 's', how: 's' }], help_close: 's',
+    help_title: 's', help: [{ what: 's', how: 's', touch: 's' }], help_close: 's',
   },
   portfolio: {
     back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',

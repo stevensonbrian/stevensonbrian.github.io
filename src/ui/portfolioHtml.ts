@@ -23,20 +23,15 @@ export interface RenderOptions {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-/** IATA city codes for the places in the profile; Remote gets a dash, an unknown place TBA. */
+/** IATA city codes for the places in the profile; Remote says so (as on the passport stamps), an unknown place TBA. */
 const CITY_CODES: Record<string, string> = { Houston: 'HOU', Tucson: 'TUS', Scottsdale: 'SCF', Phoenix: 'PHX' };
 function cityCode(e: Entry): { code: string; place: string } {
   if (!e.where) return { code: 'TBA', place: 'Location TBA' };
+  if (/remote/i.test(e.where)) return { code: 'REMOTE', place: e.where };
   const city = e.where.split(',')[0].trim();
   return { code: CITY_CODES[city] ?? '—', place: e.where };
 }
 
-type Status = 'now' | 'scheduled' | 'arrived';
-function status(e: Entry): Status {
-  if (/present/i.test(e.when ?? '')) return 'now';
-  if (/incoming/i.test(e.title)) return 'scheduled';
-  return 'arrived';
-}
 /** The words for this render (set at the top of portfolioHTML; the renderer is synchronous). */
 let T: Site['portfolio'];
 
@@ -50,6 +45,33 @@ function startOf(when?: string): number {
   const m = MONTHS.findIndex((mm) => first.startsWith(mm));
   const s = Object.keys(SEASONS).find((k) => first.startsWith(k));
   return y * 12 + (m >= 0 ? m : s ? SEASONS[s] : 0);
+}
+
+/** Parse one date such as "May 2024", "Fall 2026" or "2026" to its first and last month numbers. */
+function monthSpan(part: string): [number, number] {
+  const t = part.trim().toLowerCase();
+  const y = Number(t.match(/\d{4}/)?.[0] ?? NaN);
+  const m = MONTHS.findIndex((mm) => t.startsWith(mm));
+  if (m >= 0) return [y * 12 + m, y * 12 + m];
+  const s = Object.keys(SEASONS).find((k) => t.startsWith(k));
+  if (s) return [y * 12 + SEASONS[s], y * 12 + SEASONS[s] + 3];
+  return [y * 12, y * 12 + 11];
+}
+
+type Status = 'now' | 'scheduled' | 'arrived';
+/**
+ * From the dates against today: under way, still to come, or finished.
+ * "Present" never ends; an entry with no readable date falls back to its title.
+ */
+function status(e: Entry): Status {
+  const parts = (e.when ?? '').split(/\s+[–-]\s+/);
+  const start = monthSpan(parts[0])[0];
+  const end = parts.length > 1 ? (/present/i.test(parts[1]) ? Infinity : monthSpan(parts[1])[1]) : monthSpan(parts[0])[1];
+  if (Number.isNaN(start) || Number.isNaN(end)) return /incoming/i.test(e.title) ? 'scheduled' : 'arrived';
+  const d = new Date(), now = d.getFullYear() * 12 + d.getMonth();
+  if (now < start) return 'scheduled';
+  if (now > end) return 'arrived';
+  return 'now';
 }
 
 /** A short name for the route labels. */
@@ -107,7 +129,7 @@ function routeMap(p: Profile): string {
     .filter((e) => e.when)
     .sort((a, b) => startOf(a.when) - startOf(b.when));
   if (stops.length < 2) return '';
-  const W = 1000, pad = 46, H = 200;
+  const W = 1000, pad = 72, H = 200; // pad leaves room for the end labels
   const step = (W - pad * 2) / (stops.length - 1);
   const pts = stops.map((e, i) => ({ e, x: pad + i * step, y: i % 2 ? 70 : 126 }));
   let d = `M${pts[0].x},${pts[0].y}`;
