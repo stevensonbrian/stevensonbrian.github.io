@@ -250,7 +250,7 @@ function legs(b: Batcher, trackXs: number[], x0: number, x1: number, z0: number)
 export interface SeatBuild {
   group: THREE.Group;
   ifeSlots: { seat: string; matrix: THREE.Matrix4 }[];
-  /** Back surface matrix for each seat (used for blankets). */
+  /** Back surface matrix for each seat . */
   seatFrames: Map<string, THREE.Matrix4>;
 }
 

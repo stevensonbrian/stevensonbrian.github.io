@@ -210,44 +210,6 @@ export function buildWorkspace(mats: MatLib): Workspace {
 }
 
 // ---------------------------------------------------------------- soft goods
-/** A blanket draped over an occupied seat (a sleeping passenger). */
-export function sleeperBlanket(mat: THREE.Material, seed: number): THREE.Group {
-  const g = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(0.62, 1.15, 26, 40);
-  const p = geo.getAttribute('position') as THREE.BufferAttribute;
-  const frontZ = (y: number) => 0.035 + (y - 0.4) * ((0.19 - 0.035) / (1.06 - 0.4));
-  const rnd = (a: number) => Math.sin(a * 12.9898 + seed * 78.233) * 0.5 + 0.5;
-  for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) / 0.31; // -1..1 across
-    const v = 0.5 - p.getY(i) / 1.15; // 0 (shoulders) .. 1 (feet)
-    // path down the backrest, across the cushion, down over the leg rest
-    let y: number, z: number, ny: number, nz: number;
-    if (v < 0.42) {
-      const t = v / 0.42; y = 0.98 - t * 0.48; z = frontZ(y) - 0.07; ny = 0.25; nz = -1;
-    } else if (v < 0.8) {
-      const t = (v - 0.42) / 0.38; y = 0.48; z = -0.04 - t * 0.44; ny = 1; nz = -0.1;
-    } else {
-      const t = (v - 0.8) / 0.2; y = 0.47 - t * 0.27; z = -0.5 - t * 0.04; ny = 0.1; nz = -1;
-    }
-    const nl = Math.hypot(ny, nz); ny /= nl; nz /= nl;
-    // body volume under the blanket: torso, then two legs
-    const torso = v < 0.45 ? 0.15 * Math.sqrt(Math.max(0, 1 - Math.pow(u / 0.78, 2))) : 0;
-    const legs = v >= 0.42 ? 0.12 * Math.max(0, Math.cos(Math.abs(Math.abs(u) - 0.33) * 3.4)) * (v < 0.85 ? 1 : 0.6) : 0;
-    const hip = v > 0.35 && v < 0.55 ? 0.05 * (1 - Math.abs(u)) : 0;
-    let h = Math.max(torso, legs) + hip + 0.015;
-    // sides fall away
-    const side = Math.max(0, Math.abs(u) - 0.72) / 0.28;
-    h -= side * side * 0.12;
-    const wr = 0.006 * Math.sin(u * 9 + v * 13 + seed) + 0.004 * rnd(u * 3 + v * 7);
-    const x = u * 0.31 * (1 + 0.06 * side);
-    p.setXYZ(i, x, y + ny * (h + wr) - side * 0.06, z + nz * (h + wr) * (v < 0.42 ? 1 : 1));
-  }
-  geo.computeVertexNormals();
-  const blanket = new THREE.Mesh(geo, mat);
-  blanket.castShadow = true; blanket.receiveShadow = true;
-  g.add(blanket);
-  return g;
-}
 
 /** A small clear water cup on the visitor's drink surface. */
 export function waterCup(): THREE.Group {

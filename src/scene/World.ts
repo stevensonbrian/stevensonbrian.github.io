@@ -3,7 +3,7 @@ import { createMaterials, type MatLib } from './materials';
 import { buildCabin, type CabinBuild } from './cabin';
 import { CabinLife } from './cabinLife';
 import { buildSeats, IFE, type SeatBuild } from './seats';
-import { buildWorkspace, sleeperBlanket, type Workspace } from './workspace';
+import { buildWorkspace, type Workspace } from './workspace';
 import { Lighting } from './lighting';
 import { TrayMotion } from './trayMotion';
 import { buildOverhead } from './overhead';
@@ -98,15 +98,6 @@ export class World {
     this.ifeLight.rotation.y = Math.PI; // emit along the screen's +z
     this.ifeMesh.add(this.ifeLight);
 
-    // ---- soft goods: sleeping neighbours under blankets (10B beside us stays empty)
-    const sleepers = ['10E', '10F', '10H', '10J', '9D', '9E', '9H', '9J', '8B', '8E', '8J', '11D', '11E', '11H', '12F', '12J', '8D'];
-    sleepers.forEach((seat, i) => {
-      const f = this.seats.seatFrames.get(seat);
-      if (!f) return;
-      const b = sleeperBlanket(i % 3 === 1 ? this.mats.blanketAlt : this.mats.blanket, i + 1);
-      b.applyMatrix4(f);
-      this.scene.add(b);
-    });
     // passport, boarding pass and notebook in the pocket of the seat in front
     this.pocket = buildPocketItems();
     this.pocket.group.applyMatrix4(this.seats.seatFrames.get('9A')!);

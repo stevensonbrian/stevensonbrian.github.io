@@ -51,8 +51,6 @@ export function createMaterials(): MatLib {
     bezel: std({ color: '#0b0c0f', roughness: 0.18, metalness: 0.1 }),
     pocket: std({ color: '#1e2230', roughness: 0.92, map: tex.fabric(), repeat: 3 }),
     card: std({ color: '#6f6c67', roughness: 0.85, map: tex.safetyCard() }),
-    blanket: std({ color: '#2b3552', roughness: 0.95, map: tex.fabric(), repeat: 5, side: THREE.DoubleSide }),
-    blanketAlt: std({ color: '#3a3f4f', roughness: 0.95, map: tex.fabric(), repeat: 5, side: THREE.DoubleSide }),
     // Workspace
     trayTop: std({ color: '#8f8a83', roughness: 0.8, map: tex.trayTop(), repeat: 1 }),
     trayEdge: std({ color: '#9e9a92', roughness: 0.55 }),
