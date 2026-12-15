@@ -4,7 +4,7 @@ import type { MatLib } from './materials';
 import { liningX, archY, ARCH_HALF } from './cabin';
 import {
   ROWS, PITCH, LEFT_PAIR, CENTER_TRIPLE, BIN_BOTTOM, CENTER_BIN_BOTTOM, PSU_OUTBOARD_X,
-  FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z,
+  FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z, BIN_INNER_X,
 } from '../core/constants';
 
 /**
@@ -224,8 +224,16 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
       // plane faces +z: turn it to face the aisle (±x), then tip its face down
       m.rotation.order = 'YXZ';
       m.rotation.y = face * Math.PI / 2;
-      m.rotation.x = TILT;
-      m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);
+      // the window-side bins: the plate sits on the bin door's lower face, which stands almost
+      // upright just inboard of the edge (BIN_INNER_X), clear of the handrail below
+      const outboard = y === BIN_BOTTOM;
+      if (outboard) {
+        m.rotation.x = THREE.MathUtils.degToRad(8);
+        m.position.set(Math.sign(x) * (BIN_INNER_X - 0.012), y + 0.075, r.z - 0.16);
+      } else {
+        m.rotation.x = TILT;
+        m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);
+      }
       m.name = `placard:${r.label}${letters[0]}`;
       group.add(m);
     }
@@ -289,9 +297,10 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
     for (let i = 0; i + 1 < cuts.length; i++) {
       const zc = (cuts[i] + cuts[i + 1]) / 2;
       if (cuts[i + 1] - cuts[i] < 0.5) continue;
-      let nearPuck = false;
-      for (let zp = Z0 + 0.9; zp < Z1 - 0.3; zp += 2.4) if (Math.abs(zp - zc) < 0.35) nearPuck = true;
-      const x = s * 1.12, zl = nearPuck ? zc + 0.32 : zc;
+      // a coffer that also holds a speaker puck: the downlight moves to its far side
+      let away = 0;
+      for (let zp = Z0 + 0.9; zp < Z1 - 0.3; zp += 2.4) if (Math.abs(zp - zc) < 0.35) away = zp > zc ? -1 : 1;
+      const x = s * 1.12, zl = zc + away * 0.32;
       B.add('psu', new THREE.CylinderGeometry(0.05, 0.05, 0.006, 20), ceilingMount(x, zl, 0.003));
       B.add('psuDark', new THREE.CylinderGeometry(0.036, 0.03, 0.012, 20), ceilingMount(x, zl, 0.006));
       B.add('downlight', new THREE.CircleGeometry(0.022, 16).rotateX(Math.PI / 2), ceilingMount(x, zl, 0.0125));

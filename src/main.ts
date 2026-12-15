@@ -34,6 +34,8 @@ const setBackgroundInert = (on: boolean) => {
 };
 /** where the laptop screen sits on screen right now (set once the cabin runs) */
 let laptopScreenRect: (() => { l: number; t: number; r: number; b: number } | null) | null = null;
+/** the Portfolio app's dock icon on the laptop, on the page (null when the desktop isn't showing) */
+let laptopIconRect: (() => { l: number; t: number; r: number; b: number } | null) | null = null;
 /** set on close so the laptop's camera move does not reopen the portfolio while it eases out */
 let suppressAutoOpen = false;
 /** the cabin is running: the portfolio opens framed over the laptop, with the cabin around it */
@@ -70,6 +72,23 @@ function screenPose(): Keyframe | null {
 }
 
 /**
+ * The page shrunk onto the Portfolio app's dock icon (macOS "scale" effect: windows grow
+ * out of, and shrink back into, the icon that opened them). Null when no dock is showing.
+ */
+function iconPose(): Keyframe | null {
+  const s = laptopIconRect?.();
+  if (!s) return null;
+  const f = portfolioEl.getBoundingClientRect();
+  if (f.width < 50 || f.height < 50) return null;
+  const k = Math.min((s.r - s.l) / f.width, (s.b - s.t) / f.height);
+  const tx = (s.l + s.r) / 2 - f.width * k / 2 - f.left, ty = (s.t + s.b) / 2 - f.height * k / 2 - f.top;
+  return {
+    transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${k.toFixed(4)})`,
+    clipPath: `inset(0px 0px 0px 0px round ${(Math.min(f.width, f.height) * 0.12).toFixed(1)}px)`,
+  };
+}
+
+/**
  * Open the standard portfolio. With the cabin running it sits framed over the laptop
  * (the cabin stays visible around it). `zoom` grows it out of the laptop screen; `first`
  * shows it at once (the first visit, revealed as the loading screen fades).
@@ -92,8 +111,23 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
   if (framed) {
     portfolioEl.classList.add('open');
     frameEl.classList.add('open');
-    const from = how === 'zoom' && !wasOpen && !reduceMotion() ? screenPose() : null;
-    if (from) {
+    const motion = how === 'zoom' && !wasOpen && !reduceMotion();
+    const icon = motion ? iconPose() : null;
+    const from = icon ?? (motion ? screenPose() : null);
+    if (icon) {
+      // like a Mac app opening: the window grows out of its dock icon with a fast ease-out,
+      // starting as a coarse pixel version of itself and sharpening as it reaches full size
+      zooming = true;
+      const D = 620;
+      const px = makePixels(24);
+      const a = portfolioEl.animate([
+        { ...icon, opacity: 0.5, easing: 'cubic-bezier(.24, .66, .26, 1)' },
+        { opacity: 1, offset: 0.25 },
+        { transform: 'none', clipPath: fullClip(), opacity: 1 },
+      ], { duration: D });
+      pixelSteps(px, a, D, [[0, 24], [0.3, 12], [0.45, 6], [0.6, 3], [0.76, 0]]);
+      a.onfinish = a.oncancel = () => { zooming = false; };
+    } else if (from) {
       // the page lights up on the laptop screen as a coarse pixel version of itself, then
       // comes forward and sharpens step by step (a pixel-art "resolve")
       zooming = true;
@@ -147,8 +181,23 @@ function closePortfolio() {
   const framed = portfolioEl.classList.contains('framed');
   // closing mid-way through the opening zoom: drop it and go back from where the page is now
   for (const an of portfolioEl.getAnimations()) an.cancel();
-  const to = framed && !reduceMotion() ? screenPose() : null;
-  if (to) {
+  const motion = framed && !reduceMotion();
+  const icon = motion ? iconPose() : null;
+  const to = icon ? null : motion ? screenPose() : null;
+  if (icon) {
+    // like a Mac window closing into its dock icon: it shrinks with an ease-in and coarsens
+    // into pixels on the way down
+    zooming = true;
+    const D = 520;
+    const px = makePixels(0);
+    const a = portfolioEl.animate([
+      { transform: 'none', clipPath: fullClip(), opacity: 1, easing: 'cubic-bezier(.55, 0, .75, .2)' },
+      { opacity: 1, offset: 0.8 },
+      { ...icon, opacity: 0 },
+    ], { duration: D });
+    pixelSteps(px, a, D, [[0, 0], [0.18, 3], [0.34, 6], [0.5, 12], [0.64, 24]], true);
+    a.onfinish = a.oncancel = () => { zooming = false; done(); onPortfolioClosed(); };
+  } else if (to) {
     // the reverse: the page coarsens into pixels as it settles back onto the laptop screen
     zooming = true;
     const D = 760;
@@ -381,6 +430,20 @@ function start() {
       l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
     }
     return r - l > 20 && b - t > 20 ? { l, t, r, b } : null;
+  };
+  laptopIconRect = () => {
+    const ins = world.insets[0], sc = world.ws.screen;
+    const ic = sc.iconRect('portfolio');
+    if (!ins.enabled || !ic) return null;
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    const v = new THREE.Vector3();
+    // canvas pixels → the screen's plane (its origin is the bottom-left corner, v points up)
+    for (const [x, y] of [[ic.x, ic.y], [ic.x + ic.w, ic.y], [ic.x, ic.y + ic.h], [ic.x + ic.w, ic.y + ic.h]]) {
+      v.copy(ins.origin).addScaledVector(ins.u, x / sc.w).addScaledVector(ins.v, 1 - y / sc.h).project(rig.camera);
+      const px = (v.x + 1) / 2 * innerWidth, py = (1 - v.y) / 2 * innerHeight;
+      l = Math.min(l, px); r = Math.max(r, px); t = Math.min(t, py); b = Math.max(b, py);
+    }
+    return r - l > 4 ? { l, t, r, b } : null;
   };
 
   const setReading = (on: boolean) => {

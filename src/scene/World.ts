@@ -148,7 +148,8 @@ export class World {
     add('earbuds', new THREE.BoxGeometry(0.06, 0.04, 0.075), this.ws.earbuds, new THREE.Vector3(0, 0.012, 0));
     // tray: its top surface (moves with it) and the armrest it stows into
     add('tray', new THREE.BoxGeometry(0.4, 0.012, 0.25), this.ws.tray, new THREE.Vector3(0, 0.022, 0));
-    add('tray', new THREE.BoxGeometry(0.11, 0.05, 0.42), null, new THREE.Vector3(LEFT_PAIR.consoleX, ARMREST_TOP + 0.015, -0.12));
+    // the whole armrest beside the tray: its padded top and the forward housing the tray folds out of
+    add('tray', new THREE.BoxGeometry(0.135, 0.32, 0.68), null, new THREE.Vector3(LEFT_PAIR.consoleX, ARMREST_TOP - 0.12, -0.24));
     // window opening
     const c = this.cabin.windowCenter, n = this.cabin.windowNormal;
     const wpos = c.clone().addScaledVector(n, 0.06);

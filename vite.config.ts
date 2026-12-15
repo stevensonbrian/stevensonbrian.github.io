@@ -58,6 +58,15 @@ function staticPortfolio(): Plugin {
 <title>${escHtml(site.page.title)}</title>
 <meta name="description" content="${escHtml(site.page.description)}" />
 <meta name="theme-color" content="#070b18" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://stevensonbrian.github.io/portfolio/" />
+<meta property="og:title" content="${escHtml(site.page.title)}" />
+<meta property="og:description" content="${escHtml(site.page.description)}" />
+<meta property="og:image" content="https://stevensonbrian.github.io/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="627" />
+<meta property="og:image:alt" content="Brian Stevenson – My Portfolio" />
+<meta name="twitter:card" content="summary_large_image" />
 ${readFileSync(here('./index.html'), 'utf8').match(/<link rel="icon"[^>]*>/)?.[0] ?? ''}
 <style>${css()}</style>
 </head>

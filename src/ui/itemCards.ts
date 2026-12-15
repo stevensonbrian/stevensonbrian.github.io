@@ -27,6 +27,84 @@ const startOf = (when = '') => {
   return y * 12 + (m >= 0 ? m : season);
 };
 
+// ---------------------------------------------------------------- entry stamps
+type StampKind = 'research' | 'retail' | 'intern';
+/** a stamp-sized name: an acronym or lab in brackets wins ("RISE Lab", "Everitt Lab"), else the part before " - " */
+function stampName(org = '') {
+  const m = org.match(/\(([^)]+)\)\s*(.*)$/);
+  if (m) { const inner = m[1].replace(/\s+of the .*$/i, ''); return inner.length <= 6 ? `${inner} ${m[2]}`.trim() : inner; }
+  return org.split(/\s+[-–]\s+/)[0].split(',')[0].trim();
+}
+const CODES: Record<string, string> = { Houston: 'HOU', Tucson: 'TUS', Scottsdale: 'SCF', Phoenix: 'PHX' };
+const placeCode = (where?: string) => (!where ? 'TBA' : /remote/i.test(where) ? 'REMOTE' : CODES[where.split(',')[0].trim()] ?? where.slice(0, 3).toUpperCase());
+const dateWord = (s?: string) => (s ?? '').trim().toUpperCase();
+/**
+ * Worn ink: the edges wobble a little and the ink thins in patches and drops out in specks,
+ * as a rubber stamp leaves it. Three seeds so no two stamps wear the same way.
+ */
+const INK_DEFS = `<svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${[3, 11, 23].map((seed, i) => `
+  <filter id="ink${i}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="${seed}" result="grain"/>
+    <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="wobble"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.09" numOctaves="3" seed="${seed + 5}" result="patch"/>
+    <feColorMatrix in="patch" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.6 0 0 0 2.15" result="thin"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="${seed + 9}" result="speck"/>
+    <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -9 0 0 0 6.7" result="specks"/>
+    <feComposite in="wobble" in2="thin" operator="in" result="a"/>
+    <feComposite in="a" in2="specks" operator="in"/>
+  </filter>`).join('')}</defs></svg>`;
+
+interface StampText { name: string; label: string; code: string; place: string; from: string; to: string }
+/** fit text to a length: shrink the spacing (and glyphs) only when it would run over */
+const fit = (s: string, size: number, max: number) => (s.length * size * 0.5 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '');
+const plane = (x: number, y: number, sc = 1) => `<path transform="translate(${x} ${y}) scale(${sc})" d="M-1 -7h2l1 5 6 3v2l-6-1-.5 4 2 1.5v1.2L0 8l-2.5.7v-1.2l2-1.5L-1 2l-6 1V1l6-3z" fill="currentColor"/>`;
+
+function stampSVG(kind: StampKind, i: number, t: StampText): string {
+  const f = `filter="url(#ink${i % 3})"`;
+  const big = t.code.length > 3 ? 17 : 26;
+  const dates = t.to ? `${t.from} – ${t.to}` : t.from;
+  if (kind === 'research') {
+    // round entry stamp: double ring, the lab around the top, the kind and place around the bottom
+    const top = t.name.toUpperCase(), bottom = `${t.label} · ${t.place}`.toUpperCase();
+    return `<svg class="stamp-svg" viewBox="0 0 150 150" width="134" height="134" aria-hidden="true" focusable="false"><g ${f}>
+      <circle cx="75" cy="75" r="70" fill="none" stroke="currentColor" stroke-width="3.2"/>
+      <circle cx="75" cy="75" r="65" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <circle cx="75" cy="75" r="41" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <path id="st${i}" d="M 22 75 A 53 53 0 0 1 128 75" fill="none"/>
+      <path id="sb${i}" d="M 16 75 A 59 59 0 0 0 134 75" fill="none"/>
+      <text class="st-arc"><textPath href="#st${i}" startOffset="50%" text-anchor="middle"${fit(top, 12, 150)}>${esc(top)}</textPath></text>
+      <text class="st-arc st-arc-sm"><textPath href="#sb${i}" startOffset="50%" text-anchor="middle"${fit(bottom, 9.5, 160)}>${esc(bottom)}</textPath></text>
+      <text class="st-code" x="75" y="${t.code.length > 3 ? 80 : 84}" text-anchor="middle" font-size="${big}">${esc(t.code)}</text>
+      <text class="st-date" x="75" y="100" text-anchor="middle"${fit(t.from, 8.5, 64)}>${esc(t.from)}</text>
+      ${plane(75, 52, 0.9)}
+      <circle cx="18" cy="75" r="2.2" fill="currentColor"/><circle cx="132" cy="75" r="2.2" fill="currentColor"/>
+    </g></svg>`;
+  }
+  if (kind === 'retail') {
+    // rectangular admission stamp with clipped corners and ruled bands
+    return `<svg class="stamp-svg" viewBox="0 0 190 126" width="170" height="113" aria-hidden="true" focusable="false"><g ${f}>
+      <path d="M12 3H178L187 12V114L178 123H12L3 114V12Z" fill="none" stroke="currentColor" stroke-width="3.2"/>
+      <path d="M14 9H176L181 14V112L176 117H14L9 112V14Z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <text class="st-small" x="95" y="25" text-anchor="middle">${esc(`ADMITTED · ${t.label}`.toUpperCase())}</text>
+      <line x1="16" y1="32" x2="174" y2="32" stroke="currentColor" stroke-width="1.3"/>
+      ${plane(t.code.length > 3 ? 46 : 66, 50, 1.05)}
+      <text class="st-code" x="${t.code.length > 3 ? 104 : 106}" y="${t.code.length > 3 ? 57 : 60}" text-anchor="middle" font-size="${big}">${esc(t.code)}</text>
+      <text class="st-name" x="95" y="80" text-anchor="middle"${fit(t.name.toUpperCase(), 13, 150)}>${esc(t.name.toUpperCase())}</text>
+      <line x1="16" y1="89" x2="174" y2="89" stroke="currentColor" stroke-width="1.3"/>
+      <text class="st-date" x="95" y="106" text-anchor="middle"${fit(dates, 11, 150)}>${esc(dates)}</text>
+    </g></svg>`;
+  }
+  // internship: a rounded "arrival" stamp with notched ends
+  return `<svg class="stamp-svg" viewBox="0 0 190 104" width="170" height="93" aria-hidden="true" focusable="false"><g ${f}>
+    <rect x="3" y="3" width="184" height="98" rx="26" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    <rect x="10" y="10" width="170" height="84" rx="20" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2.4"/>
+    <text class="st-small" x="95" y="28" text-anchor="middle">${esc(`ARRIVAL · ${t.label}`.toUpperCase())}</text>
+    <text class="st-name st-name-lg" x="95" y="56" text-anchor="middle"${fit(t.name.toUpperCase(), 20, 150)}>${esc(t.name.toUpperCase())}</text>
+    ${plane(26, 76, 0.8)} ${plane(164, 76, 0.8)}
+    <text class="st-date" x="95" y="80" text-anchor="middle"${fit(dates, 11, 100)}>${esc(dates)}</text>
+  </g></svg>`;
+}
+
 function passport(p: Profile): string {
   const [given, ...rest] = p.name.split(' ');
   const surname = rest.join(' ');
@@ -44,11 +122,13 @@ function passport(p: Profile): string {
   const just = ['start', 'end', 'center', 'end', 'start', 'center', 'end', 'start', 'center', 'end'];
   const stamps = entries.map(({ e, k }, i) => {
     const [x, y, r] = jit[i % jit.length];
+    const full = [e.org, e.where, e.when, /incoming/i.test(e.title) ? 'Incoming' : ''].filter(Boolean).join(', ');
     return `
-      <li class="stamp stamp-${k.id}" style="--x:${x}px;--y:${y}px;--tilt:${r}deg;justify-self:${just[i % just.length]}">
-        <span class="stamp-cat">${esc(k.label)}</span>
-        <span class="stamp-org">${esc(shortOrg(e.org))}</span>
-        <span class="stamp-meta">${esc([e.where, e.when, /incoming/i.test(e.title) ? 'Incoming' : ''].filter(Boolean).join(' · '))}</span>
+      <li class="stamp stamp-${k.id}" style="--x:${x}px;--y:${y}px;--tilt:${r}deg;justify-self:${just[i % just.length]}" aria-label="${esc(`${k.label}: ${full}`)}">
+        ${stampSVG(k.id as StampKind, i, {
+          name: stampName(e.org), label: k.label, code: placeCode(e.where), place: e.where ?? '',
+          from: dateWord(e.when?.split('–')[0]), to: /incoming/i.test(e.title) ? 'INCOMING' : dateWord(e.when?.split('–')[1]),
+        })}
       </li>`;
   }).join('');
   return `
@@ -68,6 +148,7 @@ function passport(p: Profile): string {
     </section>
     <section class="pp-page pp-visas" aria-label="${esc(C.passport.entries)}">
       <p class="pp-kicker">${esc(C.passport.entries)}</p>
+      ${INK_DEFS}
       <ul class="stamps">${stamps}</ul>
     </section>
   </div>`;

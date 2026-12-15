@@ -133,6 +133,12 @@ export class LaptopScreen {
     clearTimeout(this.launchTimer);
     this.lastKey = '';
   }
+  /** where an app's dock icon sits, in canvas pixels (null on the lock screen) */
+  iconRect(app: LaptopApp = 'portfolio') {
+    if (!this.desktop) return null;
+    const d = this.dockRect();
+    return { x: d.x + DOCK_PAD + DOCK_APPS.indexOf(app) * (ICON + ICON_GAP), y: d.y + DOCK_PAD, w: ICON, h: ICON };
+  }
   private dockRect() {
     const w = DOCK_APPS.length * ICON + (DOCK_APPS.length - 1) * ICON_GAP + DOCK_PAD * 2;
     const h = ICON + DOCK_PAD * 2;
