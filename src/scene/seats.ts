@@ -153,8 +153,9 @@ function seatGeometries(): SeatGeos {
     // under-screen USB port + jack
     add('black', new THREE.BoxGeometry(0.014, 0.006, 0.004), M.t(-0.03, IFE_Y0 - 0.118, shellRearZ(IFE_Y0 - 0.118) + 0.004));
     add('black', new THREE.CylinderGeometry(0.003, 0.003, 0.004, 8).rotateX(Math.PI / 2), M.t(0.03, IFE_Y0 - 0.118, shellRearZ(IFE_Y0 - 0.118) + 0.004));
-    // coat hook / grab handle on top of the shell
-    add('shellLight', rbox(0.07, 0.016, 0.02, 0.007, 2), M.t(0, 1.146, 0.29));
+    // grab handle near the top of the shell's rear face, set just into it: higher up, the
+    // shell's top curves forward and a handle there hangs in the air behind it
+    add('shellLight', rbox(0.07, 0.016, 0.02, 0.007, 2), M.t(0, 1.1, 0.287));
   }
 
   // --- literature pocket with a tucked safety card
