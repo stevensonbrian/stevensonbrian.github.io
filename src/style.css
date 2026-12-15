@@ -49,6 +49,8 @@ body.idle .hud-bottom .hint { opacity: 0; }
 
 .hud-center { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hint { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); opacity: .75; transition: opacity 1.2s ease; white-space: nowrap; }
+.status { margin: 0; min-height: 1em; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
+.status.show { opacity: .9; }
 .pill { border: 1px solid var(--line); background: rgba(7, 11, 24, .45); border-radius: 999px; padding: 6px 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; }
 .pill:hover, .pill:focus-visible { border-color: var(--amber); color: var(--ink); outline: none; }
 

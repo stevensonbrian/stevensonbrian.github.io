@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import './style.css';
 import './ui/portfolio.css';
+import './ui/items.css';
 import { PixelPipeline } from './render/PixelPipeline';
 import { World, type InteractId } from './scene/World';
 import { CameraRig } from './controls/CameraRig';
@@ -10,6 +11,8 @@ import { AdaptiveQuality } from './render/AdaptiveQuality';
 import { hydrateIcons, iconSVG } from './ui/icons';
 import { renderPortfolio } from './ui/portfolio';
 import { profile } from './content/profile';
+import { ItemCards } from './ui/itemCards';
+import { SKY_ORDER, SKY_LABEL, type SkyId } from './scene/exterior';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 hydrateIcons();
@@ -113,7 +116,15 @@ function start() {
   const labels: Record<InteractId, string> = {
     laptop: 'Open portfolio', ife: 'Flight map', window: 'Look outside', dimmerUp: 'Lighten window',
     dimmerDown: 'Darken window', readingLight: 'Reading light', earbuds: 'Cabin sound', tray: 'Stow tray',
+    passport: 'Passport · contact', ticket: 'Boarding pass · education', notebook: 'Notebook · projects & research',
+    safetyCard: 'Safety card · skills',
   };
+  // the seat-pocket items open small cards over the cabin
+  const cards = new ItemCards(profile, {
+    onClose: () => {},
+    openPortfolio: (hash) => openPortfolio(hash),
+    setBackgroundInert,
+  });
   const tooltip = $<HTMLDivElement>('tooltip');
   let mode: 'free' | 'laptop' | 'ife' = 'free';
   let lastActivity = performance.now();
@@ -193,6 +204,32 @@ function start() {
     b.querySelector('[data-icon]')!.innerHTML = iconSVG(on ? 'soundOn' : 'soundOff');
     (world.ws.earbudLed.material as THREE.MeshStandardMaterial).emissiveIntensity = on ? 2.5 : 0;
   };
+  // the view outside: cycles through looks; ?sky=<id> picks one on load
+  const statusEl = $('status');
+  let statusTimer = 0;
+  const showStatus = (text: string) => {
+    statusEl.textContent = text;
+    statusEl.classList.add('show');
+    clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(() => statusEl.classList.remove('show'), 2400);
+  };
+  const setSky = (id: SkyId, instant = false) => {
+    world.exterior.setSky(id, instant);
+    const b = $('btn-sky');
+    b.setAttribute('aria-label', `Outside: ${SKY_LABEL[id]}. Change the view outside`);
+    b.title = `Outside: ${SKY_LABEL[id]} (O)`;
+    pipeline.shadowsDirty = true;
+  };
+  const cycleSky = () => {
+    const i = SKY_ORDER.indexOf(world.exterior.sky_id);
+    const id = SKY_ORDER[(i + 1) % SKY_ORDER.length];
+    setSky(id);
+    showStatus(`Outside · ${SKY_LABEL[id]}`);
+  };
+  {
+    const q = params.get('sky') as SkyId | null;
+    if (q && SKY_ORDER.includes(q)) setSky(q, true);
+  }
   const nudgeWindow = (d: number) => {
     world.windowDimTarget = THREE.MathUtils.clamp(Math.round((world.windowDimTarget + d) * 4) / 4, 0, 1);
   };
@@ -208,6 +245,11 @@ function start() {
       case 'readingLight': setReading(!world.lights.readingOn); break;
       case 'earbuds': setSound(!audio.enabled); break;
       case 'tray': toggleTray(); break;
+      case 'passport': case 'ticket': case 'notebook': case 'safetyCard':
+        if (mode !== 'free') unfocus();
+        tooltip.hidden = true;
+        cards.open(id);
+        break;
     }
   };
 
@@ -225,12 +267,13 @@ function start() {
       world.ws.screen.hover = id === 'laptop';
     },
     onReset: () => {
+      if (cards.isOpen) { cards.close(); return; }
       if (portfolioOpen) { closePortfolio(); return; }
       if (!help.hidden) { toggleHelp(false); $('btn-help').focus(); return; }
       if (mode !== 'free') unfocus();
       rig.reset();
     },
-    onEnter: () => { if (!portfolioOpen) focusLaptop(); },
+    onEnter: () => { if (!portfolioOpen && !cards.isOpen) focusLaptop(); },
     onActivity: () => { lastActivity = performance.now(); },
   });
 
@@ -238,9 +281,10 @@ function start() {
   $('btn-light').addEventListener('click', () => setReading(!world.lights.readingOn));
   $('btn-sound').addEventListener('click', () => setSound(!audio.enabled));
   $('btn-tray').addEventListener('click', () => { audio.click('soft'); toggleTray(); });
+  $('btn-sky').addEventListener('click', () => { audio.click('button'); cycleSky(); });
   // single-key shortcuts (ignored while typing or while the portfolio is open)
   window.addEventListener('keydown', (e) => {
-    if (portfolioOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (portfolioOpen || cards.isOpen || e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target as HTMLElement;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     const k = e.key.toLowerCase();
@@ -250,6 +294,7 @@ function start() {
     else if (k === 'f') act('ife');
     else if (k === '[') act('dimmerUp');
     else if (k === ']') act('dimmerDown');
+    else if (k === 'o') cycleSky();
   });
   $('btn-reset').addEventListener('click', () => { if (mode !== 'free') unfocus(); rig.reset(); });
   $('brand').addEventListener('click', (e) => { e.preventDefault(); if (mode !== 'free') unfocus(); rig.reset(); });
@@ -287,6 +332,7 @@ function start() {
     rig.update(dt);
     world.update(dt, time, rig.camera, rig.reducedMotion);
     if (tm.s !== lastTrayS) { pipeline.shadowsDirty = true; lastTrayS = tm.s; }
+    if (world.exterior.changing) pipeline.shadowsDirty = true;
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
     if (mode === 'laptop' && rig.focused && !portfolioOpen) openPortfolio();
     pipeline.render(world.scene, rig.camera, world.exterior.scene, world.exterior.camera);
@@ -302,6 +348,6 @@ function start() {
   (window as any).__mf = {
     rig, world, pipeline, THREE,
     setView(yaw: number, pitch: number, lean = 0) { rig.yaw = rig.tYaw = yaw; rig.pitch = rig.tPitch = pitch; rig.lean = rig.tLean = lean; },
-    act, setReading, unfocus, quality, get frames() { return frames; },
+    act, setReading, unfocus, quality, cards, setSky, get frames() { return frames; },
   };
 }

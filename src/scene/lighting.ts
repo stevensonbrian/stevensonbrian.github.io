@@ -132,6 +132,16 @@ export class Lighting {
 
   setReading(on: boolean) { this.readingOn = on; }
 
+  /** Light coming in from outside: colour/strength of the window glow and the key (moon or sun) light. */
+  private outside = { windowCol: new THREE.Color('#7f97d6'), windowI: 1, keyCol: new THREE.Color('#9fb6ff'), keyLight: 1.25, flash: 0 };
+  setOutside(o: { windowCol: THREE.Color; windowI: number; keyCol: THREE.Color; keyLight: number; key: THREE.Vector3 }, flash: number) {
+    this.outside.windowCol.copy(o.windowCol); this.outside.windowI = o.windowI;
+    this.outside.keyCol.copy(o.keyCol); this.outside.keyLight = o.keyLight; this.outside.flash = flash;
+    this.moon.color.copy(o.keyCol);
+    this.moonBase = o.keyLight;
+    this.moon.position.copy(o.key).multiplyScalar(9).add(this.moon.target.position);
+  }
+
   /** 0 = clear, 1 = fully dimmed electrochromic window */
   setWindowDim(level: number) { this.windowLevel = 1 - level * 0.94; }
 
@@ -142,9 +152,12 @@ export class Lighting {
     this.reading.visible = this.readingLevel > 0.001;
     this.bounce.intensity = 1.2 * this.readingLevel * this.bounceScale;
     this.moon.intensity = this.moonBase * moonIntensity * (0.25 + 0.75 * this.windowLevel);
+    const fl = this.outside.flash;
+    this.moon.intensity += fl * 2.5 * (0.25 + 0.75 * this.windowLevel);
     for (const w of this.windowFill) {
       const lvl = w.userData.ours ? this.windowLevel : 1;
-      w.intensity = w.userData.base * moonIntensity * lvl;
+      w.color.copy(this.outside.windowCol).lerp(new THREE.Color('#c8d4ff'), Math.min(1, fl));
+      w.intensity = w.userData.base * (moonIntensity * this.outside.windowI + fl * 6) * lvl;
     }
   }
 

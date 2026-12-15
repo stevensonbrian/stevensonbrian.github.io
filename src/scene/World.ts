@@ -5,12 +5,16 @@ import { buildSeats, IFE, type SeatBuild } from './seats';
 import { buildWorkspace, sleeperBlanket, foldedBlanket, type Workspace } from './workspace';
 import { Lighting } from './lighting';
 import { TrayMotion } from './trayMotion';
+import { buildOverhead } from './overhead';
+import { buildPocketItems, type PocketItems } from './pocketItems';
+import { SAFETY_CARD } from './seats';
 import { Exterior } from './exterior';
 import { IfeScreen, greatCircle, type FlightState } from './screens';
 import { WINDOW_CY, LEFT_PAIR, ARMREST_TOP } from '../core/constants';
 import type { ScreenInset } from '../render/PixelPipeline';
 
-export type InteractId = 'laptop' | 'ife' | 'window' | 'dimmerUp' | 'dimmerDown' | 'readingLight' | 'earbuds' | 'tray';
+export type InteractId = 'laptop' | 'ife' | 'window' | 'dimmerUp' | 'dimmerDown' | 'readingLight' | 'earbuds' | 'tray'
+  | 'passport' | 'ticket' | 'notebook' | 'safetyCard';
 
 /** Builds the whole environment and owns its per-frame animation state. */
 export class World {
@@ -27,6 +31,7 @@ export class World {
   readonly hitboxes = new THREE.Group();
   readonly insets: ScreenInset[];
   readonly trayMotion: TrayMotion;
+  readonly pocket: PocketItems;
   private movieMat: THREE.MeshBasicMaterial;
   flight: FlightState;
   private flightStart = 0.445;
@@ -40,6 +45,7 @@ export class World {
     this.mats = createMaterials();
     this.cabin = buildCabin(this.mats);
     this.scene.add(this.cabin.group);
+    this.scene.add(buildOverhead(this.mats).group);
     this.seats = buildSeats(this.mats);
     this.scene.add(this.seats.group);
     this.ws = buildWorkspace(this.mats);
@@ -82,7 +88,12 @@ export class World {
       b.applyMatrix4(f);
       this.scene.add(b);
     });
-    const fb = foldedBlanket(this.mats.blanket, this.mats.pillow);
+    // passport, boarding pass and notebook in the pocket of the seat in front
+    this.pocket = buildPocketItems();
+    this.pocket.group.applyMatrix4(this.seats.seatFrames.get('9A')!);
+    this.scene.add(this.pocket.group);
+
+    const fb = foldedBlanket(this.mats.blanket);
     fb.applyMatrix4(this.seats.seatFrames.get('10B')!);
     this.scene.add(fb);
 
@@ -132,6 +143,12 @@ export class World {
     // reading light lens + PSU button
     const lens = this.cabin.readingLenses.get('10A')!;
     add('readingLight', new THREE.SphereGeometry(0.06, 10, 8), null, lens.position.clone());
+    // seat-pocket items (boxes a little larger than the objects, so they are easy to hit)
+    const it = this.pocket.meshes;
+    add('notebook', new THREE.BoxGeometry(0.16, 0.22, 0.03), it.get('notebook')!, new THREE.Vector3());
+    add('passport', new THREE.BoxGeometry(0.1, 0.135, 0.03), it.get('passport')!, new THREE.Vector3(0, -0.004, 0));
+    add('ticket', new THREE.BoxGeometry(0.09, 0.09, 0.02), it.get('ticket')!, new THREE.Vector3(0, 0.06, 0));
+    add('safetyCard', new THREE.BoxGeometry(SAFETY_CARD.w + 0.01, SAFETY_CARD.h + 0.01, 0.025), it.get('safetyCard')!, new THREE.Vector3());
     void WINDOW_CY;
   }
 
@@ -204,9 +221,17 @@ export class World {
     this.trayMotion.update(dt, reducedMotion);
     this.insets[0].enabled = this.trayMotion.lidOpenness > 0.92;
     this.lights.bounceScale = this.trayMotion.trayPresence * (0.35 + 0.65 * this.trayMotion.lidOpenness);
-    this.lights.update(dt, this.exterior.moonIntensity);
+    this.exterior.allowFlashes = !reducedMotion;
     this.exterior.update(dt, time, cam, reducedMotion ? 0.35 : 1);
-    this.cabin.ourGlassMaterial.uniforms.uTime.value = time;
+    const look = this.exterior.look;
+    this.lights.setOutside(look, this.exterior.flash);
+    this.lights.update(dt, this.exterior.moonIntensity);
+    for (const g of [this.cabin.ourGlassMaterial, this.cabin.glassMaterial]) {
+      g.uniforms.uTime.value = time;
+      g.uniforms.uRain.value = look.rain;
+      g.uniforms.uFlash.value = this.exterior.flash;
+      g.uniforms.uReflScale.value = look.reflScale;
+    }
     this.updateInsets();
   }
 }

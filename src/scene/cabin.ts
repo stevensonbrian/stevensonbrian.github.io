@@ -22,7 +22,7 @@ export function liningPoint(z: number, y: number, off = 0) {
 }
 
 /** Ceiling arch: circle through (+-1.58, CEIL_EDGE_Y) and (0, CEIL_APEX_Y). */
-const ARCH_HALF = 1.58;
+export const ARCH_HALF = 1.58;
 const ARCH_R = (ARCH_HALF * ARCH_HALF + (CEIL_APEX_Y - CEIL_EDGE_Y) ** 2) / (2 * (CEIL_APEX_Y - CEIL_EDGE_Y));
 const ARCH_CY = CEIL_APEX_Y - ARCH_R;
 export function archY(x: number) { return ARCH_CY + Math.sqrt(ARCH_R * ARCH_R - x * x); }
@@ -419,7 +419,28 @@ const glassVert = /* glsl */ `
   }`;
 const glassFrag = /* glsl */ `
   uniform float uDim; uniform float uUseUniform; uniform vec3 uRefl; uniform float uTime;
+  uniform float uRain; uniform float uFlash; uniform float uReflScale;
   varying vec2 vUv; varying vec3 vWorld; varying vec3 vN; varying float vDim;
+  float h21(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  // rain on the outer pane: small beads, and thin streaks the airflow drags aft (toward -u)
+  float rain(vec2 uv, float t){
+    float acc = 0.0;
+    vec2 q = uv * vec2(14.0, 24.0);
+    vec2 id = floor(q);
+    if (h21(id) < 0.35) {
+      vec2 f = fract(q) - (0.25 + 0.5 * vec2(h21(id + 3.0), h21(id + 7.0)));
+      acc += smoothstep(0.09, 0.03, length(f * vec2(1.0, 1.4))) * 0.6;
+    }
+    float rows = 46.0;
+    float ry = uv.y * rows; float rid = floor(ry);
+    float on = step(h21(vec2(rid, 5.0)), 0.45);
+    float sp = 0.35 + 0.5 * h21(vec2(rid, 9.0));
+    float x = fract(uv.x * 0.9 + t * sp + h21(vec2(rid, 13.0)));
+    float seg = smoothstep(0.0, 0.05, x) * smoothstep(0.32, 0.12, x);
+    float thin = smoothstep(0.18, 0.0, abs(fract(ry) - 0.5));
+    acc += on * seg * thin * 0.8;
+    return clamp(acc, 0.0, 1.0);
+  }
   void main(){
     float dim = mix(vDim, uDim, uUseUniform);
     vec3 V = normalize(cameraPosition - vWorld);
@@ -430,8 +451,17 @@ const glassFrag = /* glsl */ `
     float a = 0.035 + dim * 0.93;
     // soft reflection of the warm cabin: brighter toward the lower edge, plus a faint diagonal sheen
     float low = smoothstep(0.75, 0.0, vUv.y);
-    vec3 refl = uRefl * (0.003 + 0.010 * low + 0.10 * fres);
-    gl_FragColor = vec4(tint * a + refl, a);
+    vec3 refl = uRefl * (0.003 + 0.010 * low + 0.10 * fres) * uReflScale;
+    vec3 col = tint * a + refl;
+    if (uRain > 0.001) {
+      float r = rain(vUv, uTime) * uRain * (1.0 - dim * 0.8);
+      // beads catch the warm cabin light and any lightning, and darken the view behind them a little
+      col += (uRefl * 0.022 + vec3(0.5, 0.55, 0.75) * uFlash * 0.3) * r;
+      a = min(1.0, a + r * 0.25);
+      col += vec3(0.01, 0.012, 0.016) * uRain;
+      a = min(1.0, a + 0.05 * uRain);
+    }
+    gl_FragColor = vec4(col, a);
   }`;
 
 function glassGeometry(): THREE.BufferGeometry {
@@ -473,7 +503,10 @@ function buildGlass() {
     vertexShader: glassVert, fragmentShader: glassFrag, transparent: true, depthWrite: false,
     side: THREE.DoubleSide,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    uniforms: { uDim: { value: 0 }, uUseUniform: { value: useUniform }, uRefl: { value: new THREE.Color('#ffcf9a') }, uTime: { value: 0 } },
+    uniforms: {
+      uDim: { value: 0 }, uUseUniform: { value: useUniform }, uRefl: { value: new THREE.Color('#ffcf9a') }, uTime: { value: 0 },
+      uRain: { value: 0 }, uFlash: { value: 0 }, uReflScale: { value: 1 },
+    },
   });
   const glassMaterial = mk(0), ourGlassMaterial = mk(1);
   const base = glassGeometry();

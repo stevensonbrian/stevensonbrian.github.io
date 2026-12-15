@@ -33,8 +33,10 @@
       <div class="hud-group">
         <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Cabin sound: off" title="Cabin sound (off)"><span data-icon="soundOff"></span></button>
         <button class="icon-btn" id="btn-light" type="button" aria-pressed="true" aria-label="Reading light: on" title="Reading light"><span data-icon="bulb"></span></button>
+        <button class="icon-btn" id="btn-sky" type="button" aria-label="Outside: Clear night. Change the view outside" title="Change the view outside (O)"><span data-icon="sky"></span></button>
       </div>
       <div class="hud-center">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
         <p class="hint" id="hint">Drag to look around · scroll to lean · click the laptop</p>
         <button class="pill" id="btn-reset" type="button" hidden>Reset view</button>
       </div>
@@ -59,6 +61,8 @@
         <dt>Tray table</dt><dd>Click the tray or armrest · T</dd>
         <dt>Cabin sound</dt><dd>Click the earbud case · M</dd>
         <dt>Flight map</dt><dd>Click the seatback screen · F</dd>
+        <dt>View outside</dt><dd>Sky button · O (night, northern lights, sunset, storm, daylight)</dd>
+        <dt>Seat pocket</dt><dd>Passport, boarding pass, notebook, safety card</dd>
       </dl>
       <button class="link" id="help-close" type="button">Close</button>
     </aside>

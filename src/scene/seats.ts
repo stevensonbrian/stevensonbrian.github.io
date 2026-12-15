@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Batcher, v2, v3, roundPolyline, extrudeSide, rbox, tube, deform, M } from './geom';
+import { Batcher, v2, v3, roundPolyline, extrudeSide, rbox, tube, deform, normalizeForMerge, M } from './geom';
 import type { MatLib } from './materials';
 import {
   ROWS, LEFT_PAIR, CENTER_TRIPLE, CUSHION_W, CONSOLE_W, ARMREST_TOP,
@@ -32,8 +32,54 @@ const frontZ = (y: number) => 0.035 + (y - 0.4) * ((0.19 - 0.035) / (1.06 - 0.4)
 
 const WRAP = 0.045; // plan-view wrap: shell edges sit forward of the centre
 const wrap = (halfW: number) => (p: THREE.Vector3) => { const u = p.x / halfW; p.z -= WRAP * u * u; };
+/**
+ * Rendered shell rear surface z at seat-local (x, y), with the plan-view wrap
+ * (y below the lift zone). The extruded shell's bevel sits ~19 mm forward of
+ * the nominal profile; measured by raycast against the built geometry.
+ */
+const SHELL_BEVEL_INSET = 0.019;
+export function pocketZ(x: number, y: number): number { const u = x / 0.25; return shellRearZ(y) - WRAP * u * u - SHELL_BEVEL_INSET; }
+/** Literature pocket opening and the safety card tucked in it (seat-local). */
+export const POCKET = { y0: 0.43, y1: 0.66, halfW: 0.19 };
+/** Pocket panel front, measured aft of the shell rear face, at fraction t of its height (0 bottom, 1 top). */
+export const POCKET_FRONT = (t: number) => 0.016 + 0.014 * t;
+export const SAFETY_CARD = { x: 0.118, y: 0.632, w: 0.1, h: 0.15 };
 
-export const IFE = { w: 0.296, h: 0.167, y: 0.955, tiltDeg: 12 };
+/**
+ * Seat-back height. The shell is modelled at a base height (top 1.155 m) and
+ * then lifted: everything above LIFT_Y1 rises rigidly by SEAT_LIFT, with a
+ * smooth stretch between LIFT_Y0 and LIFT_Y1 (through the back cushion, below
+ * the IFE and above the literature pocket). Final shell top: ~1.25 m.
+ */
+export const SEAT_LIFT = 0.095;
+const LIFT_Y0 = 0.67, LIFT_Y1 = 0.84;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+/** Base (as-modelled) height -> final height. */
+export function liftY(y: number): number {
+  if (y <= LIFT_Y0) return y;
+  if (y >= LIFT_Y1) return y + SEAT_LIFT;
+  const t = (y - LIFT_Y0) / (LIFT_Y1 - LIFT_Y0);
+  return y + SEAT_LIFT * smooth(t);
+}
+function liftSlope(y: number): number {
+  if (y <= LIFT_Y0 || y >= LIFT_Y1) return 1;
+  const t = (y - LIFT_Y0) / (LIFT_Y1 - LIFT_Y0);
+  return 1 + SEAT_LIFT * 6 * t * (1 - t) / (LIFT_Y1 - LIFT_Y0);
+}
+function liftGeometry(g: THREE.BufferGeometry) {
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const n = g.getAttribute('normal') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    const k = liftSlope(y);
+    p.setY(i, liftY(y));
+    if (k !== 1) { v.fromBufferAttribute(n, i); v.y /= k; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+  }
+}
+
+const IFE_Y0 = 0.955; // as modelled
+export const IFE = { w: 0.296, h: 0.167, y: IFE_Y0 + SEAT_LIFT, tiltDeg: 12 };
 
 interface SeatGeos { [k: string]: { key: string; g: THREE.BufferGeometry; m?: THREE.Matrix4 }[] }
 
@@ -107,12 +153,12 @@ function seatGeometries(): SeatGeos {
   // --- IFE: bezel + screen recess on the shell rear, tilted up toward the passenger behind
   {
     const tilt = -IFE.tiltDeg * Math.PI / 180;
-    const zc = shellRearZ(IFE.y) - 0.002;
-    const m = M.trs(v3(0, IFE.y, zc), new THREE.Euler(tilt, 0, 0));
+    const zc = shellRearZ(IFE_Y0) - 0.002;
+    const m = M.trs(v3(0, IFE_Y0, zc), new THREE.Euler(tilt, 0, 0));
     add('bezel', rbox(0.336, 0.206, 0.03, 0.014, 3), m);
     // under-screen USB port + jack
-    add('black', new THREE.BoxGeometry(0.014, 0.006, 0.004), M.t(-0.03, IFE.y - 0.118, shellRearZ(IFE.y - 0.118) + 0.004));
-    add('black', new THREE.CylinderGeometry(0.003, 0.003, 0.004, 8).rotateX(Math.PI / 2), M.t(0.03, IFE.y - 0.118, shellRearZ(IFE.y - 0.118) + 0.004));
+    add('black', new THREE.BoxGeometry(0.014, 0.006, 0.004), M.t(-0.03, IFE_Y0 - 0.118, shellRearZ(IFE_Y0 - 0.118) + 0.004));
+    add('black', new THREE.CylinderGeometry(0.003, 0.003, 0.004, 8).rotateX(Math.PI / 2), M.t(0.03, IFE_Y0 - 0.118, shellRearZ(IFE_Y0 - 0.118) + 0.004));
     // coat hook / grab handle on top of the shell
     add('shellLight', rbox(0.07, 0.016, 0.02, 0.007, 2), M.t(0, 1.146, 0.29));
   }
@@ -121,15 +167,15 @@ function seatGeometries(): SeatGeos {
   {
     const y0 = 0.43, y1 = 0.66;
     const pts: THREE.Vector2[] = [];
-    for (let i = 0; i <= 6; i++) { const y = y0 + (y1 - y0) * (i / 6); pts.push(v2(shellRearZ(y) + 0.004 + 0.016 * (i / 6), y)); }
+    for (let i = 0; i <= 6; i++) { const y = y0 + (y1 - y0) * (i / 6); pts.push(v2(shellRearZ(y) + POCKET_FRONT(i / 6), y)); }
     const back = pts.map((p) => v2(p.x - 0.012, p.y)).reverse();
     const g = extrudeSide(new THREE.Shape([...pts, ...back]), 0.38, 0.006, 2);
     deform(g, wrap(0.25), true);
     add('pocket', g);
-    add('shellLight', rbox(0.38, 0.012, 0.016, 0.005, 2), M.t(0, y1, shellRearZ(y1) + 0.016 - WRAP * 0.0));
-    const card = new THREE.PlaneGeometry(0.1, 0.15);
+    add('shellLight', rbox(0.38, 0.012, 0.016, 0.005, 2), M.t(0, y1, shellRearZ(y1) + POCKET_FRONT(1) - 0.004));
+    const card = new THREE.PlaneGeometry(SAFETY_CARD.w, SAFETY_CARD.h);
     const ang = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
-    add('card', card, M.trs(v3(-0.08, 0.6, shellRearZ(0.6) + 0.0035), new THREE.Euler(-ang, 0.0, 0.02)));
+    add('card', card, M.trs(v3(SAFETY_CARD.x, SAFETY_CARD.y, pocketZ(SAFETY_CARD.x, SAFETY_CARD.y) + 0.009), new THREE.Euler(ang, 0.0, 0.02))); // lies on the rear face, whose top leans aft
   }
 
   // --- stowed footrest under the seat (for the passenger behind)
@@ -141,7 +187,14 @@ function seatGeometries(): SeatGeos {
   add('frameDark', rbox(0.035, 0.008, 0.16, 0.004, 2), M.trs(v3(0.19, 0.456, -0.12), new THREE.Euler(0, -0.25, 0)));
   add('frame', rbox(0.04, 0.01, 0.05, 0.004, 2), M.t(-0.16, 0.458, -0.2));
 
-  seatCache = { seat: parts };
+  // bake each part's placement, then raise the back to its final height
+  const baked = parts.map((p) => {
+    const g = normalizeForMerge(p.g.clone());
+    if (p.m) g.applyMatrix4(p.m);
+    liftGeometry(g);
+    return { key: p.key, g };
+  });
+  seatCache = { seat: baked };
   return seatCache;
 }
 
@@ -213,7 +266,7 @@ export function buildSeats(mats: MatLib): SeatBuild {
     const T = M.t(x, 0, z0);
     for (const p of parts) b.add(p.key, p.g, p.m ? T.clone().multiply(p.m) : T);
     const tilt = -IFE.tiltDeg * Math.PI / 180;
-    ifeSlots.push({ seat: label, matrix: T.clone().multiply(M.trs(v3(0, IFE.y, shellRearZ(IFE.y) + 0.0145), new THREE.Euler(tilt, 0, 0))) });
+    ifeSlots.push({ seat: label, matrix: T.clone().multiply(M.trs(v3(0, IFE.y, shellRearZ(IFE_Y0) + 0.0145), new THREE.Euler(tilt, 0, 0))) });
     seatFrames.set(label, T);
   };
 

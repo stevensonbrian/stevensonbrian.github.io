@@ -254,8 +254,8 @@ export function sleeperBlanket(mat: THREE.Material, pillowMat: THREE.Material, s
   return g;
 }
 
-/** Folded blanket and pillow left on the empty seat beside the visitor. */
-export function foldedBlanket(mat: THREE.Material, pillowMat: THREE.Material): THREE.Group {
+/** Folded blanket left on the empty seat beside the visitor. */
+export function foldedBlanket(mat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
   for (let i = 0; i < 3; i++) {
     const layer = new THREE.Mesh(rbox(0.34 - i * 0.004, 0.022, 0.26 - i * 0.004, 0.01, 3), mat);
@@ -264,12 +264,6 @@ export function foldedBlanket(mat: THREE.Material, pillowMat: THREE.Material): T
     layer.castShadow = true; layer.receiveShadow = true;
     g.add(layer);
   }
-  const pillow = new THREE.Mesh(rbox(0.32, 0.2, 0.085, 0.04, 4), pillowMat);
-  pillow.position.set(-0.02, 0.62, 0.02);
-  pillow.rotation.set(-0.28, 0.05, 0.02);
-  pillow.castShadow = true; pillow.receiveShadow = true;
-  g.add(pillow);
-  // a sealed water bottle in the console drink well area of the neighbour
   return g;
 }
 

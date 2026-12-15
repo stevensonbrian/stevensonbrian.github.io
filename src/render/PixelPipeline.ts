@@ -34,6 +34,9 @@ export interface GradeSettings {
   highlight: number;
   ao: number;
   vignette: number;
+  /** View depth (m) where the darkness falloff begins, and its exponential rate per metre. */
+  fadeStart: number;
+  fadeRate: number;
 }
 
 const FS_VERT = /* glsl */ `
@@ -113,6 +116,7 @@ const COMPOSITE_FRAG = /* glsl */ `
   uniform vec2 uRes; uniform float uNear; uniform float uFar;
   uniform float uExposure; uniform float uBloom; uniform float uLevels; uniform float uDither;
   uniform float uOutline; uniform float uHighlight; uniform float uAO; uniform float uVignette;
+  uniform float uFadeStart; uniform float uFadeRate;
   varying vec2 vUv;
 
   float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
@@ -174,6 +178,11 @@ const COMPOSITE_FRAG = /* glsl */ `
     // distance attenuates both so far detail stays calm
     float edgeFade = 1.0 - smoothstep(2.5, 7.0, d0);
     col *= mix(1.0, ao, uAO);
+    // ---- depth falloff: the cabin sinks into darkness away from the seat
+    if (geo > 0.5) {
+      float fall = exp(-max(d0 - uFadeStart, 0.0) * uFadeRate);
+      col *= mix(vec3(1.0), vec3(0.78, 0.84, 1.0), 1.0 - fall) * fall;
+    }
     float lum0 = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col *= 1.0 - uOutline * outline * edgeFade;
     col += col * uHighlight * crease * edgeFade + vec3(0.010, 0.009, 0.008) * crease * edgeFade * uHighlight * smoothstep(0.0, 0.08, lum0);
@@ -299,7 +308,7 @@ export class PixelPipeline {
   shadowsDirty = true;
   grade: GradeSettings = {
     exposure: 1.5, bloom: 0.4, bloomThreshold: 1.0, levels: 28, dither: 0.85,
-    outline: 0.28, highlight: 0.22, ao: 0.62, vignette: 0.32,
+    outline: 0.28, highlight: 0.22, ao: 0.62, vignette: 0.32, fadeStart: 1.0, fadeRate: 0.3,
   };
   insets: ScreenInset[] = [];
   private tmpM = new THREE.Matrix4();
@@ -327,7 +336,7 @@ export class PixelPipeline {
       tBloomA: { value: null }, tBloomB: { value: null }, uRes: { value: new THREE.Vector2() },
       uNear: { value: 0.03 }, uFar: { value: 40 }, uExposure: { value: 1 }, uBloom: { value: 0.5 },
       uLevels: { value: 30 }, uDither: { value: 1 }, uOutline: { value: 0.3 }, uHighlight: { value: 0.2 },
-      uAO: { value: 0.6 }, uVignette: { value: 0.3 },
+      uAO: { value: 0.6 }, uVignette: { value: 0.3 }, uFadeStart: { value: 1.2 }, uFadeRate: { value: 0.2 },
     });
     const insetU = (i: number) => ({
       [`tInset${i}`]: { value: null }, [`uI${i}On`]: { value: new THREE.Vector4() }, [`uI${i}O`]: { value: new THREE.Vector3() },
@@ -439,6 +448,7 @@ export class PixelPipeline {
     cu.uRes.value.set(this.lowW, this.lowH); cu.uNear.value = cam.near; cu.uFar.value = cam.far;
     cu.uExposure.value = g.exposure; cu.uBloom.value = g.bloom; cu.uLevels.value = g.levels; cu.uDither.value = g.dither;
     cu.uOutline.value = g.outline; cu.uHighlight.value = g.highlight; cu.uAO.value = g.ao; cu.uVignette.value = g.vignette;
+    cu.uFadeStart.value = g.fadeStart; cu.uFadeRate.value = g.fadeRate;
     this.pass(this.compMat, this.rtFinal);
     // 7: blit with screen insets
     const bu = this.blitMat.uniforms;
