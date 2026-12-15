@@ -129,6 +129,18 @@ function exitTexture(): THREE.CanvasTexture {
   return t;
 }
 
+/**
+ * Placement for a round fitting set into the curved ceiling at world x: centred `depth`
+ * below the surface along its normal, its axis turned square to the surface (a level
+ * disc on the sloping arch half-sinks into it, showing as a crescent).
+ */
+function ceilingMount(x: number, z: number, depth: number): THREE.Matrix4 {
+  const e = 0.002, slope = (archY(x + e) - archY(x - e)) / (2 * e);
+  const n = new THREE.Vector3(-slope, 1, 0).normalize();
+  const pos = new THREE.Vector3(x, archY(x), z).addScaledVector(n, -depth);
+  return M.trs(pos, new THREE.Euler(0, 0, Math.atan(slope)));
+}
+
 /** A ribbon that follows the ceiling arch at depth z (for panel joints). */
 function archJoint(z: number, halfW: number, x0: number, x1: number): THREE.BufferGeometry {
   const n = 16, pos: number[] = [], idx: number[] = [];
@@ -256,8 +268,8 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
     }
     // ceiling speakers / smoke-detector pucks along the aisle centreline
     for (let z = Z0 + 0.9; z < Z1 - 0.3; z += 2.4) {
-      B.add('psu', new THREE.CylinderGeometry(0.045, 0.045, 0.008, 18), M.t(s * 1.12, archY(1.12) - 0.004, z));
-      B.add('psuDark', new THREE.CylinderGeometry(0.034, 0.034, 0.003, 18), M.t(s * 1.12, archY(1.12) - 0.0085, z));
+      B.add('psu', new THREE.CylinderGeometry(0.045, 0.045, 0.008, 18), ceilingMount(s * 1.12, z, 0.004));
+      B.add('psuDark', new THREE.CylinderGeometry(0.034, 0.034, 0.003, 18), ceilingMount(s * 1.12, z, 0.0085));
     }
   }
   // ---- relief: ribs at every bin joint, edge mouldings framing coffers between them, and a
@@ -279,10 +291,10 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
       if (cuts[i + 1] - cuts[i] < 0.5) continue;
       let nearPuck = false;
       for (let zp = Z0 + 0.9; zp < Z1 - 0.3; zp += 2.4) if (Math.abs(zp - zc) < 0.35) nearPuck = true;
-      const x = 1.12, y = archY(x);
-      B.add('psu', new THREE.CylinderGeometry(0.05, 0.05, 0.006, 20), M.t(s * x, y - 0.003, nearPuck ? zc + 0.32 : zc));
-      B.add('psuDark', new THREE.CylinderGeometry(0.036, 0.03, 0.012, 20), M.t(s * x, y - 0.006, nearPuck ? zc + 0.32 : zc));
-      B.add('downlight', new THREE.CircleGeometry(0.022, 16).rotateX(Math.PI / 2), M.t(s * x, y - 0.0125, nearPuck ? zc + 0.32 : zc));
+      const x = s * 1.12, zl = nearPuck ? zc + 0.32 : zc;
+      B.add('psu', new THREE.CylinderGeometry(0.05, 0.05, 0.006, 20), ceilingMount(x, zl, 0.003));
+      B.add('psuDark', new THREE.CylinderGeometry(0.036, 0.03, 0.012, 20), ceilingMount(x, zl, 0.006));
+      B.add('downlight', new THREE.CircleGeometry(0.022, 16).rotateX(Math.PI / 2), ceilingMount(x, zl, 0.0125));
     }
   }
   // the outboard wall strip behind the bins is never seen; keep liningX referenced for clarity

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { EYE, FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z } from '../core/constants';
 
-/** where you stand in the left aisle: beside row 10, just behind your seat */
-const AISLE = { x: -1.13, y: 1.6, z: 0.45, zMin: FRONT_BULKHEAD_Z + 0.55, zMax: REAR_BULKHEAD_Z - 0.4 };
+/** where you stand in the left aisle: beside row 10, just behind your seat. The walk stops
+ *  short of the curtains at either end, which are only a backdrop up close. */
+const AISLE = { x: -1.13, y: 1.6, z: 0.45, zMin: FRONT_BULKHEAD_Z + 1.3, zMax: REAR_BULKHEAD_Z - 1.3 };
 
 const D2R = Math.PI / 180;
 

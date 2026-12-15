@@ -287,6 +287,8 @@ function start() {
 
   let pendingLaptop = false;
   let pendingHash: string | undefined;
+  /** the portfolio was asked for directly: open it as soon as the laptop is in view */
+  let wantPortfolio = false;
   let lastTrayS = 0;
   const tm = world.trayMotion;
   const syncTrayButton = () => {
@@ -339,6 +341,8 @@ function start() {
   };
   const unfocus = () => {
     rig.clearFocus();
+    world.ws.screen.sleep();
+    wantPortfolio = false;
     world.ife.mode = 'map';
     world.ifeFocus = 0;
     mode = 'free';
@@ -350,8 +354,21 @@ function start() {
   requestPortfolio = (hash) => {
     if (portfolioOpen) { if (hash) portfolioEl.querySelector(hash)?.scrollIntoView(); return; }
     pendingHash = hash;
-    if (mode === 'laptop' && rig.focusProgress > 0.8) { openPortfolio(hash, 'zoom'); pendingHash = undefined; return; }
+    if (mode === 'laptop' && rig.focusProgress > 0.8) { world.ws.screen.wake(true); openPortfolio(hash, 'zoom'); pendingHash = undefined; return; }
     focusLaptop();
+    wantPortfolio = true;
+  };
+  // the Portfolio app in the laptop's dock
+  world.ws.screen.onLaunch = () => { if (!portfolioOpen && mode === 'laptop') openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; };
+  /** where a pointer meets the laptop screen, in its pixels (null: not on it, or not leaned in) */
+  const screenRay = new THREE.Raycaster();
+  const screenPx = (ndc: THREE.Vector2 | null): [number, number] | null => {
+    if (!ndc || mode !== 'laptop' || rig.focusProgress < 0.9 || portfolioOpen) return null;
+    screenRay.setFromCamera(ndc, rig.camera);
+    const hit = screenRay.intersectObject(world.ws.screenMesh, false)[0];
+    if (!hit?.uv) return null;
+    const sc = world.ws.screen;
+    return [hit.uv.x * sc.w, (1 - hit.uv.y) * sc.h];
   };
   laptopScreenRect = () => {
     const ins = world.insets[0];
@@ -438,13 +455,17 @@ function start() {
 
   const input = new Input(canvas, rig, {
     onClick: (ndc) => {
+      const sp = screenPx(ndc);
+      if (sp) { const app = world.ws.screen.click(sp[0], sp[1]); if (app) audio.click(app === 'portfolio' ? 'button' : 'soft'); return; }
       const id = pick(ndc);
       if (id) act(id);
       else if (mode === 'ife') unfocus();
     },
     onHover: (ndc, x, y) => {
+      const sp = screenPx(ndc);
+      const app = world.ws.screen.pointer(sp ? sp[0] : null, sp ? sp[1] : 0);
       const id = ndc && !rig.focusing ? pick(ndc) : null;
-      canvas.classList.toggle('hot', !!id);
+      canvas.classList.toggle('hot', !!id || !!app);
       if (id) {
         const text = id === 'window' && Math.abs(rig.tYaw - 42) < 8 && rig.tLean > 0.7 ? H.window_back : labels[id];
         if (tooltip.textContent !== text) tooltip.textContent = text;
@@ -459,7 +480,12 @@ function start() {
       if (mode !== 'free') unfocus();
       rig.reset();
     },
-    onEnter: () => { if (!portfolioOpen && !cards.isOpen) focusLaptop(); },
+    onEnter: () => {
+      if (portfolioOpen || cards.isOpen) return;
+      // on the laptop's desktop Enter opens the Portfolio app; anywhere else it leans in
+      if (mode === 'laptop' && world.ws.screen.desktop) world.ws.screen.open('portfolio');
+      else focusLaptop();
+    },
     onActivity: () => { lastActivity = performance.now(); },
   });
 
@@ -552,7 +578,13 @@ function start() {
     if (moving) { if (++shadowTick % 3 === 0) pipeline.shadowsDirty = true; wasMoving = true; }
     else if (wasMoving) { pipeline.shadowsDirty = true; wasMoving = false; }
     if (pendingLaptop && tm.deployed) { pendingLaptop = false; focusLaptop(); }
-    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.93 && !portfolioOpen && !suppressAutoOpen) { openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; }
+    // leaned in on the laptop: its desktop wakes. Asked for the portfolio (the HUD link, a card
+    // link) it opens straight away; otherwise it waits for the Portfolio app in the dock
+    if (mode === 'laptop' && rig.focusing && rig.focusProgress > 0.93 && !portfolioOpen) {
+      const screen = world.ws.screen;
+      if (wantPortfolio && !suppressAutoOpen) { wantPortfolio = false; screen.wake(true); openPortfolio(pendingHash, 'zoom'); pendingHash = undefined; }
+      else screen.wake();
+    }
     pipeline.shafts = world.shafts;
     pipeline.shaftSteps = quality.height >= 360 ? 36 : quality.height >= 300 ? 28 : 20;
     pipeline.grade.warm = world.exterior.look.warm;
@@ -566,6 +598,7 @@ function start() {
     if (frames === 1 && !startInCabin && !portfolioOpen) {
       focusLaptop(true);
       rig.update(0);
+      world.ws.screen.wake(true);
       openPortfolio(deepHash, 'first');
     }
     resetBtn.hidden = rig.isHome || mode !== 'free';

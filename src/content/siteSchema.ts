@@ -9,7 +9,7 @@ export interface Site {
   loading: S; reconnecting: S;
   cabin: {
     brand: S; portfolio_link: S; resume_link: S; hint: S; tips: S[]; reset_view: S;
-    seatbelt_message: S; outside_message: S; laptop_hint: S;
+    seatbelt_message: S; outside_message: S; laptop_hint: S; laptop_app: S; laptop_offline: S; laptop_open: S;
     hover: {
       laptop: S; laptop_stowed: S; ife: S; window: S; window_back: S; dimmer_up: S; dimmer_down: S;
       reading_light: S; earbuds: S; tray_out: S; tray_in: S; passport: S; ticket: S; notebook: S; safety_card: S;
@@ -44,7 +44,7 @@ const SHAPE: Shape = {
   loading: 's', reconnecting: 's',
   cabin: {
     brand: 's', portfolio_link: 's', resume_link: 's', hint: 's', tips: ['s'], reset_view: 's',
-    seatbelt_message: 's', outside_message: 's', laptop_hint: 's',
+    seatbelt_message: 's', outside_message: 's', laptop_hint: 's', laptop_app: 's', laptop_offline: 's', laptop_open: 's',
     hover: {
       laptop: 's', laptop_stowed: 's', ife: 's', window: 's', window_back: 's', dimmer_up: 's', dimmer_down: 's',
       reading_light: 's', earbuds: 's', tray_out: 's', tray_in: 's', passport: 's', ticket: 's', notebook: 's', safety_card: 's',

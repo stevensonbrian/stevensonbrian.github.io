@@ -125,8 +125,9 @@ function seatGeometries(): SeatGeos {
   add('leatherDark', panel(0.925, 1.118, 0.05, 0.045, 0.36, 0.015));
   // headrest wings (adjustable side flaps)
   for (const s of [-1, 1]) {
-    const g = rbox(0.075, 0.17, 0.045, 0.018, 3);
-    const m = M.trs(v3(s * 0.205, 1.015, frontZ(1.015) - 0.035 - WRAP * 0.65), new THREE.Euler(0, -s * 0.42, 0));
+    // kept inside the shell's outline, so they don't poke out past its sides when seen from the aisle
+    const g = rbox(0.066, 0.16, 0.04, 0.016, 3);
+    const m = M.trs(v3(s * 0.183, 1.015, frontZ(1.015) - 0.032 - WRAP * 0.55), new THREE.Euler(0, -s * 0.3, 0));
     add('leatherDark', g, m);
   }
   // stitched seams: thin light lines across the panel joins
@@ -181,6 +182,9 @@ function seatGeometries(): SeatGeos {
   // --- stowed footrest under the seat (for the passenger behind)
   add('frameDark', rbox(0.34, 0.022, 0.1, 0.008, 2), M.trs(v3(0, 0.2, 0.14), new THREE.Euler(-0.9, 0, 0)));
   add('leatherDark', rbox(0.32, 0.012, 0.08, 0.005, 2), M.trs(v3(0, 0.21, 0.155), new THREE.Euler(-0.9, 0, 0)));
+  // its hinge arms, up into the base of the seat back (it hung in mid-air without them)
+  for (const s of [-1, 1]) add('frameDark', tube(v3(s * 0.165, 0.19, 0.13), v3(s * 0.165, 0.39, 0.1), 0.008, 8));
+  add('frameDark', tube(v3(-0.165, 0.39, 0.1), v3(0.165, 0.39, 0.1), 0.008, 8));
 
   // --- seatbelt halves lying on the cushion (empty seats)
   add('frameDark', rbox(0.035, 0.008, 0.16, 0.004, 2), M.trs(v3(-0.19, 0.456, -0.12), new THREE.Euler(0, 0.25, 0)));

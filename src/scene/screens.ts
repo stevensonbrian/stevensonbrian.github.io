@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { feature } from 'topojson-client';
 import landTopo from 'world-atlas/land-50m.json';
-import { drawText, textWidth } from './pixelfont';
+import { drawText, textWidth, drawTextCentered } from './pixelfont';
 import { rng } from './textures';
 import type { SkyId } from './exterior';
 import { renderDesert, DESERT_INK } from './desertScene';
@@ -38,6 +38,28 @@ const OVERSCAN = 1.06;
 /** screen pixels per scene pixel: the desert is pixel art, the clock is not */
 const PIX = 4;
 
+/** The desktop's dock: generic pixel-art apps. Only the portfolio opens (the rest are offline). */
+export type LaptopApp = 'files' | 'mail' | 'music' | 'notes' | 'terminal' | 'portfolio';
+const APP_NAMES: Record<Exclude<LaptopApp, 'portfolio'>, string> = { files: 'Files', mail: 'Mail', music: 'Music', notes: 'Notes', terminal: 'Terminal' };
+/** 8x8 glyph on a 12x12 rounded tile; letters index the palette, '.' shows the tile */
+const APP_ICONS: Record<LaptopApp, { bg: string; shade: string; pal: Record<string, string>; px: string[] }> = {
+  files: { bg: '#3f7fd8', shade: '#2f66b8', pal: { l: '#d4e6ff', m: '#a9cbf7' }, px: [
+    '........', 'mmm.....', 'llllllll', 'llllllll', 'llllllll', 'llllllll', 'llllllll', '........'] },
+  mail: { bg: '#4aa6ee', shade: '#3488cf', pal: { w: '#ffffff', b: '#9fcdf2' }, px: [
+    '........', 'wwwwwwww', 'wbwwwwbw', 'wwbwwbww', 'wwwbbwww', 'wwwwwwww', 'wwwwwwww', '........'] },
+  music: { bg: '#ef5161', shade: '#cc3a4c', pal: { w: '#ffffff' }, px: [
+    '...wwwww', '...wwwww', '...w...w', '...w...w', '...w...w', '.www.www', 'wwww.www', '.ww..ww.'] },
+  notes: { bg: '#f6cd4b', shade: '#d9ae2c', pal: { d: '#8a6a1c' }, px: [
+    '........', 'dddddd..', '........', 'ddddddd.', '........', 'ddddd...', '........', 'dddddd..'] },
+  terminal: { bg: '#242a36', shade: '#161a22', pal: { g: '#7ee08a' }, px: [
+    '........', 'g.......', '.g......', '..g.....', '.g......', 'g...ggg.', '........', '........'] },
+  portfolio: { bg: '#3540c4', shade: '#262f8f', pal: { w: '#ffffff' }, px: [
+    '...ww...', '...ww...', '.wwwwww.', 'wwwwwwww', '...ww...', '...ww...', '..wwww..', '........'] },
+};
+const DOCK_APPS: LaptopApp[] = ['files', 'mail', 'music', 'notes', 'terminal', 'portfolio'];
+/** desktop layout, in screen pixels (the canvas is 640x400) */
+const ICON = 48, ICON_GAP = 12, DOCK_PAD = 10, MENU_H = 22;
+
 export class LaptopScreen {
   readonly w = 640; readonly h = 400;
   readonly canvas: HTMLCanvasElement;
@@ -45,6 +67,15 @@ export class LaptopScreen {
   readonly world: THREE.CanvasTexture;
   readonly crisp: THREE.CanvasTexture;
   hover = false;
+  /** the desktop (after you lean in), or the lock screen with its clock */
+  desktop = false;
+  private wakeAt = -1e9;
+  private hoverApp: LaptopApp | null = null;
+  private bounce: { app: LaptopApp; t0: number } | null = null;
+  private toastAt = -1e9;
+  private launchTimer = 0;
+  /** the portfolio app was opened (after its launch bounce) */
+  onLaunch: () => void = () => {};
   /** the screensaver follows the view outside */
   sky: SkyId = 'sunset';
   private scenes = new Map<SkyId, HTMLCanvasElement>();
@@ -88,6 +119,124 @@ export class LaptopScreen {
       .catch(() => undefined).then(() => { this.lastKey = ''; });
   }
 
+  /** show the desktop: the clock lifts away and the dock rises (instant: no animation) */
+  wake(instant = false) {
+    if (this.desktop) return;
+    this.desktop = true;
+    this.wakeAt = instant ? -1e9 : performance.now();
+    this.lastKey = '';
+  }
+  /** back to the lock screen */
+  sleep() {
+    if (!this.desktop) return;
+    this.desktop = false; this.hoverApp = null; this.bounce = null;
+    clearTimeout(this.launchTimer);
+    this.lastKey = '';
+  }
+  private dockRect() {
+    const w = DOCK_APPS.length * ICON + (DOCK_APPS.length - 1) * ICON_GAP + DOCK_PAD * 2;
+    const h = ICON + DOCK_PAD * 2;
+    return { x: Math.round((this.w - w) / 2), y: this.h - 8 - h, w, h };
+  }
+  private appAt(px: number, py: number): LaptopApp | null {
+    if (!this.desktop) return null;
+    const d = this.dockRect();
+    if (py < d.y - 4 || py > d.y + d.h) return null;
+    for (let i = 0; i < DOCK_APPS.length; i++) {
+      const x = d.x + DOCK_PAD + i * (ICON + ICON_GAP);
+      if (px >= x - ICON_GAP / 2 && px < x + ICON + ICON_GAP / 2) return DOCK_APPS[i];
+    }
+    return null;
+  }
+  /** pointer over the screen, in screen pixels (null: off it). Returns the app under it. */
+  pointer(px: number | null, py = 0): LaptopApp | null {
+    const a = px === null ? null : this.appAt(px, py);
+    if (a !== this.hoverApp) { this.hoverApp = a; this.lastKey = ''; }
+    return a;
+  }
+  /** a click on the screen: opens the portfolio app, or says the others are offline */
+  click(px: number, py: number): LaptopApp | null {
+    const a = this.appAt(px, py);
+    if (a) this.open(a);
+    return a;
+  }
+  open(a: LaptopApp) {
+    if (this.bounce && performance.now() - this.bounce.t0 < 500) return;
+    this.bounce = { app: a, t0: performance.now() };
+    this.lastKey = '';
+    if (a === 'portfolio') { clearTimeout(this.launchTimer); this.launchTimer = window.setTimeout(() => this.onLaunch(), 420); }
+    else this.toastAt = performance.now();
+  }
+
+  private drawIcon(g: CanvasRenderingContext2D, app: LaptopApp, x: number, y: number) {
+    const ic = APP_ICONS[app], P = ICON / 12;
+    // rounded tile in whole pixels, with a darker bottom row for depth
+    for (let r = 0; r < 12; r++) {
+      const inset = r === 0 || r === 11 ? 2 : r === 1 || r === 10 ? 1 : 0;
+      g.fillStyle = r >= 10 ? ic.shade : ic.bg;
+      g.fillRect(x + inset * P, y + r * P, (12 - inset * 2) * P, P);
+    }
+    ic.px.forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch === '.') return;
+      g.fillStyle = ic.pal[ch];
+      g.fillRect(x + (c + 2) * P, y + (r + 2) * P, P, P);
+    }));
+  }
+  private bubble(g: CanvasRenderingContext2D, text: string, cx: number, bottom: number, alpha = 1) {
+    const tw = textWidth(text, 2), w = tw + 20, h = 26;
+    const x = Math.round(cx - w / 2), y = Math.round(bottom - h);
+    g.save(); g.globalAlpha = alpha;
+    g.fillStyle = 'rgba(16, 14, 28, 0.82)';
+    g.beginPath(); g.roundRect(x, y, w, h, 7); g.fill();
+    drawTextCentered(g, text, cx, y + 6, '#fff8ee', 2);
+    g.restore();
+  }
+  /** the desktop over the wallpaper: menu bar, dock, labels; `k` is the wake animation 0..1 */
+  private drawDesktop(g: CanvasRenderingContext2D, k: number, now: Date) {
+    const W = this.w, t = performance.now();
+    const ease = 1 - Math.pow(1 - k, 3);
+    // menu bar
+    g.save(); g.globalAlpha = ease;
+    g.fillStyle = 'rgba(20, 16, 34, 0.42)'; g.fillRect(0, 0, W, MENU_H);
+    drawText(g, 'File  Edit  View  Go', 12, 4, '#fff8ee', 2);
+    const time12 = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, '');
+    const tw = textWidth(time12, 2);
+    drawText(g, time12, W - 12 - tw, 4, '#fff8ee', 2);
+    // airplane mode, of course
+    const ax = W - 12 - tw - 26, P = 2;
+    ['...ww...', '...ww...', '.wwwwww.', 'wwwwwwww', '...ww...', '..wwww..'].forEach((row, r) => [...row].forEach((ch, c) => {
+      if (ch === 'w') { g.fillStyle = '#fff8ee'; g.fillRect(ax + c * P, 4 + r * P, P, P); }
+    }));
+    g.restore();
+    // dock, rising into place
+    const d = this.dockRect();
+    const dy = Math.round((1 - ease) * (d.h + 16));
+    g.save(); g.globalAlpha = Math.min(1, ease * 1.4);
+    g.fillStyle = 'rgba(255, 248, 238, 0.2)';
+    g.beginPath(); g.roundRect(d.x, d.y + dy, d.w, d.h, 14); g.fill();
+    g.strokeStyle = 'rgba(255, 248, 238, 0.35)'; g.lineWidth = 2; g.stroke();
+    DOCK_APPS.forEach((app, i) => {
+      let lift = app === this.hoverApp ? 4 : 0;
+      if (this.bounce?.app === app) {
+        const bt = (t - this.bounce.t0) / 420;
+        if (bt < 1) lift += Math.round(Math.abs(Math.sin(bt * Math.PI * 2)) * 14 * (1 - bt) / 2) * 2;
+      }
+      const x = d.x + DOCK_PAD + i * (ICON + ICON_GAP);
+      this.drawIcon(g, app, x, d.y + DOCK_PAD - lift + dy);
+      // the one running app gets the little dot
+      if (app === 'portfolio') { g.fillStyle = '#fff8ee'; g.fillRect(x + ICON / 2 - 2, d.y + d.h - 6 + dy, 4, 4); }
+    });
+    g.restore();
+    if (k < 1) return;
+    // label over the hovered app; otherwise a hint over the portfolio
+    const ix = (a: LaptopApp) => d.x + DOCK_PAD + DOCK_APPS.indexOf(a) * (ICON + ICON_GAP) + ICON / 2;
+    if (this.hoverApp) this.bubble(g, this.hoverApp === 'portfolio' ? site.cabin.laptop_open : APP_NAMES[this.hoverApp], ix(this.hoverApp), d.y - 8);
+    else this.bubble(g, site.cabin.laptop_open, ix('portfolio'), d.y - 8, 0.75 + 0.25 * Math.sin(t / 420));
+    // other apps: no network up here
+    const ta = (t - this.toastAt) / 1800;
+    if (ta >= 0 && ta < 1) this.bubble(g, site.cabin.laptop_offline, W / 2, MENU_H + 44, Math.min(1, (1 - ta) * 4));
+  }
+
   private scene(id: SkyId) {
     let c = this.scenes.get(id);
     if (!c) { c = renderDesert(id, Math.round(this.w * OVERSCAN / PIX), Math.round(this.h * OVERSCAN / PIX)); this.scenes.set(id, c); }
@@ -103,7 +252,11 @@ export class LaptopScreen {
     const sw = S.width * PIX, sh = S.height * PIX;
     const ph = (Math.sin(time * 0.026) + 1) / 2;
     const ox = -Math.round((sw - W) * ph / PIX) * PIX, oy = -Math.round((sh - H) * 0.5 / PIX) * PIX;
-    const key = `${this.hover}|${this.sky}|${ox}|${now.getHours()}:${now.getMinutes()}`;
+    // the desktop animates (wake, bounce, toast, pulsing hint): redraw it at ~30 fps while it shows
+    const tNow = performance.now();
+    const k = this.desktop ? Math.min(1, (tNow - this.wakeAt) / 450) : 0;
+    const anim = this.desktop ? Math.floor(tNow / 33) : 0;
+    const key = `${this.hover}|${this.sky}|${ox}|${now.getHours()}:${now.getMinutes()}|${this.desktop}|${anim}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
     g.imageSmoothingEnabled = false;
@@ -120,11 +273,17 @@ export class LaptopScreen {
     // pixel-art clock: the time at a third of the screen's resolution and the date at half,
     // hard-edged (alpha thresholded) with a one-pixel drop shadow, scaled up without smoothing
     const ink = DESERT_INK[this.sky];
-    this.pixelText(g, time12, `500 ${108 / 3}px ${CLOCK_FONT}`, 3, 148, ink, 1);
-    this.pixelText(g, date, `500 ${24 / 2}px ${CLOCK_FONT}`, 2, 184, ink, 0.92);
+    // on waking, the lock-screen clock lifts away and fades as the desktop comes in
+    const clockA = 1 - Math.min(1, k * 1.6);
+    if (clockA > 0) {
+      const lift = Math.round(k * 40 / 4) * 4;
+      this.pixelText(g, time12, `500 ${108 / 3}px ${CLOCK_FONT}`, 3, 148 - lift, ink, clockA);
+      this.pixelText(g, date, `500 ${24 / 2}px ${CLOCK_FONT}`, 2, 184 - lift, ink, 0.92 * clockA);
+    }
+    if (this.desktop) this.drawDesktop(g, k, now);
 
     // pointed at: a quiet hint that it opens the portfolio
-    if (this.hover) {
+    if (this.hover && !this.desktop) {
       const tip = `${site.cabin.laptop_hint}  ↵`;
       g.save();
       g.font = `500 20px ${CLOCK_FONT}`;
