@@ -25,26 +25,28 @@
 
 name: Brian Stevenson
 
-headline: Electrical & Computer Engineering · Rice University
+headline: Electrical & Computer Engineering @ Rice University
 
 about:
   - I study Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.
   - My research has spanned PCB power-regulation review for a neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.
-  - In summer 2027 I join Iridium as an incoming Software Engineering Intern.
+  - For summer 2027, I will be joining Iridium as a Software Engineer Intern.
 
 interests:
-  - Embedded systems
   - Electrical engineering
   - Computer engineering
   - Aerospace
-  - Satellite communications
-  - Digital design
+  - Embedded systems
+  - Satellite and wireless communications
+  - Digital hardware design
   - Hardware and software integration
+  - Systems software
+  - Computer architecture
   - Machine learning
   - Technical program management
 
 experience:
-  - title: Software Engineering Intern (incoming)
+  - title: Software Engineer Intern (incoming)
     org: Iridium
     when: Summer 2027
   - title: Logistics Processor
@@ -95,7 +97,7 @@ research:
       - Power regulation
       - Design verification
   - title: Undergraduate Researcher
-    org: Everitt Lab, U.S. Army DEVCOM Army Research Laboratory–South
+    org: U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab)
     where: Houston, TX
     when: Jan 2026 – May 2026
     points:
@@ -108,7 +110,7 @@ research:
       - Python
       - Matplotlib
   - title: Undergraduate Machine Learning Researcher
-    org: Data Mine of the Rockies Program, U.S. Space Force Space Systems Command
+    org: U.S. Space Force - Space Systems Command (Data Mine of the Rockies)
     where: Remote
     when: Jan 2026 – May 2026
     points:
@@ -122,7 +124,7 @@ research:
       - CLIP
       - JupyterLab
   - title: Optical Science Research Intern
-    org: The University of Arizona KEYS Research Internship
+    org: University of Arizona - KEYS Research Internship
     where: Tucson, AZ
     when: May 2024 – Jul 2024
     points:
@@ -163,25 +165,29 @@ projects:
 skills:
   - group: Hardware
     items:
+      - Digital Logic Design
       - KiCad
       - LTspice
       - PCB Layout
       - Schematic Capture
       - Soldering
       - Circuit Prototyping
-      - Hardware Testing & Troubleshooting
+      - Hardware Testing
+      - Troubleshooting
   - group: Programming & Tools
     items:
       - Python (Pandas, NumPy, Matplotlib, PyTorch)
       - C
+      - C++
       - Git
       - GitHub
       - SolidWorks
-      - Excel
+      - Microsoft Excel
       - LaTeX
+      - MATLAB
   - group: Embedded Systems
     items:
-      - TI MSPM0 Microcontrollers
+      - TI MSPM0 Microcontrollers (MCUs)
       - Code Composer Studio
       - GPIO
       - ADC
@@ -197,10 +203,13 @@ skills:
       - Data Acquisition
       - Technical Documentation
       - Standard Operating Procedures (SOPs)
-  - group: Currently Developing
+  - group: Project Management:
     items:
-      - Digital Logic Design
-      - MATLAB
+      - Agile Methodologies
+      - Scrum Sprints
+      - Kanban Board
+      - Microsoft Suite
+      - Google Suite
   - group: Languages
     items:
       - English (Native)
@@ -213,7 +222,6 @@ education:
     when: Aug 2025 – May 2029
     points:
       - "Minor in Data Science · Specialization: AI and Systems"
-      - "GPA: 3.47"
       - "Relevant coursework: Fundamentals of Electrical Engineering I; Physical Electronics I; Fundamentals of Computer Engineering; Computational Thinking (Python)"
       - "Spring 2027: Signals, Systems, and Transforms; Physical Electronics II; Analog Circuits"
 
