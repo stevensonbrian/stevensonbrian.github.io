@@ -172,7 +172,7 @@ portfolio:
     education: Education
     resume: Resume
     contact: Contact
-    funfacts: Fun facts
+    funfacts: Fun Facts
   # a short line under a section heading (leave "" for none)
   intros:
     about: ""
