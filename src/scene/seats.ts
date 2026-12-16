@@ -43,7 +43,21 @@ export function pocketZ(x: number, y: number): number { const u = x / 0.25; retu
 export const POCKET = { y0: 0.43, y1: 0.66, halfW: 0.19 };
 /** Pocket panel front, measured aft of the shell rear face, at fraction t of its height (0 bottom, 1 top). */
 export const POCKET_FRONT = (t: number) => 0.016 + 0.014 * t;
-export const SAFETY_CARD = { x: 0.118, y: 0.632, w: 0.1, h: 0.15 };
+// z: offset out from the shell surface (it used to sit partly inside the shell, which hid its lower half)
+export const SAFETY_CARD = { x: 0.118, y: 0.66, w: 0.1, h: 0.15, z: 0.02 };
+/** Seat 9B's card: lower in the pocket, only its top edge showing. */
+const SAFETY_CARD_LOW_Y = 0.615;
+/** The (already placed) card geometry slid down to SAFETY_CARD_LOW_Y, keeping to the shell's rear face. */
+let lowCardGeo: THREE.BufferGeometry | null = null;
+function lowCard(g: THREE.BufferGeometry) {
+  const x = SAFETY_CARD.x, y0 = SAFETY_CARD.y, y1 = SAFETY_CARD_LOW_Y;
+  return (lowCardGeo ??= g.clone().translate(0, y1 - y0, pocketZ(x, y1) - pocketZ(x, y0)));
+}
+/** Placement of a safety card centred at height y, lying on the shell's rear face (whose top leans aft). */
+function cardMatrix(y: number) {
+  const ang = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
+  return M.trs(v3(SAFETY_CARD.x, y, pocketZ(SAFETY_CARD.x, y) + SAFETY_CARD.z), new THREE.Euler(ang, 0.0, 0.02));
+}
 
 /**
  * Seat-back height. The shell is modelled at a base height (top 1.155 m) and
@@ -169,8 +183,7 @@ function seatGeometries(): SeatGeos {
     add('pocket', g);
     add('shellLight', rbox(0.38, 0.012, 0.016, 0.005, 2), M.t(0, y1, shellRearZ(y1) + POCKET_FRONT(1) - 0.004));
     const card = new THREE.PlaneGeometry(SAFETY_CARD.w, SAFETY_CARD.h);
-    const ang = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
-    add('card', card, M.trs(v3(SAFETY_CARD.x, SAFETY_CARD.y, pocketZ(SAFETY_CARD.x, SAFETY_CARD.y) + 0.009), new THREE.Euler(ang, 0.0, 0.02))); // lies on the rear face, whose top leans aft
+    add('card', card, cardMatrix(SAFETY_CARD.y)); // lies on the rear face, whose top leans aft
   }
 
   // --- stowed footrest under the seat (for the passenger behind)
@@ -262,7 +275,11 @@ export function buildSeats(mats: MatLib): SeatBuild {
   const seatFrames = new Map<string, THREE.Matrix4>();
   const placeSeat = (label: string, x: number, z0: number) => {
     const T = M.t(x, 0, z0);
-    for (const p of parts) b.add(p.key, p.g, p.m ? T.clone().multiply(p.m) : T);
+    for (const p of parts) {
+      // 9B's card (the seat to the right) sits further down in its pocket, behind the sketchbook and guidebook
+      if (p.key === 'card' && label === '9B') { b.add(p.key, lowCard(p.g), T); continue; }
+      b.add(p.key, p.g, p.m ? T.clone().multiply(p.m) : T);
+    }
     const tilt = -IFE.tiltDeg * Math.PI / 180;
     ifeSlots.push({ seat: label, matrix: T.clone().multiply(M.trs(v3(0, IFE.y, shellRearZ(IFE_Y0) + 0.0145), new THREE.Euler(tilt, 0, 0))) });
     seatFrames.set(label, T);

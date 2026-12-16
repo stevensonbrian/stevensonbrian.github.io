@@ -6,7 +6,7 @@ import { LEFT_PAIR, TRAY_TOP, CONSOLE_W } from '../core/constants';
 import { LaptopScreen } from './screens';
 
 /** Rounded rectangle with individual corner radii (bl, br, tr, tl) in plan. */
-function planRect(x0: number, y0: number, x1: number, y1: number, r: [number, number, number, number]) {
+export function planRect(x0: number, y0: number, x1: number, y1: number, r: [number, number, number, number]) {
   const s = new THREE.Shape();
   const [bl, br, tr, tl] = r;
   s.moveTo(x0 + bl, y0);
@@ -25,6 +25,8 @@ export const TRAY = {
 export interface Workspace {
   tray: THREE.Group;
   trayHalves: THREE.Group[];
+  /** the support arm under the tray's inboard edge, and the knuckle it hangs from */
+  trayArm: { arm: THREE.Object3D; knuckle: THREE.Object3D };
   laptop: THREE.Group;
   lid: THREE.Group;
   screen: LaptopScreen;
@@ -204,7 +206,7 @@ export function buildWorkspace(mats: MatLib): Workspace {
   earbuds.add(caseBody, lidLine, earbudLed, ebBlob);
 
   return {
-    tray, trayHalves: halves, laptop, lid, screen, screenMesh, screenLight, earbuds, earbudLed, keyGlow,
+    tray, trayHalves: halves, trayArm: { arm, knuckle }, laptop, lid, screen, screenMesh, screenLight, earbuds, earbudLed, keyGlow,
     displaySize: { w: DW, h: DH, cy: DCY },
   };
 }

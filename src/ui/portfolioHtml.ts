@@ -159,6 +159,17 @@ function routeMap(p: Profile): string {
     </figure>`;
 }
 
+/** A plain list of fun facts, plus the art from the sketchbook once there is some. */
+function funFacts(p: Profile, base: string): string {
+  const o = p.offDuty;
+  const art = o.art.pieces.length
+    ? `<h3 class="pf-sub">${esc(T.fun_facts_art)}</h3><ul class="pf-gallery">${o.art.pieces.map((a) => `
+        <li><figure><a href="${esc(base + a.file)}"><img src="${esc(base + a.file)}" alt="${esc(a.title)}" loading="lazy" decoding="async"></a>
+          <figcaption><b>${esc(a.title)}</b>${[a.medium, a.year].filter(Boolean).map((t) => ` · ${esc(t!)}`).join('')}</figcaption></figure></li>`).join('')}</ul>`
+    : '';
+  return `<div class="pf-panel pf-facts"><ul class="pf-points">${o.funFacts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${art}</div>`;
+}
+
 function section(id: SectionId, label: string, intro: string, inner: string, p: Profile, o: RenderOptions) {
   const note = o.draft && p.sectionNotes[id] ? `<p class="pf-note">Draft note: ${esc(p.sectionNotes[id]!)}</p>` : '';
   return `
@@ -184,6 +195,7 @@ export function portfolioHTML(p: Profile, o: RenderOptions): string {
     projects: [T.intros.projects, `<div class="pf-cards">${p.projects.map((e) => projectCard(e, o)).join('')}</div>`],
     skills: [T.intros.skills, `<div class="pf-panel"><dl class="pf-skills">${p.skills.map((g) => `<div><dt>${esc(g.group)}</dt><dd><ul class="pf-tags">${g.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd></div>`).join('')}</dl></div>`],
     education: [T.intros.education, legs(p.education)],
+    funfacts: [T.intros.funfacts, funFacts(p, base)],
     resume: [T.intros.resume, `<div class="pf-panel">${resumeHref
       ? `<p><a class="pf-cta" href="${esc(resumeHref)}" download>${esc(T.resume_download)}</a>${p.resume.updated ? ` <span class="pf-org">${esc(T.resume_updated)} ${esc(p.resume.updated)}</span>` : ''}</p>`
       : `<p class="pf-pending">${esc(T.resume_pending)}</p>`}</div>`],

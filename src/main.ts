@@ -316,6 +316,7 @@ function start() {
     laptop: H.laptop, ife: H.ife, window: H.window, dimmerUp: H.dimmer_up,
     dimmerDown: H.dimmer_down, readingLight: H.reading_light, earbuds: H.earbuds, tray: H.tray_out,
     passport: H.passport, ticket: H.ticket, notebook: H.notebook, safetyCard: H.safety_card,
+    sketchbook: H.sketchbook, guidebook: H.guidebook, meal: H.meal, boba: H.boba, carryOn: H.carry_on,
   };
   // the seat-pocket items open small cards over the cabin
   const cards = new ItemCards(profile, {
@@ -509,10 +510,12 @@ function start() {
       case 'earbuds': setSound(!audio.enabled); break;
       case 'tray': toggleTray(); break;
       case 'passport': case 'ticket': case 'notebook': case 'safetyCard':
+      case 'sketchbook': case 'guidebook': case 'meal': case 'carryOn':
         if (mode !== 'free') unfocus();
         tooltip.hidden = true;
         cards.open(id);
         break;
+      case 'boba': world.offDuty.sip(); audio.click('soft'); break;
     }
   };
 

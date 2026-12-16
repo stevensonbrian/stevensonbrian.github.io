@@ -37,11 +37,23 @@ export interface Profile {
   education: Entry[];
   resume: { url: string | null; updated?: string };
   contact: { label: string; value: string; href: string }[];
+  /** Life outside engineering (the "Off duty" section and the things on seat 10B). */
+  offDuty: OffDuty;
   /** Editor notes for whole sections. */
   sectionNotes: Partial<Record<SectionId, string>>;
 }
 
-export type SectionId = 'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact';
+export interface ArtPiece { file: string; title: string; medium?: string; year?: string }
+export interface OffDuty {
+  /** bullets for the portfolio's Fun facts section */
+  funFacts: string[];
+  art: { summary?: string; media: string[]; pieces: ArtPiece[] };
+  philippines: { title: string; place?: string; points: string[] };
+  food: { summary?: string; menu: { course: string; dish: string }[] };
+  active: { summary?: string; items: string[] };
+}
+
+export type SectionId = 'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts';
 
 export const SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
@@ -52,6 +64,7 @@ export const SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'education', label: 'Education' },
   { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
+  { id: 'funfacts', label: 'Fun facts' },
 ];
 
 
@@ -101,6 +114,39 @@ export function parseProfile(raw: unknown): Profile {
   if (!isObj(raw)) throw new Error('profile.yaml: the file is empty or not valid YAML');
   const r = raw;
   const resume = isObj(r.resume) ? r.resume : {};
+  const group = (v: unknown, path: string, keys: string[]): Raw => {
+    if (v === undefined || v === null) { at(path, 'is missing'); return {}; }
+    if (!isObj(v)) { at(path, 'should be a group of named lines'); return {}; }
+    for (const k of Object.keys(v)) if (!keys.includes(k)) at(`${path} → ${k}`, `unknown field (expected one of: ${keys.join(', ')})`);
+    return v;
+  };
+  const od = group(r.off_duty, 'off_duty', ['fun_facts', 'art', 'philippines', 'food', 'active']);
+  const art = group(od.art, 'off_duty → art', ['summary', 'media', 'pieces']);
+  const ph = group(od.philippines, 'off_duty → philippines', ['title', 'place', 'points']);
+  const food = group(od.food, 'off_duty → food', ['summary', 'menu']);
+  const act = group(od.active, 'off_duty → active', ['summary', 'items']);
+  const list = <T,>(v: unknown, path: string, item: (x: Raw, p: string) => T): T[] => {
+    if (v === undefined || v === null) return [];
+    if (!Array.isArray(v)) { at(path, 'should be a list (lines starting with "- ")'); return []; }
+    return v.map((x, i) => isObj(x) ? item(x, `${path} → item ${i + 1}`) : (at(`${path} → item ${i + 1}`, 'should be a group of named lines'), item({}, `${path} → item ${i + 1}`)));
+  };
+  const offDuty: OffDuty = {
+    funFacts: strList(od.fun_facts, 'off_duty → fun_facts', true) ?? [],
+    art: {
+      summary: str(art.summary, 'off_duty → art → summary', false),
+      media: strList(art.media, 'off_duty → art → media') ?? [],
+      pieces: list(art.pieces, 'off_duty → art → pieces', (x, p) => ({
+        file: (str(x.file, `${p} → file`) ?? '').replace(/^\/+/, ''), title: str(x.title, `${p} → title`) ?? '',
+        medium: str(x.medium, `${p} → medium`, false), year: str(x.year, `${p} → year`, false),
+      })),
+    },
+    philippines: { title: str(ph.title, 'off_duty → philippines → title') ?? '', place: str(ph.place, 'off_duty → philippines → place', false), points: strList(ph.points, 'off_duty → philippines → points', true) ?? [] },
+    food: {
+      summary: str(food.summary, 'off_duty → food → summary', false),
+      menu: list(food.menu, 'off_duty → food → menu', (x, p) => ({ course: str(x.course, `${p} → course`) ?? '', dish: str(x.dish, `${p} → dish`) ?? '' })),
+    },
+    active: { summary: str(act.summary, 'off_duty → active → summary', false), items: strList(act.items, 'off_duty → active → items', true) ?? [] },
+  };
   const p: Profile = {
     name: str(r.name, 'name') ?? '',
     headline: str(r.headline, 'headline') ?? '',
@@ -118,6 +164,7 @@ export function parseProfile(raw: unknown): Profile {
     contact: Array.isArray(r.contact) ? r.contact.map((c, i) => isObj(c)
       ? { label: str(c.label, `contact → item ${i + 1} → label`) ?? '', value: str(c.value, `contact → item ${i + 1} → value`) ?? '', href: str(c.href, `contact → item ${i + 1} → href`) ?? '' }
       : (at(`contact → item ${i + 1}`, 'needs label, value and href'), { label: '', value: '', href: '' })) : (r.contact === undefined ? [] : (at('contact', 'should be a list'), [])),
+    offDuty,
     sectionNotes: {},
   };
   if (errors.length) throw new Error(`profile.yaml has ${errors.length} problem${errors.length > 1 ? 's' : ''}:\n  - ${errors.join('\n  - ')}`);

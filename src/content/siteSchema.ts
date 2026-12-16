@@ -13,18 +13,19 @@ export interface Site {
     hover: {
       laptop: S; laptop_stowed: S; ife: S; window: S; window_back: S; dimmer_up: S; dimmer_down: S;
       reading_light: S; earbuds: S; tray_out: S; tray_in: S; passport: S; ticket: S; notebook: S; safety_card: S;
+      sketchbook: S; guidebook: S; meal: S; boba: S; carry_on: S;
     };
     help_title: S; help: { what: S; how: S; touch: S }[]; help_close: S;
   };
   portfolio: {
     back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S; explore_hint_touch: S;
-    sections: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
-    intros: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact', S>;
+    sections: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts', S>;
+    intros: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts', S>;
     passenger: S;
     route: Record<'from' | 'via' | 'to', { label: S; code: S; city: S }>;
     seat_label: S; seat: S; gate_label: S; map_title: S;
     status: { arrived: S; now: S; scheduled: S };
-    interests: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; footer: S; footer_2: S; notes_link: S;
+    interests: S; fun_facts_art: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; footer: S; footer_2: S; notes_link: S;
   };
   notes: { title: S; updated: S; sections: { heading: S; body: S[] }[] };
   cards: {
@@ -33,12 +34,16 @@ export interface Site {
     boarding_pass: { title: S; passenger: S; seat: S; departed: S; arrives: S; connecting: S; link: S };
     notebook: { projects: S; research: S; link: S };
     safety_card: { title: S; subtitle: S; link: S };
+    sketchbook: { title: S; empty: S; link: S };
+    guidebook: { kicker: S; link: S };
+    menu: { title: S; kicker: S; link: S };
+    carry_on: { title: S; tag: S; name_label: S; list_label: S; link: S };
   };
 }
 
 // expected shape: 's' text, 'S' text that may be empty, ['s'] list of text, [{...}] list of objects
 type Shape = 's' | 'S' | Shape[] | { [k: string]: Shape };
-const sec = (v: 's' | 'S') => ({ about: v, experience: v, research: v, projects: v, skills: v, education: v, resume: v, contact: v });
+const sec = (v: 's' | 'S') => ({ about: v, experience: v, research: v, projects: v, skills: v, education: v, resume: v, contact: v, funfacts: v });
 const stop = { label: 's', code: 's', city: 's' } as const;
 const SHAPE: Shape = {
   page: { title: 's', description: 's' },
@@ -49,6 +54,7 @@ const SHAPE: Shape = {
     hover: {
       laptop: 's', laptop_stowed: 's', ife: 's', window: 's', window_back: 's', dimmer_up: 's', dimmer_down: 's',
       reading_light: 's', earbuds: 's', tray_out: 's', tray_in: 's', passport: 's', ticket: 's', notebook: 's', safety_card: 's',
+      sketchbook: 's', guidebook: 's', meal: 's', boba: 's', carry_on: 's',
     },
     help_title: 's', help: [{ what: 's', how: 's', touch: 's' }], help_close: 's',
   },
@@ -56,7 +62,7 @@ const SHAPE: Shape = {
     back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', explore_hint_touch: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
     route: { from: stop, via: stop, to: stop },
     seat_label: 's', seat: 's', gate_label: 's', map_title: 's', status: { arrived: 's', now: 's', scheduled: 's' },
-    interests: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S', notes_link: 's',
+    interests: 's', fun_facts_art: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S', notes_link: 's',
   },
   notes: { title: 's', updated: 'S', sections: [{ heading: 's', body: ['s'] }] },
   cards: {
@@ -65,6 +71,10 @@ const SHAPE: Shape = {
     boarding_pass: { title: 's', passenger: 's', seat: 's', departed: 's', arrives: 's', connecting: 's', link: 's' },
     notebook: { projects: 's', research: 's', link: 's' },
     safety_card: { title: 's', subtitle: 's', link: 's' },
+    sketchbook: { title: 's', empty: 's', link: 's' },
+    guidebook: { kicker: 's', link: 's' },
+    menu: { title: 's', kicker: 's', link: 's' },
+    carry_on: { title: 's', tag: 's', name_label: 's', list_label: 's', link: 's' },
   },
 };
 

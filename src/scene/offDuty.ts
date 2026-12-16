@@ -1,0 +1,789 @@
+import * as THREE from 'three';
+import { rbox, extrudePlan } from './geom';
+import type { MatLib } from './materials';
+import { tex } from './textures';
+import { pocketZ, shellRearZ, POCKET } from './seats';
+import { planRect } from './workspace';
+import { LEFT_PAIR, TRAY_TOP, CONSOLE_W } from '../core/constants';
+
+/**
+ * The seat to the right (10B) belongs to the "off duty" side of the portfolio:
+ * a sketchbook and a guidebook in the pocket of the seat in front of it (9B),
+ * a Thai meal with a boba tea on its tray table, and a backpack on the seat.
+ * Everything here is decoration plus hitboxes; the words live in profile.yaml.
+ */
+export type OffDutyId = 'sketchbook' | 'guidebook' | 'meal' | 'boba' | 'carryOn';
+
+export interface OffDutyBuild {
+  group: THREE.Group;
+  meshes: Map<OffDutyId, THREE.Object3D>;
+  /** steam, the pearls drifting in the tea and the sip */
+  update(dt: number, time: number, reducedMotion: boolean): void;
+  /** take a sip of the boba (a pearl runs up the straw, the tea goes down a little) */
+  sip(): void;
+}
+
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+const std = (color: string, roughness = 0.7, extra: THREE.MeshStandardMaterialParameters = {}) =>
+  new THREE.MeshStandardMaterial({ color, roughness, ...extra });
+/** a seeded random, so the drawings are the same on every visit */
+function rng(seed: number) { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); }
+
+// ---------------------------------------------------------------- covers and food
+function sketchbookCover() {
+  return canvasTex(180, 240, (g) => {
+    g.fillStyle = '#b8875a'; g.fillRect(0, 0, 180, 240);
+    const r = rng(5);
+    for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(60,30,10,${r() * 0.08})`; g.fillRect(r() * 180, r() * 240, 2, 2); }
+    // wire binding along the top
+    g.fillStyle = '#9a9ca3';
+    for (let x = 8; x < 176; x += 10) g.fillRect(x, 4, 5, 9);
+    // a cream label and a few colour swatches, like a painter's book
+    g.fillStyle = '#ece4d3'; g.fillRect(30, 70, 120, 36);
+    g.fillStyle = '#26272b'; g.font = 'bold 15px Georgia, serif'; g.textAlign = 'center';
+    g.fillText('SKETCHBOOK', 90, 94);
+    ['#d9534f', '#f0ad4e', '#5cb85c', '#3d7fd9', '#9b59b6'].forEach((c, i) => { g.fillStyle = c; g.fillRect(36 + i * 22, 190, 16, 16); });
+    // elastic band
+    g.fillStyle = '#26272b'; g.fillRect(150, 16, 9, 224);
+  });
+}
+
+function guidebookCover() {
+  return canvasTex(160, 240, (g) => {
+    // sea and sky
+    const sky = g.createLinearGradient(0, 60, 0, 150);
+    sky.addColorStop(0, '#9fd7ef'); sky.addColorStop(1, '#e8f6f9');
+    g.fillStyle = sky; g.fillRect(0, 0, 160, 160);
+    // a volcano-shaped mountain behind the town and the sea in front
+    g.fillStyle = '#4f8a5b';
+    g.beginPath(); g.moveTo(10, 150); g.lineTo(78, 92); g.lineTo(92, 96); g.lineTo(150, 150); g.closePath(); g.fill();
+    g.fillStyle = '#3f7a4c';
+    g.beginPath(); g.moveTo(60, 150); g.lineTo(78, 92); g.lineTo(84, 150); g.closePath(); g.fill();
+    const sea = g.createLinearGradient(0, 150, 0, 240);
+    sea.addColorStop(0, '#1f9bb5'); sea.addColorStop(1, '#0f5f86');
+    g.fillStyle = sea; g.fillRect(0, 150, 160, 90);
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    for (let i = 0; i < 9; i++) g.fillRect(12 + ((i * 37) % 130), 166 + i * 7, 18, 2);
+    // a palm on the left
+    g.strokeStyle = '#5a3d22'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(26, 200); g.quadraticCurveTo(22, 160, 34, 128); g.stroke();
+    g.fillStyle = '#2f7d3e';
+    for (const a of [-2.6, -2.0, -1.2, -0.5, 0.2]) {
+      g.beginPath(); g.ellipse(34 + Math.cos(a) * 14, 128 + Math.sin(a) * 8, 16, 5, a, 0, Math.PI * 2); g.fill();
+    }
+    // title band
+    g.fillStyle = '#f4c430'; g.fillRect(0, 0, 160, 58);
+    g.fillStyle = '#1b2a3a'; g.textAlign = 'center';
+    g.font = 'bold 19px system-ui, sans-serif'; g.fillText('DUMAGUETE', 80, 26);
+    g.font = 'bold 13px system-ui, sans-serif'; g.fillText('& VALENCIA', 80, 46);
+    g.fillStyle = '#c0392b'; g.fillRect(0, 58, 160, 4);
+  });
+}
+
+function peanutCurry() {
+  // the top of the curry in its bowl: peanut sauce, chicken, a swirl of coconut cream, basil
+  return canvasTex(128, 128, (g) => {
+    const r = rng(17);
+    const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64);
+    gr.addColorStop(0, '#f0a848'); gr.addColorStop(1, '#d98232');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(240,120,40,${0.25 + r() * 0.3})`; g.beginPath(); g.arc(r() * 128, r() * 128, 2 + r() * 3, 0, Math.PI * 2); g.fill(); }
+    // coconut cream swirl
+    g.strokeStyle = 'rgba(255,244,225,.85)'; g.lineWidth = 3;
+    g.beginPath(); for (let t = 0; t < 9; t += 0.2) { const rr = 6 + t * 4; g.lineTo(64 + Math.cos(t) * rr, 64 + Math.sin(t) * rr * 0.9); } g.stroke();
+    // chicken pieces
+    for (let i = 0; i < 11; i++) {
+      const x = 22 + r() * 84, y = 22 + r() * 84;
+      g.fillStyle = '#f0d3a4'; g.beginPath(); g.ellipse(x, y, 7, 5, r() * 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(190,110,50,.5)'; g.fillRect(x - 3, y - 1, 6, 2);
+    }
+    // crushed peanuts, basil and a little chilli
+    for (let i = 0; i < 70; i++) { g.fillStyle = r() > 0.5 ? '#c79a5b' : '#e2bd82'; g.fillRect(24 + r() * 80, 24 + r() * 80, 2, 2); }
+    for (let i = 0; i < 7; i++) { g.fillStyle = '#2f7d32'; g.beginPath(); g.ellipse(30 + r() * 68, 30 + r() * 68, 5, 2.5, r() * 3, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 5; i++) { g.fillStyle = '#c8261b'; g.fillRect(30 + r() * 68, 30 + r() * 68, 4, 2); }
+  });
+}
+
+function brownSugarTea() {
+  // milk tea with brown sugar syrup streaking down the cup ("tiger stripes"), darkest at the bottom
+  return canvasTex(128, 128, (g) => {
+    g.fillStyle = '#ead8bd'; g.fillRect(0, 0, 128, 128);
+    const r = rng(41);
+    const bottom = g.createLinearGradient(0, 70, 0, 128);
+    bottom.addColorStop(0, 'rgba(110,55,20,0)'); bottom.addColorStop(1, 'rgba(110,55,20,.85)');
+    g.fillStyle = bottom; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 16; i++) {
+      const x = r() * 128, w = 2 + r() * 5, top = 4 + r() * 50;
+      g.strokeStyle = `rgba(${120 + r() * 30},${58 + r() * 20},22,${0.45 + r() * 0.35})`; g.lineWidth = w;
+      g.beginPath(); g.moveTo(x, top);
+      for (let y = top; y <= 128; y += 8) g.lineTo(x + Math.sin(y * 0.09 + i) * 5, y);
+      g.stroke();
+    }
+  });
+}
+
+function haloHaloLayers() {
+  // the side of the glass: sweet beans and jellies at the bottom, milky shaved ice above
+  return canvasTex(128, 64, (g) => {
+    const r = rng(29);
+    g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, 128, 64);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.6})`; g.fillRect(r() * 128, r() * 34, 2, 2); }
+    g.fillStyle = '#efe3cf'; g.fillRect(0, 30, 128, 6);
+    g.fillStyle = '#7a3b2a'; g.fillRect(0, 36, 128, 28);
+    const bits = ['#d9443b', '#3aa856', '#f2c230', '#8a4fc0', '#f08a2a', '#5a2a1e', '#f6efe0'];
+    for (let i = 0; i < 90; i++) { g.fillStyle = bits[i % bits.length]; g.fillRect(r() * 126, 36 + r() * 26, 3 + r() * 3, 3 + r() * 2); }
+  });
+}
+
+function filmLid() {
+  return canvasTex(64, 64, (g) => {
+    g.fillStyle = '#f4efe6'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#3540c4'; g.beginPath(); g.arc(32, 32, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f4efe6'; g.font = 'bold 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('BOBA', 32, 36);
+  });
+}
+
+function steamTex() {
+  return canvasTex(32, 32, (g) => {
+    const gr = g.createRadialGradient(16, 16, 1, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  });
+}
+
+function trayLiner() {
+  // the paper liner on the meal tray: off-white with a fine dotted border
+  return canvasTex(256, 180, (g) => {
+    g.fillStyle = '#ece7dc'; g.fillRect(0, 0, 256, 180);
+    const r = rng(3);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(120,110,90,${r() * 0.05})`; g.fillRect(r() * 256, r() * 180, 2, 2); }
+    g.strokeStyle = '#3540c4'; g.lineWidth = 2; g.setLineDash([4, 5]);
+    g.strokeRect(8, 8, 240, 164);
+  });
+}
+
+function riceGrain() {
+  return canvasTex(128, 32, (g) => {
+    g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 128, 32);
+    const r = rng(19);
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = r() > 0.5 ? '#ffffff' : '#e2ddd0';
+      g.save(); g.translate(r() * 128, r() * 32); g.rotate(r() * 3); g.fillRect(-2, -0.8, 4, 1.6); g.restore();
+    }
+  });
+}
+
+function shavedIce() {
+  return canvasTex(128, 32, (g) => {
+    g.fillStyle = '#f2f0ec'; g.fillRect(0, 0, 128, 32);
+    const r = rng(23);
+    for (let i = 0; i < 300; i++) { g.fillStyle = r() > 0.4 ? '#ffffff' : '#dedad4'; g.fillRect(r() * 128, r() * 32, 2, 2); }
+    // a drizzle of evaporated milk with a touch of ube
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(160,110,190,.35)'; g.fillRect(r() * 128, 18 + r() * 14, 5, 2); }
+  });
+}
+
+function napkinTex() {
+  return canvasTex(64, 64, (g) => {
+    g.fillStyle = '#f5f3ee'; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = 'rgba(150,140,120,.35)'; g.lineWidth = 1;
+    for (let x = 6; x < 64; x += 12) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 6, 64); g.stroke(); }
+  });
+}
+
+// ---------------------------------------------------------------- backpack helpers
+/** A front-view panel outline: square bottom corners (lightly rounded), round top corners. Origin at bottom centre. */
+function tombstone(w: number, h: number, r: number) {
+  const s = new THREE.Shape(), rb = 0.015, x0 = -w / 2, x1 = w / 2;
+  s.moveTo(x0 + rb, 0); s.lineTo(x1 - rb, 0); s.quadraticCurveTo(x1, 0, x1, rb);
+  s.lineTo(x1, h - r); s.quadraticCurveTo(x1, h, x1 - r, h);
+  s.lineTo(x0 + r, h); s.quadraticCurveTo(x0, h, x0, h - r);
+  s.lineTo(x0, rb); s.quadraticCurveTo(x0, 0, x0 + rb, 0);
+  return s;
+}
+/** Extrude a panel outline into a soft, padded slab centred on z = 0 (total depth = depth + 2 * bevel). */
+function pillow(shape: THREE.Shape, depth: number, bevel: number, bevelSize: number) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize, bevelSegments: 5, curveSegments: 14 });
+  g.translate(0, 0, -depth / 2);
+  return g;
+}
+/** Points along an outline, pushed outward by `offset`, keeping only those above yMin. */
+function outline(shape: THREE.Shape, n: number, offset: number, yMin: number) {
+  const pts = shape.getSpacedPoints(n);
+  pts.pop();
+  const out: THREE.Vector2[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length];
+    const t = new THREE.Vector2().subVectors(b, a).normalize();
+    const p = pts[i].clone().add(new THREE.Vector2(t.y, -t.x).multiplyScalar(offset));
+    if (p.y >= yMin) out.push(p);
+  }
+  return out;
+}
+/**
+ * Bake every mesh under `root` into root's space, then pull points in front of the back plane (z < back)
+ * toward it by factor f(y): the pack gets slimmer toward the top while its back stays flat.
+ */
+function taperFront(root: THREE.Object3D, back: number, f: (y: number) => number) {
+  root.updateMatrixWorld(true);
+  const inv = root.matrixWorld.clone().invert();
+  const meshes: THREE.Mesh[] = [];
+  root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  for (const m of meshes) {
+    const g = m.geometry.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld));
+    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i), z = pos.getZ(i);
+      if (z < back) pos.setZ(i, back - (back - z) * f(y));
+    }
+    g.computeVertexNormals();
+    m.geometry.dispose();
+    m.geometry = g;
+    m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
+    root.add(m);
+  }
+}
+function tube(points: THREE.Vector3[], radius: number, closed: boolean) {
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), points.length * 2, radius, 5, closed);
+}
+function patchTex() {
+  return canvasTex(64, 48, (g) => {
+    g.fillStyle = '#8a5a34'; g.fillRect(0, 0, 64, 48);
+    const r = rng(13);
+    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(40,20,5,${r() * 0.15})`; g.fillRect(r() * 64, r() * 48, 2, 2); }
+    g.strokeStyle = 'rgba(240,215,170,.8)'; g.lineWidth = 1.5; g.setLineDash([3, 3]);
+    g.strokeRect(5, 5, 54, 38);
+  });
+}
+function meshTex() {
+  return canvasTex(64, 64, (g) => {
+    g.clearRect(0, 0, 64, 64);
+    g.strokeStyle = '#2a2c30'; g.lineWidth = 2.2;
+    for (let i = -64; i < 128; i += 6) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, 64); g.stroke();
+      g.beginPath(); g.moveTo(i + 64, 0); g.lineTo(i, 64); g.stroke();
+    }
+  });
+}
+function ribTex() {
+  return canvasTex(64, 8, (g) => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 8);
+    g.fillStyle = '#9a9a9a';
+    for (let x = 0; x < 64; x += 4) g.fillRect(x, 0, 2, 8);
+  });
+}
+
+export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): OffDutyBuild {
+  const group = new THREE.Group();
+  group.name = 'offDuty';
+  const meshes = new Map<OffDutyId, THREE.Object3D>();
+
+  // ------------------------------------------------ the pocket of 9B: sketchbook and guidebook
+  const pocket = new THREE.Group();
+  pocket.applyMatrix4(frames.get('9B')!);
+  group.add(pocket);
+  const slope = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
+  const place = (o: THREE.Object3D, x: number, yc: number, back: number, thick: number, roll = 0) => {
+    o.position.set(x, yc, pocketZ(x, yc) + back + thick / 2);
+    o.rotation.set(slope, 0, roll);
+  };
+  {
+    // a wire-bound sketchbook: kraft cover, cream page block, wire coils over the top edge, elastic band
+    const w = 0.17, h = 0.23, t = 0.012;
+    const sb = new THREE.Group();
+    const paper = std('#efe9dc', 0.95), back = std('#8a6440', 0.8);
+    const cover = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.8, map: sketchbookCover() });
+    // two covers with the page block between them, a little inset so the paper edges show
+    const ct = 0.0016;
+    const book = new THREE.Mesh(new THREE.BoxGeometry(w, h, ct), [back, back, back, back, cover, back]);
+    book.position.z = t / 2 - ct / 2;
+    const backBoard = new THREE.Mesh(new THREE.BoxGeometry(w, h, ct), back);
+    backBoard.position.z = -t / 2 + ct / 2;
+    const pages = new THREE.Mesh(new THREE.BoxGeometry(w - 0.005, h - 0.006, t - 2 * ct), paper);
+    pages.position.set(-0.0015, -0.002, 0);
+    const wire = std('#b4b7bd', 0.3, { metalness: 0.8 });
+    const coilGeo = new THREE.TorusGeometry(0.0072, 0.0011, 5, 10);
+    for (let x = -w / 2 + 0.01; x <= w / 2 - 0.008; x += 0.0095) {
+      const c = new THREE.Mesh(coilGeo, wire);
+      c.rotation.y = Math.PI / 2; c.position.set(x, h / 2 - 0.003, 0);
+      sb.add(c);
+    }
+    const elastic = new THREE.Mesh(new THREE.BoxGeometry(0.008, h + 0.002, t + 0.003), std('#1e1f23', 0.6));
+    elastic.position.set(w / 2 - 0.022, 0, 0);
+    sb.add(book, backBoard, pages, elastic);
+    sb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    place(sb, -0.025, POCKET.y1 + 0.11 - h / 2, 0.007, t, 0.03);
+    sb.name = 'item:sketchbook';
+    pocket.add(sb);
+    meshes.set('sketchbook', sb);
+  }
+  {
+    // a travel guide: rounded yellow spine, a ribbon bookmark and sticky tabs marking pages
+    const w = 0.105, h = 0.16, t = 0.014;
+    const gb = new THREE.Group();
+    const paper = std('#f1ece0', 0.95), spineMat = std('#f4c430', 0.7);
+    const cover = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.7, map: guidebookCover() });
+    const book = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), [paper, spineMat, paper, paper, cover, spineMat]);
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(t / 2, t / 2, h, 10, 1, false, Math.PI, Math.PI), spineMat);
+    spine.position.set(-w / 2, 0, 0);
+    const ribbon = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.05, 0.0008), std('#c0392b', 0.6));
+    ribbon.position.set(-0.02, h / 2 + 0.012, 0.001); ribbon.rotation.z = 0.12;
+    gb.add(book, spine, ribbon);
+    [['#e74c3c', 0.012], ['#3d7fd9', 0.03], ['#2ecc71', 0.044]].forEach(([c, x], i) => {
+      const tab = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.014, 0.0006), std(c as string, 0.6));
+      tab.position.set(x as number, h / 2 + 0.004, -t / 2 + 0.003 + i * 0.003);
+      gb.add(tab);
+    });
+    gb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    place(gb, -0.128, POCKET.y1 + 0.075 - h / 2, 0.02, t, -0.06);
+    gb.name = 'item:guidebook';
+    pocket.add(gb);
+    meshes.set('guidebook', gb);
+  }
+
+  // ------------------------------------------------ 10B's tray table, deployed
+  // mirror of ours across the seat pair: it folds out of the same centre console
+  const T = { x0: LEFT_PAIR.consoleX + CONSOLE_W / 2 - 0.01, x1: LEFT_PAIR.b + 0.175, z0: -0.55, z1: -0.29, t: 0.017 };
+  const tw = T.x1 - T.x0, td = T.z1 - T.z0, xm = (T.x0 + T.x1) / 2, zm = (T.z0 + T.z1) / 2;
+  const tray = new THREE.Group();
+  tray.position.set(xm, TRAY_TOP - T.t, zm);
+  group.add(tray);
+  {
+    const R = 0.034;
+    for (const s of [-1, 1]) {
+      const hw = tw / 2 - 0.001;
+      const shape = s < 0 ? planRect(-hw, -td / 2, 0, td / 2, [R, 0.003, 0.003, R]) : planRect(0, -td / 2, hw, td / 2, [0.003, R, R, 0.003]);
+      const g = extrudePlan(shape, T.t, 0.004, 2, 8);
+      const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 3.2, uv.getY(i) * 3.2);
+      const m = new THREE.Mesh(g, mats.trayTop);
+      m.position.x = s * 0.001;
+      m.castShadow = true; m.receiveShadow = true;
+      tray.add(m);
+    }
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.002, td - 0.012), mats.black);
+    seam.position.set(0, T.t - 0.0005, 0);
+    tray.add(seam);
+    const slotX = LEFT_PAIR.consoleX + 0.052 - xm;
+    const arm = new THREE.Mesh(rbox(0.012, 0.06, 0.12, 0.004, 2), mats.champagne);
+    arm.position.set(slotX, -0.022, -0.02);
+    const knuckle = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.13, 14).rotateX(Math.PI / 2), mats.champagne);
+    knuckle.position.set(slotX + 0.004, 0.003, -0.02);
+    const bracket = new THREE.Mesh(rbox(0.05, 0.006, 0.14, 0.002, 1), mats.frameDark);
+    bracket.position.set(-tw / 2 + 0.03, -0.0015, -0.02);
+    for (const m of [arm, knuckle, bracket]) { m.castShadow = true; m.receiveShadow = true; tray.add(m); }
+  }
+
+  // ------------------------------------------------ the meal: chicken peanut curry, halo-halo and a brown sugar boba
+  const top = TRAY_TOP;
+  const meal = new THREE.Group();
+  meal.position.set(xm - 0.045, top, zm + 0.005);
+  meal.rotation.y = -0.05;
+  group.add(meal);
+  const ceramic = std('#eeeae2', 0.35);
+  // where the curry bowl sits on the serving tray (the steam rises from here)
+  const BX = -0.02, BZ = 0.035;
+  {
+    const shade = (o: THREE.Object3D) => o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    // serving tray with a raised lip and a paper liner
+    const serving = new THREE.Group();
+    const trayMat = std('#34363c', 0.5);
+    const floor = new THREE.Mesh(rbox(0.3, 0.006, 0.215, 0.012, 2), trayMat);
+    floor.position.y = 0.003;
+    serving.add(floor);
+    for (const [w, d, x, z] of [[0.3, 0.006, 0, -0.1045], [0.3, 0.006, 0, 0.1045], [0.006, 0.215, -0.147, 0], [0.006, 0.215, 0.147, 0]]) {
+      const lip = new THREE.Mesh(rbox(w, 0.012, d, 0.002, 1), trayMat);
+      lip.position.set(x, 0.009, z);
+      serving.add(lip);
+    }
+    const liner = new THREE.Mesh(new THREE.PlaneGeometry(0.284, 0.199), new THREE.MeshStandardMaterial({ map: trayLiner(), roughness: 0.95 }));
+    liner.rotation.x = -Math.PI / 2; liner.position.y = 0.0062;
+    serving.add(liner);
+    shade(serving);
+    meal.add(serving);
+    const Y = 0.0065; // the liner's top: everything sits on it
+
+    // a round bowl of chicken peanut curry, with a blue band on the rim, a dome of jasmine rice and a spoon
+    const bowl = new THREE.Group();
+    bowl.position.set(BX, Y - 0.012, BZ);
+    const bowlPts = [[0, 0.012], [0.04, 0.012], [0.043, 0.0135], [0.045, 0.016], [0.058, 0.028], [0.066, 0.035], [0.07, 0.038], [0.0705, 0.0395], [0.069, 0.04], [0.065, 0.037], [0.054, 0.027], [0.044, 0.02], [0, 0.0185]]
+      .map(([x, y]) => new THREE.Vector2(x, y));
+    const dish = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 36), ceramic);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.0675, 0.0012, 5, 48), std('#2f4fa8', 0.35));
+    rim.rotation.x = Math.PI / 2; rim.position.y = 0.0372;
+    const curry = new THREE.Mesh(new THREE.CircleGeometry(0.06, 36), new THREE.MeshStandardMaterial({ map: peanutCurry(), roughness: 0.3 }));
+    curry.rotation.x = -Math.PI / 2; curry.position.y = 0.031;
+    bowl.add(dish, rim, curry);
+    // chicken pieces and peanuts breaking the surface
+    const cr = rng(11);
+    for (let i = 0; i < 9; i++) {
+      const a = cr() * Math.PI * 2, r = 0.012 + cr() * 0.038;
+      const ch = new THREE.Mesh(rbox(0.014 + cr() * 0.006, 0.008, 0.01 + cr() * 0.005, 0.003, 2), std('#e9c48e', 0.6));
+      ch.position.set(Math.cos(a) * r, 0.032, Math.sin(a) * r); ch.rotation.set(cr() * 0.4, cr() * 3, cr() * 0.4);
+      bowl.add(ch);
+    }
+    for (let i = 0; i < 14; i++) {
+      const a = cr() * Math.PI * 2, r = cr() * 0.05;
+      const pn = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 5, 4), std('#c99a5a', 0.6));
+      pn.position.set(Math.cos(a) * r, 0.0335, Math.sin(a) * r);
+      bowl.add(pn);
+    }
+    const rice = new THREE.Mesh(new THREE.SphereGeometry(0.028, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: riceGrain(), roughness: 0.9 }));
+    rice.scale.set(1, 0.75, 1); rice.position.set(0.02, 0.029, -0.022);
+    // two basil leaves and a slice of red chilli
+    for (const [x, z, a] of [[-0.025, 0.015, 0.5], [-0.016, 0.024, 2.1]]) {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.008, 8, 6).scale(1.7, 0.2, 0.75), std('#2f7d32', 0.5));
+      leaf.rotation.y = a; leaf.position.set(x, 0.033, z);
+      bowl.add(leaf);
+    }
+    const chilli = new THREE.Mesh(new THREE.TorusGeometry(0.0035, 0.0012, 5, 10), std('#c8261b', 0.5));
+    chilli.rotation.x = Math.PI / 2; chilli.position.set(-0.03, 0.0335, -0.012);
+    // a ceramic soup spoon resting on the rim
+    const spoon = new THREE.Group();
+    const sBowl = new THREE.Mesh(new THREE.SphereGeometry(0.014, 14, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.5, 1.35), ceramic);
+    sBowl.position.set(0, 0.008, 0);
+    const sHandle = new THREE.Mesh(rbox(0.01, 0.004, 0.06, 0.002, 1), ceramic);
+    sHandle.position.set(0, 0.012, 0.042); sHandle.rotation.x = -0.25;
+    spoon.add(sBowl, sHandle);
+    spoon.position.set(0.032, 0.03, 0.022); spoon.rotation.y = -0.6;
+    bowl.add(rice, chilli, spoon);
+    shade(bowl);
+
+    // halo-halo in a footed glass: layers, shaved ice, a scoop of ube, leche flan, a long spoon
+    const dessert = new THREE.Group();
+    dessert.position.set(-0.11, Y, -0.05);
+    const GH = 0.068, GR = 0.03;
+    const glassMat = new THREE.MeshStandardMaterial({ color: '#eef4f7', roughness: 0.06, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+    const foot = new THREE.Mesh(new THREE.CylinderGeometry(GR * 0.7, GR * 0.85, 0.006, 22), std('#e3ecef', 0.1, { transparent: true, opacity: 0.55 }));
+    foot.position.y = 0.003;
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(GR, GR * 0.82, GH, 22, 1, true), glassMat);
+    glass.position.y = GH / 2 + 0.004;
+    const lipRing = new THREE.Mesh(new THREE.TorusGeometry(GR, 0.0012, 5, 28), glassMat);
+    lipRing.rotation.x = Math.PI / 2; lipRing.position.y = GH + 0.004;
+    const fill = new THREE.Mesh(new THREE.CylinderGeometry(GR - 0.002, GR * 0.82 - 0.002, GH - 0.008, 22),
+      [new THREE.MeshStandardMaterial({ map: haloHaloLayers(), roughness: 0.8 }), std('#f7f5f0', 0.9), std('#6d3426', 0.8)]);
+    fill.position.y = (GH - 0.008) / 2 + 0.006;
+    const ice = new THREE.Mesh(new THREE.SphereGeometry(GR + 0.002, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: shavedIce(), roughness: 0.95 }));
+    ice.scale.set(1, 0.5, 1); ice.position.y = GH + 0.002;
+    const ube = new THREE.Mesh(new THREE.IcosahedronGeometry(0.016, 2), std('#7b4fa8', 0.8));
+    ube.scale.set(1, 0.85, 1); ube.position.set(-0.004, GH + 0.02, 0.003);
+    const flan = new THREE.Mesh(rbox(0.022, 0.009, 0.015, 0.002, 1), std('#f2c14e', 0.35));
+    flan.position.set(0.014, GH + 0.014, -0.008); flan.rotation.set(0.2, 0.4, -0.25);
+    const caramel = new THREE.Mesh(rbox(0.022, 0.002, 0.015, 0.001, 1), std('#a0581c', 0.3));
+    caramel.position.set(0.0143, GH + 0.0192, -0.0078); caramel.rotation.copy(flan.rotation);
+    const jelly: THREE.Mesh[] = [];
+    for (const [c, x, z] of [['#d9443b', -0.016, -0.012], ['#3aa856', 0.01, 0.016], ['#f2c230', -0.018, 0.014]]) {
+      const j = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.006), std(c as string, 0.3, { transparent: true, opacity: 0.85 }));
+      j.position.set(x as number, GH + 0.012, z as number); j.rotation.set(0.4, 0.7, 0.2);
+      jelly.push(j);
+    }
+    const lspoon = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.12, 8), mats.frame);
+    lspoon.position.set(0.016, GH + 0.012, 0.012); lspoon.rotation.set(0.25, 0, -0.42);
+    dessert.add(foot, glass, lipRing, fill, ice, ube, flan, caramel, ...jelly, lspoon);
+    shade(dessert);
+
+    // a cup of fresh fruit with its foil lid peeled back and a pick: pineapple, melon, watermelon, grapes
+    const fruit = new THREE.Group();
+    fruit.position.set(0.045, Y, -0.06);
+    const FH = 0.04, FR = 0.028;
+    const fcup = new THREE.Mesh(new THREE.CylinderGeometry(FR, FR * 0.8, FH, 22, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#eef4f7', roughness: 0.08, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+    fcup.position.y = FH / 2;
+    const fRim = new THREE.Mesh(new THREE.TorusGeometry(FR + 0.001, 0.0016, 5, 28), std('#e9eef1', 0.2));
+    fRim.rotation.x = Math.PI / 2; fRim.position.y = FH;
+    const foil = new THREE.Mesh(new THREE.CircleGeometry(FR * 0.8, 18, 0, Math.PI), std('#eceff2', 0.35, { metalness: 0.4, side: THREE.DoubleSide }));
+    foil.rotation.set(-1.25, 0.3, 0); foil.position.set(0.004, FH + 0.001, FR - 0.002);
+    fruit.add(fcup, fRim, foil);
+    const fr = rng(7);
+    const fruitCols = ['#f6d04d', '#9fd36b', '#ef5a5a', '#f6d04d', '#f3a14a', '#7d3f9a'];
+    for (let i = 0; i < 18; i++) {
+      const c = fruitCols[i % fruitCols.length];
+      const m = c === '#7d3f9a' ? new THREE.Mesh(new THREE.SphereGeometry(0.0075, 10, 8).scale(1, 1.15, 1), std(c, 0.25))
+        : new THREE.Mesh(rbox(0.013, 0.011, 0.013, 0.002, 1), std(c, 0.45));
+      const a = fr() * Math.PI * 2, rr = Math.sqrt(fr()) * (FR - 0.009);
+      m.position.set(Math.cos(a) * rr, FH - 0.004 + (i > 10 ? 0.008 : 0) + fr() * 0.004, Math.sin(a) * rr);
+      m.rotation.set(fr() * 3, fr() * 3, fr() * 3);
+      fruit.add(m);
+    }
+    const pick = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0008, 0.05, 6), std('#e8d9b5', 0.7));
+    pick.position.set(0.006, FH + 0.018, 0.004); pick.rotation.set(0.2, 0, 0.35);
+    fruit.add(pick);
+    shade(fruit);
+
+    // cutlery rolled in a napkin, running front to back, with a paper band; fork tines and a knife tip peek out
+    const roll = new THREE.Group();
+    roll.position.set(0.115, Y + 0.013, 0.005);
+    const napkin = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.13, 16), new THREE.MeshStandardMaterial({ map: napkinTex(), roughness: 0.95 }));
+    napkin.rotation.x = Math.PI / 2;
+    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.0015, 0.014, 0.13), std('#f5f3ee', 0.95));
+    flap.position.set(0.011, 0.006, 0); flap.rotation.z = 0.6;
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0138, 0.0138, 0.022, 16), std('#3540c4', 0.6));
+    band.rotation.x = Math.PI / 2;
+    const steel = mats.frame;
+    const neck = new THREE.Mesh(rbox(0.009, 0.0025, 0.016, 0.001, 1), steel);
+    neck.position.set(0.003, 0.001, -0.072);
+    roll.add(napkin, flap, band, neck);
+    for (let i = 0; i < 4; i++) {
+      const tine = new THREE.Mesh(new THREE.BoxGeometry(0.0013, 0.0018, 0.016), steel);
+      tine.position.set(-0.0006 + i * 0.0025, 0.001, -0.087);
+      roll.add(tine);
+    }
+    const knife = new THREE.Mesh(rbox(0.007, 0.0018, 0.022, 0.0009, 1), steel);
+    knife.position.set(-0.003, -0.002, 0.075);
+    roll.add(knife);
+    shade(roll);
+
+    // sachets of sugar and chilli flakes
+    const sachets = new THREE.Group();
+    sachets.position.set(0.085, Y + 0.0015, 0.075);
+    for (const [c, x, a] of [['#f3efe6', 0, 0.2], ['#c8261b', 0.006, -0.3]]) {
+      const sc = new THREE.Mesh(rbox(0.022, 0.003, 0.038, 0.001, 1), std(c as string, 0.7));
+      sc.position.set(x as number, (x as number) * 0.5, 0); sc.rotation.y = a as number;
+      sachets.add(sc);
+    }
+    shade(sachets);
+
+    meal.add(bowl, dessert, fruit, roll, sachets);
+  }
+  // hitbox for the meal is the serving tray (added in World)
+  meshes.set('meal', meal);
+
+  // steam over the curry
+  const steamMat = new THREE.SpriteMaterial({ map: steamTex(), color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
+  const steam: { s: THREE.Sprite; phase: number; dx: number }[] = [];
+  for (let i = 0; i < 5; i++) {
+    const s = new THREE.Sprite(steamMat.clone());
+    s.position.set(BX, 0.06, BZ);
+    meal.add(s);
+    steam.push({ s, phase: i / 5, dx: (i % 2 ? 1 : -1) * (0.006 + i * 0.003) });
+  }
+
+  // boba: a clear cup of milk tea with pearls, sealed film and a wide straw
+  const boba = new THREE.Group();
+  boba.position.set(xm + 0.15, top, zm - 0.03);
+  group.add(boba);
+  const CUP_H = 0.14, R_TOP = 0.045, R_BOT = 0.036;
+  const rAt = (y: number) => R_BOT + (R_TOP - R_BOT) * (y / CUP_H);
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(R_TOP, R_BOT, CUP_H, 24, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#eef4f7', roughness: 0.08, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+  cup.position.y = CUP_H / 2;
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(R_BOT, R_BOT, 0.003, 24), std('#dfe6ea', 0.2, { transparent: true, opacity: 0.6 }));
+  base.position.y = 0.0015;
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(R_TOP + 0.002, R_TOP + 0.002, 0.003, 24),
+    [std('#e8e2d8', 0.4), new THREE.MeshStandardMaterial({ map: filmLid(), roughness: 0.4 }), std('#e8e2d8', 0.4)]);
+  lid.position.y = CUP_H + 0.0015;
+  // the tea itself (its height follows the sips)
+  const FULL = 0.115;
+  const teaMat = new THREE.MeshStandardMaterial({ map: brownSugarTea(), roughness: 0.35, transparent: true, opacity: 0.92, depthWrite: false });
+  const tea = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), teaMat);
+  const setTea = (level: number) => {
+    const h = FULL * level;
+    tea.geometry.dispose();
+    tea.geometry = new THREE.CylinderGeometry(rAt(h) - 0.002, R_BOT - 0.002, h, 24);
+    tea.position.y = 0.003 + h / 2;
+  };
+  let level = 1;
+  setTea(level);
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.22, 12), std('#3540c4', 0.35));
+  straw.position.set(0.008, 0.12, 0.004); straw.rotation.set(0.08, 0, -0.12);
+  // the sealed rim, two moulded ribs near the base and a straw wrapper left on the tray
+  const cupEdge = std('#f1f5f7', 0.15, { transparent: true, opacity: 0.55 });
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(R_TOP + 0.0015, 0.0022, 6, 36), cupEdge);
+  rimRing.rotation.x = Math.PI / 2; rimRing.position.y = CUP_H;
+  const ribs: THREE.Mesh[] = [];
+  for (const y of [0.012, 0.02]) {
+    const rb = new THREE.Mesh(new THREE.TorusGeometry(rAt(y) + 0.0004, 0.0008, 4, 36), cupEdge);
+    rb.rotation.x = Math.PI / 2; rb.position.y = y;
+    ribs.push(rb);
+  }
+  const strawTip = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.004, 12, 1, true), std('#2a33a0', 0.35, { side: THREE.DoubleSide }));
+  strawTip.position.set(0.0212, 0.229, 0.0128); strawTip.rotation.copy(straw.rotation);
+  const wrapper = new THREE.Group();
+  wrapper.position.set(-0.01, 0.003, 0.075); wrapper.rotation.y = 0.9;
+  const wr = rng(31);
+  for (let i = 0; i < 5; i++) {
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.014, 8), std('#f3f1ec', 0.85));
+    seg.rotation.set(Math.PI / 2 + (wr() - 0.5) * 0.5, (wr() - 0.5) * 0.6, 0);
+    seg.position.set((wr() - 0.5) * 0.004, 0.0015 + wr() * 0.002, i * 0.011 - 0.022);
+    seg.scale.set(1, 1, 0.55 + wr() * 0.4);
+    wrapper.add(seg);
+  }
+  boba.add(cup, base, lid, tea, straw, rimRing, ...ribs, strawTip, wrapper);
+  for (const m of [base, lid, straw, rimRing, strawTip]) { m.castShadow = true; m.receiveShadow = true; }
+  wrapper.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
+  // pearls
+  const pearlMat = std('#2a170d', 0.22);
+  const pearlGeo = new THREE.SphereGeometry(0.0066, 10, 8);
+  const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; bob: number }[] = [];
+  const pr = rng(41);
+  for (let i = 0; i < 22; i++) {
+    const m = new THREE.Mesh(pearlGeo, pearlMat);
+    const y = 0.01 + (i < 14 ? pr() * 0.014 : 0.014 + pr() * 0.02);
+    pearls.push({ m, a: pr() * Math.PI * 2, r: (R_BOT - 0.01) * Math.sqrt(pr()), y, sp: 0.06 + pr() * 0.08, bob: pr() * 6 });
+    boba.add(m);
+  }
+  meshes.set('boba', boba);
+  // a sip: one pearl rides up the straw
+  const rider = new THREE.Mesh(pearlGeo, pearlMat);
+  rider.visible = false;
+  boba.add(rider);
+  let sipT = -1;
+  const strawDir = new THREE.Vector3(0, 1, 0).applyEuler(straw.rotation);
+  const strawBottom = straw.position.clone().addScaledVector(strawDir, -0.11);
+
+  // ------------------------------------------------ the carry-on: a black canvas backpack on 10B's empty seat
+  // (its footwell is hidden under the tray). It stands on the cushion turned a little away from facing us
+  // square-on, its back toward the aisle armrest, leaning with the seat back. Sized and placed so its far
+  // corner clears the seat back and its front pocket clears 10B's tray (back edge z -0.29 at y 0.64+),
+  // with the water bottle standing beside it. The laptop lands in front of it when our tray is stowed
+  // (trayMotion: local z about -0.53..-0.31).
+  const seat10B = new THREE.Group();
+  seat10B.applyMatrix4(frames.get('10B')!);
+  group.add(seat10B);
+  const carry = new THREE.Group(); // the backpack and the bottle, in 10B's seat frame (the hitbox's parent)
+  seat10B.add(carry);
+  const lean = new THREE.Group();
+  lean.position.set(0.108, 0.447, -0.172);
+  lean.rotation.x = 0.2;
+  carry.add(lean);
+  const bag = new THREE.Group();
+  bag.rotation.y = Math.PI / 2 - 0.22;
+  lean.add(bag);
+  {
+    const W = 0.24, H = 0.42, D = 0.15, BT = 0.022, BS = 0.018;
+    const canvas = std('#303237', 0.92, { map: tex.fabric() });
+    const dark = std('#18191c', 0.8);
+    const webbing = std('#222326', 0.75);
+    const shade = (o: THREE.Object3D) => o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    // the body: a soft, round-topped panel shape with bevelled (padded) edges
+    const body = new THREE.Mesh(pillow(tombstone(W - 2 * BS, H - 2 * BS, 0.085), D - 2 * BT, BT, BS), canvas);
+    body.position.set(0, BS, 0);
+    // a darker base panel
+    const base = new THREE.Mesh(rbox(W + 0.002, 0.055, D + 0.002, 0.022, 3), dark);
+    base.position.y = 0.028;
+    // piping around the front panel
+    const frontZ = -D / 2;
+    const piping = tube(outline(tombstone(W - 2 * BS, H - 2 * BS, 0.085), 120, 0, -1).map((p) => new THREE.Vector3(p.x, p.y + BS, frontZ)), 0.0032, true);
+    const pipeMesh = new THREE.Mesh(piping, dark);
+    // the main zip runs over the top, on the bevel just behind the front panel
+    const mainZip = tube(outline(tombstone(W - 2 * BS, H - 2 * BS, 0.085), 80, BS * 0.75, H * 0.42).map((p) => new THREE.Vector3(p.x, p.y + BS, frontZ + 0.012)), 0.0026, false);
+    const zipMesh = new THREE.Mesh(mainZip, dark);
+    // a big front pocket with its own piping and zip along the top
+    const pocketShape = tombstone(W - 0.08, 0.18, 0.04);
+    const pocketD = 0.03;
+    const fPocket = new THREE.Mesh(pillow(pocketShape, pocketD - 0.016, 0.008, 0.01), canvas);
+    fPocket.position.set(0, 0.055, frontZ - pocketD / 2);
+    const pPipe = new THREE.Mesh(tube(outline(pocketShape, 90, 0, -1).map((p) => new THREE.Vector3(p.x, p.y + 0.055, frontZ - pocketD)), 0.0026, true), dark);
+    const pZip = new THREE.Mesh(tube(outline(pocketShape, 60, -0.012, 0.12).map((p) => new THREE.Vector3(p.x, p.y + 0.055, frontZ - pocketD - 0.0015)), 0.002, false), dark);
+    // a plain stitched leather patch
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 0.032), new THREE.MeshStandardMaterial({ map: patchTex(), roughness: 0.6 }));
+    patch.position.set(0, 0.13, frontZ - pocketD - 0.0025); patch.rotation.y = Math.PI;
+    // zipper pulls with little cord loops
+    const metal = std('#b9bcc2', 0.3, { metalness: 0.7 });
+    const pulls = new THREE.Group();
+    for (const [x, y, z] of [[0.07, 0.205, frontZ - pocketD - 0.006], [-0.05, H - 0.012, frontZ + 0.004]]) {
+      const tab = new THREE.Mesh(rbox(0.008, 0.02, 0.003, 0.002, 1), metal);
+      tab.position.set(x, y - 0.012, z);
+      const cord = new THREE.Mesh(new THREE.TorusGeometry(0.007, 0.0016, 5, 10), dark);
+      cord.position.set(x, y - 0.03, z); cord.scale.set(0.7, 1.3, 1);
+      pulls.add(tab, cord);
+    }
+    // top grab handle (flat webbing)
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 6, 18, Math.PI), webbing);
+    handle.scale.set(1, 1, 0.45); handle.position.set(0, H - 0.004, 0.025);
+    // shoulder straps down the back, padded and pressed flat against the seat
+    const straps = new THREE.Group();
+    for (const sx of [-0.065, 0.065]) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(sx * 0.7, H - 0.05, D / 2 - 0.004), new THREE.Vector3(sx, H * 0.6, D / 2 + 0.01),
+        new THREE.Vector3(sx * 1.1, H * 0.3, D / 2 + 0.009), new THREE.Vector3(sx * 1.25, 0.07, D / 2 - 0.002)]);
+      const strapShape = new THREE.Shape();
+      strapShape.moveTo(-0.006, -0.026); strapShape.lineTo(0.006, -0.026); strapShape.lineTo(0.006, 0.026); strapShape.lineTo(-0.006, 0.026);
+      const st = new THREE.Mesh(new THREE.ExtrudeGeometry(strapShape, { steps: 24, extrudePath: curve, bevelEnabled: false }), webbing);
+      straps.add(st);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.009, 0.0017, 5, 12), metal);
+      ring.position.set(sx * 1.25, 0.06, D / 2 + 0.004); ring.rotation.x = Math.PI / 2;
+      straps.add(ring);
+    }
+    // a compression strap with a buckle across the side facing the front of the seat
+    const sideX = W / 2 + 0.002;
+    const comp = new THREE.Mesh(rbox(0.004, 0.018, D * 0.92, 0.0015, 1), webbing);
+    comp.position.set(sideX + 0.004, 0.25, 0);
+    const buckle = new THREE.Mesh(rbox(0.006, 0.024, 0.03, 0.002, 1), dark);
+    buckle.position.set(sideX + 0.007, 0.25, -0.02);
+    // the water bottle standing on the seat beside the pack: powder-coated grey steel with a brushed rim, ribbed cap and loop
+    const bottle = new THREE.Group();
+    bottle.position.set(-0.035, 0.447, -0.07); bottle.rotation.y = 0.6;
+    const bPts = [[0, 0], [0.028, 0], [0.032, 0.003], [0.033, 0.01], [0.033, 0.168], [0.031, 0.18], [0.026, 0.19], [0.0255, 0.198], [0, 0.198]]
+      .map(([x, y]) => new THREE.Vector2(x, y));
+    const bBody = new THREE.Mesh(new THREE.LatheGeometry(bPts, 32), std('#6a6f76', 0.55, { metalness: 0.25 }));
+    const bRim = new THREE.Mesh(new THREE.CylinderGeometry(0.0262, 0.0262, 0.008, 28), std('#c9ccd0', 0.25, { metalness: 0.85 }));
+    bRim.position.y = 0.198;
+    const bCap = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.0275, 0.028, 32), new THREE.MeshStandardMaterial({ map: ribTex(), color: '#3a3c40', roughness: 0.55 }));
+    bCap.position.y = 0.216;
+    const bTop = new THREE.Mesh(new THREE.SphereGeometry(0.027, 24, 6, 0, Math.PI * 2, 0, Math.PI / 2), std('#3a3c40', 0.55));
+    bTop.scale.y = 0.2; bTop.position.y = 0.23;
+    const bLoop = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0035, 6, 14, Math.PI), std('#3a3c40', 0.55));
+    bLoop.position.y = 0.232;
+    bottle.add(bBody, bRim, bCap, bTop, bLoop);
+    bag.add(body, base, pipeMesh, zipMesh, fPocket, pPipe, pZip, patch, pulls, handle, straps, comp, buckle);
+    // real packs are slimmer at the top than at the base: taper the front toward the back panel
+    taperFront(bag, D / 2, (y) => 1 - 0.42 * Math.pow(THREE.MathUtils.clamp((y - 0.12) / (H - 0.12), 0, 1), 1.3));
+    shade(bag);
+    carry.add(bottle);
+    shade(bottle);
+  }
+  meshes.set('carryOn', carry);
+
+  // ------------------------------------------------ animation
+  const tmp = new THREE.Vector3();
+  return {
+    group, meshes,
+    sip() {
+      if (sipT >= 0) return;
+      sipT = 0;
+      const p = pearls.find((q) => q.m.visible);
+      if (p) p.m.visible = false;
+      rider.visible = true;
+    },
+    update(dt, time, reducedMotion) {
+      // steam: soft puffs rising and fading over the curry
+      for (const st of steam) {
+        const k = reducedMotion ? 0 : (time * 0.32 + st.phase) % 1;
+        st.s.visible = !reducedMotion;
+        st.s.position.set(BX + st.dx * k * 3 + Math.sin(time * 1.3 + st.phase * 9) * 0.006, 0.04 + k * 0.11, BZ + st.dx * 0.5);
+        const sc = 0.02 + k * 0.045;
+        st.s.scale.set(sc, sc, 1);
+        (st.s.material as THREE.SpriteMaterial).opacity = Math.sin(Math.PI * k) * 0.16;
+      }
+      // pearls drift slowly round the bottom of the cup
+      for (const p of pearls) {
+        if (!reducedMotion) p.a += dt * p.sp;
+        const y = p.y + (reducedMotion ? 0 : Math.sin(time * 0.9 + p.bob) * 0.0015);
+        const r = Math.min(p.r, rAt(y) - 0.009);
+        p.m.position.set(Math.cos(p.a) * r, y, Math.sin(p.a) * r);
+      }
+      if (sipT >= 0) {
+        sipT += dt / (reducedMotion ? 0.4 : 0.9);
+        const k = Math.min(1, sipT);
+        tmp.copy(strawBottom).addScaledVector(strawDir, 0.22 * k);
+        rider.position.copy(tmp);
+        level = Math.max(0.35, level - dt * 0.07);
+        setTea(level);
+        if (sipT >= 1) {
+          sipT = -1; rider.visible = false;
+          // a fresh cup once it runs low (the crew is attentive in premium economy)
+          if (level <= 0.36 || !pearls.some((q) => q.m.visible)) { level = 1; setTea(level); pearls.forEach((q) => (q.m.visible = true)); }
+        }
+      }
+    },
+  };
+}

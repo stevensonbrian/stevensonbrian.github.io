@@ -147,7 +147,7 @@ export function buildPocketItems(): PocketItems {
   // ---- the safety card's place (the card itself is part of the batched seat)
   {
     const anchor = new THREE.Object3D();
-    place(anchor, SAFETY_CARD.x, SAFETY_CARD.y, 0.009, 0, 0.02);
+    place(anchor, SAFETY_CARD.x, SAFETY_CARD.y, SAFETY_CARD.z, 0, 0.02);
     anchor.name = 'item:safetyCard';
     group.add(anchor);
     meshes.set('safetyCard', anchor);

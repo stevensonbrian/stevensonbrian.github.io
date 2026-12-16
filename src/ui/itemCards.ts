@@ -7,7 +7,7 @@ const C = site.cards;
  * Cards for the things in the seat pocket. Every line of text comes from the
  * profile (content/profile.ts); the cards only frame it as travel documents.
  */
-export type CardId = 'passport' | 'ticket' | 'notebook' | 'safetyCard';
+export type CardId = 'passport' | 'ticket' | 'notebook' | 'safetyCard' | 'sketchbook' | 'guidebook' | 'meal' | 'carryOn';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const shortOrg = (org = '') => org.split(',')[0].trim();
@@ -16,6 +16,10 @@ const sectionFor: Record<CardId, { hash: string; label: string }> = {
   ticket: { hash: '#pf-education', label: C.boarding_pass.link },
   notebook: { hash: '#pf-projects', label: C.notebook.link },
   safetyCard: { hash: '#pf-skills', label: C.safety_card.link },
+  sketchbook: { hash: '#pf-funfacts', label: C.sketchbook.link },
+  guidebook: { hash: '#pf-funfacts', label: C.guidebook.link },
+  meal: { hash: '#pf-funfacts', label: C.menu.link },
+  carryOn: { hash: '#pf-funfacts', label: C.carry_on.link },
 };
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -234,7 +238,74 @@ function safetyCard(p: Profile): string {
   </div>`;
 }
 
-const RENDER: Record<CardId, (p: Profile) => string> = { passport, ticket, notebook, safetyCard };
+// ---------------------------------------------------------------- the seat to the right (off duty)
+function sketchbook(p: Profile): string {
+  const a = p.offDuty.art;
+  const pieces = a.pieces.length
+    ? `<ul class="sk-grid">${a.pieces.map((x) => `
+        <li><figure><a href="${esc(x.file)}" target="_blank" rel="noopener"><img src="${esc(x.file)}" alt="${esc(x.title)}" loading="lazy" decoding="async"></a>
+          <figcaption>${esc(x.title)}${[x.medium, x.year].filter(Boolean).map((t) => ` · ${esc(t!)}`).join('')}</figcaption></figure></li>`).join('')}</ul>`
+    : `<p class="sk-empty">${esc(C.sketchbook.empty)}</p>`;
+  return `
+  <div class="sk">
+    <div class="sk-wire" aria-hidden="true"></div>
+    <section class="sk-page">
+      <h2 id="card-title">${esc(C.sketchbook.title)}</h2>
+      ${a.summary ? `<p class="sk-sum">${esc(a.summary)}</p>` : ''}
+      ${a.media.length ? `<ul class="sk-media">${a.media.map((m, i) => `<li style="--sw:${['#d9534f', '#f0ad4e', '#5cb85c', '#3d7fd9', '#9b59b6'][i % 5]}">${esc(m)}</li>`).join('')}</ul>` : ''}
+      ${pieces}
+    </section>
+  </div>`;
+}
+
+function guidebook(p: Profile): string {
+  const g = p.offDuty.philippines;
+  return `
+  <div class="gb">
+    <header class="gb-cover">
+      <p class="gb-kicker">${esc(C.guidebook.kicker)}</p>
+      <h2 id="card-title">${esc(g.title)}</h2>
+      ${g.place ? `<p class="gb-place">${esc(g.place)}</p>` : ''}
+      <div class="gb-scene" aria-hidden="true"><i class="gb-sun"></i><i class="gb-hill"></i><i class="gb-sea"></i></div>
+    </header>
+    <ol class="gb-notes">${g.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+  </div>`;
+}
+
+function menu(p: Profile): string {
+  const f = p.offDuty.food;
+  return `
+  <div class="mn">
+    <p class="mn-kicker">${esc(C.menu.kicker)}</p>
+    <h2 id="card-title">${esc(C.menu.title)}</h2>
+    ${f.summary ? `<p class="mn-sum">${esc(f.summary)}</p>` : ''}
+    <dl class="mn-list">${f.menu.map((m) => `<div><dt>${esc(m.course)}</dt><dd>${esc(m.dish)}</dd></div>`).join('')}</dl>
+  </div>`;
+}
+
+function carryOn(p: Profile): string {
+  // a leather luggage tag on a strap, with the address card behind its little window
+  const a = p.offDuty.active;
+  return `
+  <div class="co">
+    <span class="co-strap" aria-hidden="true"></span>
+    <div class="co-leather">
+      <span class="co-slot" aria-hidden="true"></span>
+      <p class="co-tag">${esc(C.carry_on.tag)}</p>
+      <h2 id="card-title">${esc(C.carry_on.title)}</h2>
+      <div class="co-window">
+        <div class="co-card">
+          <p class="co-field"><span>${esc(C.carry_on.name_label)}</span><b>${esc(p.name)}</b></p>
+          <p class="co-field co-field-list"><span>${esc(C.carry_on.list_label)}</span></p>
+          ${a.summary ? `<p class="co-sum">${esc(a.summary)}</p>` : ''}
+          <ul class="co-list">${a.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+const RENDER: Record<CardId, (p: Profile) => string> = { passport, ticket, notebook, safetyCard, sketchbook, guidebook, meal: menu, carryOn };
 
 export interface CardHost {
   /** called when the card closes (focus has been restored by then) */

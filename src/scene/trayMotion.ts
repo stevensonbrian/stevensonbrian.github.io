@@ -25,6 +25,8 @@ export class TrayMotion {
   private readonly from: { laptop: Pose; earbuds: Pose };
   private readonly to: { laptop: Pose; earbuds: Pose };
   private readonly packPivotY: number;
+  /** keeps the support arm hanging straight down while the pack stands up, so it ends inside the armrest */
+  private readonly armPivot = new THREE.Group();
 
   constructor(private ws: Workspace, neighbourSeat: THREE.Matrix4) {
     const tray = ws.tray;
@@ -43,6 +45,11 @@ export class TrayMotion {
     this.seam = tray.children.find((c) => (c as THREE.Mesh).isMesh && (c as THREE.Mesh).geometry.type === 'BoxGeometry'
       && Math.abs(((c as THREE.Mesh).geometry as THREE.BoxGeometry).parameters.width - 0.003) < 1e-6) ?? null;
     for (const c of [...tray.children]) if (c !== this.packPivot) this.packPivot.attach(c);
+    // the arm swings about the knuckle it hangs from
+    this.armPivot.position.copy(ws.trayArm.knuckle.position);
+    this.packPivot.add(this.armPivot);
+    this.armPivot.updateMatrixWorld(true);
+    this.armPivot.attach(ws.trayArm.arm);
 
     this.lidOpen = ws.lid.rotation.x;
     this.screenLightBase = ws.screenLight.intensity;
@@ -51,7 +58,8 @@ export class TrayMotion {
     const pose = (o: THREE.Object3D): Pose => ({ p: o.position.clone(), q: o.quaternion.clone() });
     this.from = { laptop: pose(ws.laptop), earbuds: pose(ws.earbuds) };
     // resting on the empty seat cushion of 10B (cushion top ~0.455 m), clear of the belt buckle
-    const lp = new THREE.Vector3(0.03, 0.4555, -0.29).applyMatrix4(neighbourSeat);
+    // and in front of the backpack leaning on that seat (offDuty.ts)
+    const lp = new THREE.Vector3(-0.02, 0.4555, -0.42).applyMatrix4(neighbourSeat);
     const lq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.085, 0));
     // earbud case on the closed lid, near its front-right corner
     const closedTop = 0.0155 + 0.0049;
@@ -94,6 +102,7 @@ export class TrayMotion {
     // 4. swing the pack upright, 5. drop it into the armrest
     const stand = phase(s, 0.71, 0.85), drop = phase(s, 0.85, 1);
     this.packPivot.rotation.z = -Math.PI / 2 * stand;
+    this.armPivot.rotation.z = Math.PI / 2 * stand;
     this.packPivot.position.x = (TRAY.x1 - TRAY.x0) / 2 + 0.004 * stand;
     this.packPivot.position.y = this.packPivotY - 0.255 * drop;
     ws.tray.visible = drop < 0.999;

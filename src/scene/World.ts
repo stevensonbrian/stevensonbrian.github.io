@@ -8,6 +8,7 @@ import { Lighting } from './lighting';
 import { TrayMotion } from './trayMotion';
 import { buildOverhead } from './overhead';
 import { buildPocketItems, type PocketItems } from './pocketItems';
+import { buildOffDuty, type OffDutyBuild } from './offDuty';
 import { Atmosphere } from './atmosphere';
 import { liningX, WIN } from './cabin';
 import type { ShaftParams } from '../render/shafts';
@@ -18,7 +19,8 @@ import { WINDOW_CY, WINDOW_ZS, WINDOW_PITCH, WINDOW_Z0, LEFT_PAIR, ARMREST_TOP }
 import type { ScreenInset } from '../render/PixelPipeline';
 
 export type InteractId = 'laptop' | 'ife' | 'window' | 'dimmerUp' | 'dimmerDown' | 'readingLight' | 'earbuds' | 'tray'
-  | 'passport' | 'ticket' | 'notebook' | 'safetyCard';
+  | 'passport' | 'ticket' | 'notebook' | 'safetyCard'
+  | 'sketchbook' | 'guidebook' | 'meal' | 'boba' | 'carryOn';
 
 /** Builds the whole environment and owns its per-frame animation state. */
 export class World {
@@ -38,6 +40,8 @@ export class World {
   readonly insets: ScreenInset[];
   readonly trayMotion: TrayMotion;
   readonly pocket: PocketItems;
+  /** the seat to the right: sketchbook, guidebook, meal, boba and backpack */
+  readonly offDuty: OffDutyBuild;
   private movieMat: THREE.MeshBasicMaterial;
   flight: FlightState;
   private flightStart = 0.445;
@@ -102,6 +106,8 @@ export class World {
     this.pocket = buildPocketItems();
     this.pocket.group.applyMatrix4(this.seats.seatFrames.get('9A')!);
     this.scene.add(this.pocket.group);
+    this.offDuty = buildOffDuty(this.mats, this.seats.seatFrames);
+    this.scene.add(this.offDuty.group);
     this.scene.add(this.atmosphere.group);
     this.shafts.light = this.lights.moon;
 
@@ -159,6 +165,13 @@ export class World {
     add('passport', new THREE.BoxGeometry(0.1, 0.135, 0.03), it.get('passport')!, new THREE.Vector3(0, -0.004, 0));
     add('ticket', new THREE.BoxGeometry(0.09, 0.09, 0.02), it.get('ticket')!, new THREE.Vector3(0, 0.06, 0));
     add('safetyCard', new THREE.BoxGeometry(SAFETY_CARD.w + 0.01, SAFETY_CARD.h + 0.01, 0.025), it.get('safetyCard')!, new THREE.Vector3());
+    // the seat to the right
+    const od = this.offDuty.meshes;
+    add('sketchbook', new THREE.BoxGeometry(0.18, 0.24, 0.03), od.get('sketchbook')!, new THREE.Vector3());
+    add('guidebook', new THREE.BoxGeometry(0.115, 0.17, 0.035), od.get('guidebook')!, new THREE.Vector3());
+    add('meal', new THREE.BoxGeometry(0.31, 0.08, 0.225), od.get('meal')!, new THREE.Vector3(0, 0.035, 0));
+    add('boba', new THREE.BoxGeometry(0.1, 0.24, 0.1), od.get('boba')!, new THREE.Vector3(0, 0.11, 0));
+    add('carryOn', new THREE.BoxGeometry(0.31, 0.45, 0.27), od.get('carryOn')!, new THREE.Vector3(0.09, 0.672, -0.145));
     void WINDOW_CY;
   }
 
@@ -222,6 +235,7 @@ export class World {
     lm.emissive.set('#ffd8a8');
     lm.emissiveIntensity = 2.2 * this.lights.readingAmount;
     this.life.update(dt);
+    this.offDuty.update(dt, time, reducedMotion);
     // a neighbour's film: slow, muted colour drift
     const ph = time * 0.11;
     this.movieMat.color.setRGB(0.035 + 0.02 * Math.sin(ph), 0.05 + 0.02 * Math.sin(ph * 1.3 + 1), 0.09 + 0.03 * Math.sin(ph * 0.7 + 2));

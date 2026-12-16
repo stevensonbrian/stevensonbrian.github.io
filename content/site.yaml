@@ -33,6 +33,7 @@ cabin:
     - "{tap} the laptop, then the Portfolio app in its dock"
     - "{tap} the window for a closer look outside"
     - "Check the seat pocket: passport, boarding pass, notebook"
+    - "Look to your right: a sketchbook, a guidebook, lunch and a backpack"
     - "{tap} the seatback screen for the flight map"
     - Change the view outside with the sky button
     - Stand up and look down the aisle with the person button
@@ -67,6 +68,11 @@ cabin:
     ticket: Boarding pass · education
     notebook: Notebook · projects & research
     safety_card: Safety card · skills
+    sketchbook: Sketchbook · art
+    guidebook: Guidebook · the Philippines
+    meal: In-flight meal · menu
+    boba: Boba · take a sip
+    carry_on: Backpack · things I do
   # the "?" panel
   help_title: In your seat
   # each control: how = mouse and keyboard, touch = what phones and tablets show instead
@@ -107,6 +113,9 @@ cabin:
     - what: Seat pocket
       how: "Passport, boarding pass, notebook, safety card"
       touch: "Tap an item in the pocket ahead"
+    - what: Seat to your right
+      how: "Sketchbook, guidebook, meal, boba and a backpack"
+      touch: "Turn right and tap them"
   help_close: Close
 
 # The standard portfolio page
@@ -127,6 +136,7 @@ portfolio:
     education: Education
     resume: Resume
     contact: Contact
+    funfacts: Fun facts
   # a short line under a section heading (leave "" for none)
   intros:
     about: ""
@@ -137,6 +147,7 @@ portfolio:
     education: ""
     resume: ""
     contact: ""
+    funfacts: ""
   passenger: Passenger
   route:
     from: { label: From, code: PHX, city: Phoenix }
@@ -147,10 +158,12 @@ portfolio:
   gate_label: Gate
   map_title: Route so far
   status:
-    arrived: Arrived
+    arrived: Departed
     now: Now boarding
     scheduled: Scheduled
   interests: Interests
+  # heading over your art in the Fun facts section (shown once you add pieces)
+  fun_facts_art: Some of my art
   details_coming: Details coming soon.
   resume_download: Download résumé (PDF)
   resume_updated: Updated
@@ -192,6 +205,23 @@ cards:
     title: Safety information
     subtitle: Skills on board. Please read before take-off.
     link: Skills
+  sketchbook:
+    title: Sketchbook
+    empty: Pieces coming soon.
+    link: Fun facts
+  guidebook:
+    kicker: Travel guide
+    link: Fun facts
+  menu:
+    title: In-flight menu
+    kicker: Today's service
+    link: Fun facts
+  carry_on:
+    title: Backpack
+    tag: Baggage tag
+    name_label: Name
+    list_label: Things I do
+    link: Fun facts
 
 # The "Privacy & site notes" page (/notes/), linked from the bottom of the portfolio.
 # A link is written [text](address). Keep this true to how the site actually works:

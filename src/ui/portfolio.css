@@ -135,6 +135,14 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-pending { font-size: 14px !important; color: var(--muted) !important; }
 
 /* project cards */
+/* off duty: four small panels */
+.pf-facts .pf-points { margin: 0; }
+.pf-facts .pf-sub { margin-top: 18px; }
+.pf-facts .pf-gallery { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.pf-gallery figure { margin: 0; }
+.pf-gallery img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--rule); }
+.pf-gallery figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pf-gallery figcaption b { color: var(--ink); font-weight: 600; }
 .pf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
 .pf-card { padding: 22px 24px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
 .pf-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
