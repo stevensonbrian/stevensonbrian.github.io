@@ -63,7 +63,7 @@ function staticPortfolio(): Plugin {
 <meta property="og:url" content="https://stevensonbrian.github.io/portfolio/" />
 <meta property="og:title" content="${escHtml(site.page.title)}" />
 <meta property="og:description" content="${escHtml(site.page.description)}" />
-<meta property="og:image" content="https://stevensonbrian.github.io/og-cover.png" />
+<meta property="og:image" content="https://stevensonbrian.github.io/og-cover.png?v=4" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="627" />
 <meta property="og:image:alt" content="Brian Stevenson – My Portfolio" />

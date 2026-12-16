@@ -1,5 +1,6 @@
 import type { Profile, Entry } from '../content/profile';
 import { site } from '../content/site';
+import { renderIsland } from '../scene/islandScene';
 
 const C = site.cards;
 
@@ -258,17 +259,32 @@ function sketchbook(p: Profile): string {
   </div>`;
 }
 
+/** Fill the guidebook's picture slot with the painted pixel scene (rendered once, then reused). */
+let islandArt: HTMLCanvasElement | null = null;
+function paintGuidebook(root: HTMLElement) {
+  const slot = root.querySelector<HTMLElement>('.gb-photo');
+  if (!slot) return;
+  islandArt ??= renderIsland(260, 120, 7, 0.3);
+  const c = document.createElement('canvas');
+  c.width = islandArt.width; c.height = islandArt.height;
+  c.getContext('2d')!.drawImage(islandArt, 0, 0);
+  c.setAttribute('aria-hidden', 'true');
+  slot.prepend(c);
+}
+
 function guidebook(p: Profile): string {
   const g = p.offDuty.philippines;
   return `
   <div class="gb">
-    <header class="gb-cover">
-      <p class="gb-kicker">${esc(C.guidebook.kicker)}</p>
-      <h2 id="card-title">${esc(g.title)}</h2>
-      ${g.place ? `<p class="gb-place">${esc(g.place)}</p>` : ''}
-      <div class="gb-scene" aria-hidden="true"><i class="gb-sun"></i><i class="gb-hill"></i><i class="gb-sea"></i></div>
+    <header class="gb-photo">
+      <div class="gb-title">
+        <p class="gb-kicker">${esc(C.guidebook.kicker)}</p>
+        <h2 id="card-title">${esc(g.title)}</h2>
+        ${g.place ? `<p class="gb-place">${esc(g.place)}</p>` : ''}
+      </div>
     </header>
-    <ol class="gb-notes">${g.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+    <div class="gb-ribbon" aria-hidden="true"><i></i></div>
+    <ol class="gb-notes">${g.points.map((t) => `<li><span>${esc(t)}</span></li>`).join('')}</ol>
   </div>`;
 }
 
@@ -362,6 +378,7 @@ export class ItemCards {
     if (!this.current) this.returnFocus = document.activeElement as HTMLElement | null;
     this.current = id;
     this.body.innerHTML = RENDER[id](this.profile);
+    paintGuidebook(this.body);
     this.layer.dataset.card = id;
     const s = sectionFor[id];
     this.more.href = `portfolio/${s.hash}`;

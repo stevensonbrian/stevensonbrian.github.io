@@ -238,10 +238,10 @@ off_duty:
     - "I make art: painting, drawing, watercolor and colored pencil."
     - I spent many summers growing up in the Philippines, in Dumaguete and Valencia.
     - I learned to ride a motorcycle there.
-    - I earned my PADI scuba diving certification there, diving with my dad.
+    - I earned my PADI Open Water Diver certification there, diving with my dad.
     - Thai is my favorite cuisine, especially chicken peanut curry, and I love boba.
     - I go to the gym, run, and hike with a couple of friends.
-    - "On today's in-flight menu: chicken peanut curry, halo-halo and brown sugar milk tea with boba."
+    - "On today's in-flight menu: chicken peanut curry, a fresh fruit cup, halo-halo and brown sugar milk tea with boba."
   # the rest of this block fills the items at the seat to your right in the cabin
   art:
     summary: Painting, drawing, watercolor and colored pencil.
@@ -264,13 +264,15 @@ off_duty:
     points:
       - I spent many summers growing up in the Philippines.
       - I learned to ride a motorcycle there.
-      - I earned my PADI scuba diving certification there, diving with my dad.
+      - I earned my PADI Open Water Diver certification there, diving with my dad.
   # the meal on the tray: change the dishes to whatever you like
   food:
     summary: Thai is my favorite cuisine, especially chicken peanut curry, and I love boba.
     menu:
       - course: Main
         dish: Chicken peanut curry
+      - course: Side
+        dish: Fresh fruit cup
       - course: Dessert
         dish: Halo-halo
       - course: Drink

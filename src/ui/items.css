@@ -138,18 +138,24 @@
 .sk-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #e8e2d4; }
 .sk-grid figcaption { margin-top: 6px; font-family: var(--hand); font-size: 19px; color: #3b3c42; }
 
-.gb { border-radius: 8px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); background: #f6f1e5; color: #1b2a3a; }
-.gb-cover { position: relative; padding: 20px 24px 0; background: #f4c430; border-bottom: 4px solid #c0392b; }
-.gb-kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #6b4b06; }
-.gb-cover h2 { margin: 4px 0 0; font-size: 30px; font-weight: 800; letter-spacing: .01em; line-height: 1.1; text-transform: uppercase; }
-.gb-place { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
-.gb-scene { position: relative; height: 92px; margin: 16px -24px 0; background: linear-gradient(#9fd7ef, #e8f6f9 70%); overflow: hidden; }
-.gb-sun { position: absolute; right: 64px; top: 14px; width: 30px; height: 30px; border-radius: 50%; background: #fff3c4; }
-.gb-hill { position: absolute; left: 10%; bottom: 26px; width: 0; height: 0; border-left: 90px solid transparent; border-right: 110px solid transparent; border-bottom: 56px solid #4f8a5b; }
-.gb-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .5) 0 16px, transparent 16px 44px) 0 9px / 100% 2px no-repeat, linear-gradient(#1f9bb5, #0f5f86); }
-.gb-notes { margin: 0; padding: 18px 24px 22px 44px; font-size: 15px; line-height: 1.55; }
-.gb-notes li { margin: 0 0 8px; padding-left: 4px; }
-.gb-notes li::marker { font-weight: 800; color: #c0392b; }
+/* the guidebook: a folded tourism pamphlet: a full-bleed picture with the title over the sky,
+   a blue and red ribbon with a small gold sun, then matte paper with tri-fold creases */
+.gb { position: relative; border-radius: 4px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); color: #1d2a3a;
+  background:
+    linear-gradient(90deg, transparent calc(33.3% - 1px), rgba(0, 0, 0, .07) 33.3%, rgba(255, 255, 255, .5) calc(33.3% + 1px), transparent calc(33.3% + 3px)),
+    linear-gradient(90deg, transparent calc(66.6% - 1px), rgba(0, 0, 0, .07) 66.6%, rgba(255, 255, 255, .5) calc(66.6% + 1px), transparent calc(66.6% + 3px)),
+    #fbf8f1; }
+.gb-photo { position: relative; height: 240px; overflow: hidden; background: #3f86cf; }
+.gb-photo canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.gb-title { position: relative; z-index: 1; padding: 22px 26px 0; color: #fff; text-shadow: 0 1px 0 rgba(4, 28, 66, .9), 0 0 1px rgba(4, 28, 66, .9); -webkit-font-smoothing: antialiased; }
+.gb-kicker { display: inline-block; margin: 0; padding: 3px 9px; border-radius: 2px; background: #0b3d91; font-size: 10.5px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; text-shadow: none; }
+.gb-title h2 { margin: 10px 0 0; font-family: Georgia, 'Times New Roman', serif; font-size: 34px; font-weight: 700; line-height: 1.05; letter-spacing: .005em; }
+.gb-place { margin: 6px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.gb-ribbon { position: relative; height: 10px; background: linear-gradient(#0b3d91 0 50%, #c8102e 50% 100%); }
+.gb-ribbon i { position: absolute; right: 26px; top: -9px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, #f6c445 0 6px, transparent 6.5px), repeating-conic-gradient(#f6c445 0 10deg, transparent 10deg 45deg); box-shadow: 0 0 0 3px #fbf8f1; }
+.gb-notes { margin: 0; padding: 20px 26px 22px; list-style: none; counter-reset: gb; font-size: 15px; line-height: 1.55; }
+.gb-notes li { display: flex; gap: 12px; margin: 0 0 10px; counter-increment: gb; }
+.gb-notes li::before { content: counter(gb); flex: 0 0 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: #0b3d91; color: #fff; font-size: 12px; font-weight: 700; line-height: 24px; text-align: center; }
 
 .mn { padding: 26px 30px 28px; border-radius: 8px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); background: #f7f3ea; color: #1f2230; text-align: center;
   border-top: 6px solid #3540c4; }

@@ -23,11 +23,10 @@ export interface RenderOptions {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
-/** IATA city codes for the places in the profile; Remote says so (as on the passport stamps), an unknown place TBA. */
+/** IATA city codes for the places in the profile; Remote (or any place without a code) gets a dash, an unknown place TBA. */
 const CITY_CODES: Record<string, string> = { Houston: 'HOU', Tucson: 'TUS', Scottsdale: 'SCF', Phoenix: 'PHX' };
 function cityCode(e: Entry): { code: string; place: string } {
   if (!e.where) return { code: 'TBA', place: 'Location TBA' };
-  if (/remote/i.test(e.where)) return { code: 'REMOTE', place: e.where };
   const city = e.where.split(',')[0].trim();
   return { code: CITY_CODES[city] ?? '—', place: e.where };
 }

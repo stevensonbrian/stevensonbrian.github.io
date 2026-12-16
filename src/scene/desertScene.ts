@@ -9,15 +9,15 @@ import type { SkyId } from './exterior';
  * Rendered once per sky into an offscreen canvas (about 100–200 ms).
  */
 
-type RGB = [number, number, number];
-const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
-const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const mul = (a: RGB, b: RGB): RGB => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
-const add = (a: RGB, b: RGB, k = 1): RGB => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
-const scl = (a: RGB, k: number): RGB => [a[0] * k, a[1] * k, a[2] * k];
-const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
-const sstep = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const css = (c: RGB, a = 1) => `rgba(${Math.round(clamp01(c[0]) * 255)},${Math.round(clamp01(c[1]) * 255)},${Math.round(clamp01(c[2]) * 255)},${a})`;
+export type RGB = [number, number, number];
+export const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+export const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const mul = (a: RGB, b: RGB): RGB => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
+export const add = (a: RGB, b: RGB, k = 1): RGB => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+export const scl = (a: RGB, k: number): RGB => [a[0] * k, a[1] * k, a[2] * k];
+export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+export const sstep = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+export const css = (c: RGB, a = 1) => `rgba(${Math.round(clamp01(c[0]) * 255)},${Math.round(clamp01(c[1]) * 255)},${Math.round(clamp01(c[2]) * 255)},${a})`;
 
 function hash(ix: number, iy: number, seed: number) {
   let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(seed, 2246822519);
@@ -25,20 +25,20 @@ function hash(ix: number, iy: number, seed: number) {
   h ^= h >>> 16;
   return (h >>> 0) / 4294967296;
 }
-function noise(x: number, y: number, seed: number) {
+export function noise(x: number, y: number, seed: number) {
   const ix = Math.floor(x), iy = Math.floor(y);
   const fx = x - ix, fy = y - iy;
   const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
   const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
   return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
 }
-function fbm(x: number, y: number, oct: number, seed: number) {
+export function fbm(x: number, y: number, oct: number, seed: number) {
   let s = 0, amp = 0.5, norm = 0;
   for (let i = 0; i < oct; i++) { s += amp * noise(x, y, seed + i * 17); norm += amp; x = x * 2.03 + 1.7; y = y * 2.03 + 3.1; amp *= 0.5; }
   return s / norm;
 }
 /** sharp-crested noise for mountain ridges */
-function ridged(x: number, oct: number, seed: number) {
+export function ridged(x: number, oct: number, seed: number) {
   let s = 0, amp = 0.5, norm = 0, f = 1;
   for (let i = 0; i < oct; i++) { const n = 1 - Math.abs(noise(x * f, i * 7.3, seed + i) * 2 - 1); s += amp * n * n; norm += amp; f *= 2.1; amp *= 0.5; }
   return s / norm;

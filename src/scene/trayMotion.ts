@@ -57,9 +57,9 @@ export class TrayMotion {
 
     const pose = (o: THREE.Object3D): Pose => ({ p: o.position.clone(), q: o.quaternion.clone() });
     this.from = { laptop: pose(ws.laptop), earbuds: pose(ws.earbuds) };
-    // resting on the empty seat cushion of 10B (cushion top ~0.455 m), clear of the belt buckle
+    // resting on the empty seat cushion of 10B (cushion top ~0.476 m there, measured by raycast), clear of the belt buckle
     // and in front of the backpack leaning on that seat (offDuty.ts)
-    const lp = new THREE.Vector3(-0.02, 0.4555, -0.42).applyMatrix4(neighbourSeat);
+    const lp = new THREE.Vector3(-0.02, 0.4765, -0.42).applyMatrix4(neighbourSeat);
     const lq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.085, 0));
     // earbud case on the closed lid, near its front-right corner
     const closedTop = 0.0155 + 0.0049;

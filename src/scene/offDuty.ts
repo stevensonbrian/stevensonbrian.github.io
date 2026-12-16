@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rbox, extrudePlan } from './geom';
 import type { MatLib } from './materials';
+import { renderIsland } from './islandScene';
 import { tex } from './textures';
 import { pocketZ, shellRearZ, POCKET } from './seats';
 import { planRect } from './workspace';
@@ -57,34 +58,42 @@ function sketchbookCover() {
 }
 
 function guidebookCover() {
-  return canvasTex(160, 240, (g) => {
-    // sea and sky
-    const sky = g.createLinearGradient(0, 60, 0, 150);
-    sky.addColorStop(0, '#9fd7ef'); sky.addColorStop(1, '#e8f6f9');
-    g.fillStyle = sky; g.fillRect(0, 0, 160, 160);
-    // a volcano-shaped mountain behind the town and the sea in front
-    g.fillStyle = '#4f8a5b';
-    g.beginPath(); g.moveTo(10, 150); g.lineTo(78, 92); g.lineTo(92, 96); g.lineTo(150, 150); g.closePath(); g.fill();
-    g.fillStyle = '#3f7a4c';
-    g.beginPath(); g.moveTo(60, 150); g.lineTo(78, 92); g.lineTo(84, 150); g.closePath(); g.fill();
-    const sea = g.createLinearGradient(0, 150, 0, 240);
-    sea.addColorStop(0, '#1f9bb5'); sea.addColorStop(1, '#0f5f86');
-    g.fillStyle = sea; g.fillRect(0, 150, 160, 90);
-    g.fillStyle = 'rgba(255,255,255,.55)';
-    for (let i = 0; i < 9; i++) g.fillRect(12 + ((i * 37) % 130), 166 + i * 7, 18, 2);
-    // a palm on the left
-    g.strokeStyle = '#5a3d22'; g.lineWidth = 4;
-    g.beginPath(); g.moveTo(26, 200); g.quadraticCurveTo(22, 160, 34, 128); g.stroke();
-    g.fillStyle = '#2f7d3e';
-    for (const a of [-2.6, -2.0, -1.2, -0.5, 0.2]) {
-      g.beginPath(); g.ellipse(34 + Math.cos(a) * 14, 128 + Math.sin(a) * 8, 16, 5, a, 0, Math.PI * 2); g.fill();
-    }
-    // title band
-    g.fillStyle = '#f4c430'; g.fillRect(0, 0, 160, 58);
-    g.fillStyle = '#1b2a3a'; g.textAlign = 'center';
-    g.font = 'bold 19px system-ui, sans-serif'; g.fillText('DUMAGUETE', 80, 26);
-    g.font = 'bold 13px system-ui, sans-serif'; g.fillText('& VALENCIA', 80, 46);
-    g.fillStyle = '#c0392b'; g.fillRect(0, 58, 160, 4);
+  // a folded tourism pamphlet, drawn at 2x (320 x 480): the painted pixel view of Dumaguete and the
+  // twin peaks full-bleed at the top with the title in white over the sky, a blue and red ribbon
+  // with a small gold sun, then matte paper with the place name
+  return canvasTex(320, 480, (g) => {
+    const art = renderIsland(260, 150, 11);
+    g.imageSmoothingEnabled = false;
+    g.drawImage(art, 50, 0, 160, 150, 0, 0, 320, 300); // the middle of the view, at 2 px per pixel
+    const shade = g.createLinearGradient(0, 0, 0, 170);
+    shade.addColorStop(0, 'rgba(6,30,70,.6)'); shade.addColorStop(1, 'rgba(6,30,70,0)');
+    g.fillStyle = shade; g.fillRect(0, 0, 320, 170);
+    g.textAlign = 'left';
+    g.fillStyle = '#0b3d91'; g.fillRect(20, 18, 112, 20);
+    g.fillStyle = '#fff'; g.font = 'bold 11px system-ui, sans-serif'; g.fillText('T R A V E L   G U I D E', 28, 32);
+    g.shadowColor = 'rgba(0,20,50,.5)'; g.shadowBlur = 8;
+    g.font = 'bold 44px Georgia, "Times New Roman", serif'; g.fillText('Dumaguete', 18, 86);
+    g.font = 'bold 30px Georgia, "Times New Roman", serif'; g.fillText('& Valencia', 20, 120);
+    g.shadowBlur = 0;
+    // ribbon and sun
+    g.fillStyle = '#0b3d91'; g.fillRect(0, 300, 320, 7);
+    g.fillStyle = '#c8102e'; g.fillRect(0, 307, 320, 7);
+    g.fillStyle = '#fbf8f1'; g.fillRect(0, 314, 320, 166);
+    g.save(); g.translate(276, 307);
+    g.fillStyle = '#fbf8f1'; g.beginPath(); g.arc(0, 0, 19, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f6c445';
+    for (let i = 0; i < 8; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-2.5, -8); g.lineTo(0, -16); g.lineTo(2.5, -8); g.fill(); }
+    g.beginPath(); g.arc(0, 0, 7, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // the paper: place name, a short rule and a few lines of small print
+    g.fillStyle = '#0b3d91'; g.font = 'bold 15px system-ui, sans-serif'; g.fillText('NEGROS ORIENTAL', 20, 352);
+    g.fillStyle = '#c8102e'; g.font = 'bold 12px system-ui, sans-serif'; g.fillText('PHILIPPINES', 20, 372);
+    g.fillStyle = '#c8b99a'; g.fillRect(20, 386, 60, 2);
+    g.fillStyle = 'rgba(29,42,58,.35)';
+    for (let i = 0; i < 6; i++) g.fillRect(20, 404 + i * 11, i % 3 === 2 ? 180 : 270, 4);
+    // tri-fold creases and a little edge wear
+    for (const x of [107, 214]) { g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(x, 0, 1, 480); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 1, 0, 1, 480); }
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, 317, 477);
   });
 }
 
@@ -113,19 +122,53 @@ function peanutCurry() {
 }
 
 function brownSugarTea() {
-  // milk tea with brown sugar syrup streaking down the cup ("tiger stripes"), darkest at the bottom
-  return canvasTex(128, 128, (g) => {
-    g.fillStyle = '#ead8bd'; g.fillRect(0, 0, 128, 128);
+  // brown sugar milk tea: creamy milk tea with thick caramel-brown syrup "tiger stripes" climbing the
+  // inside of the cup from a dark syrup layer at the bottom, thinning and fading as they rise
+  return canvasTex(256, 256, (g) => {
     const r = rng(41);
-    const bottom = g.createLinearGradient(0, 70, 0, 128);
-    bottom.addColorStop(0, 'rgba(110,55,20,0)'); bottom.addColorStop(1, 'rgba(110,55,20,.85)');
-    g.fillStyle = bottom; g.fillRect(0, 0, 128, 128);
-    for (let i = 0; i < 16; i++) {
-      const x = r() * 128, w = 2 + r() * 5, top = 4 + r() * 50;
-      g.strokeStyle = `rgba(${120 + r() * 30},${58 + r() * 20},22,${0.45 + r() * 0.35})`; g.lineWidth = w;
-      g.beginPath(); g.moveTo(x, top);
-      for (let y = top; y <= 128; y += 8) g.lineTo(x + Math.sin(y * 0.09 + i) * 5, y);
-      g.stroke();
+    const milk = g.createLinearGradient(0, 0, 0, 256);
+    milk.addColorStop(0, '#f1e2c8'); milk.addColorStop(0.6, '#e2c8a2'); milk.addColorStop(1, '#c79a66');
+    g.fillStyle = milk; g.fillRect(0, 0, 256, 256);
+    // the syrup pooled at the bottom
+    const pool = g.createLinearGradient(0, 160, 0, 256);
+    pool.addColorStop(0, 'rgba(80,34,10,0)'); pool.addColorStop(0.35, 'rgba(80,34,10,.9)'); pool.addColorStop(1, 'rgba(45,18,5,1)');
+    g.fillStyle = pool; g.fillRect(0, 160, 256, 96);
+    // tiger stripes: wide wavy streaks that lean as they rise and taper toward the top
+    for (let i = 0; i < 11; i++) {
+      const x0 = (i / 11) * 256 + r() * 14, top = 20 + r() * 90, lean = (r() - 0.3) * 40;
+      for (let pass = 0; pass < 2; pass++) {
+        g.beginPath();
+        const steps = 24;
+        const pts: [number, number, number][] = [];
+        for (let k = 0; k <= steps; k++) {
+          const t = k / steps, y = 256 - t * (256 - top);
+          const x = x0 + lean * t + Math.sin(t * 6 + i) * 6;
+          const w = (pass ? 4.5 : 13 + r() * 3) * (1 - t * 0.8);
+          pts.push([x, y, w]);
+        }
+        g.moveTo(pts[0][0] - pts[0][2], pts[0][1]);
+        for (const [x, y, w] of pts) g.lineTo(x - w, y);
+        for (let k = pts.length - 1; k >= 0; k--) g.lineTo(pts[k][0] + pts[k][2], pts[k][1]);
+        g.closePath();
+        const grad = g.createLinearGradient(0, 256, 0, top);
+        grad.addColorStop(0, pass ? 'rgba(40,16,4,1)' : 'rgba(84,36,10,1)');
+        grad.addColorStop(0.65, pass ? 'rgba(60,26,8,.7)' : 'rgba(112,52,18,.8)');
+        grad.addColorStop(1, 'rgba(150,80,35,0)');
+        g.fillStyle = grad; g.fill();
+      }
+    }
+    // tapioca pearls pressed against the cup in the syrup at the bottom: dark, glossy, with a highlight
+    for (let i = 0; i < 26; i++) {
+      const x = r() * 256, y = 212 + r() * 40, rad = 9.5 + r() * 2.5;
+      g.fillStyle = '#1d0c04'; g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(120,60,25,.55)'; g.beginPath(); g.arc(x + rad * 0.2, y + rad * 0.25, rad * 0.6, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,235,210,.75)'; g.beginPath(); g.arc(x - rad * 0.35, y - rad * 0.35, rad * 0.22, 0, Math.PI * 2); g.fill();
+    }
+    // a few thin drips between the stripes
+    for (let i = 0; i < 14; i++) {
+      const x = r() * 256, top = 90 + r() * 110;
+      g.strokeStyle = `rgba(100,46,16,${0.35 + r() * 0.3})`; g.lineWidth = 1.5 + r() * 1.5;
+      g.beginPath(); g.moveTo(x, 256); g.quadraticCurveTo(x + (r() - 0.5) * 16, (256 + top) / 2, x + (r() - 0.5) * 10, top); g.stroke();
     }
   });
 }
@@ -228,22 +271,17 @@ function outline(shape: THREE.Shape, n: number, offset: number, yMin: number) {
   }
   return out;
 }
-/**
- * Bake every mesh under `root` into root's space, then pull points in front of the back plane (z < back)
- * toward it by factor f(y): the pack gets slimmer toward the top while its back stays flat.
- */
-function taperFront(root: THREE.Object3D, back: number, f: (y: number) => number) {
+/** Bake every mesh under `root` into root's space, then move each vertex with `fn` (in root space). */
+function sculpt(root: THREE.Object3D, fn: (v: THREE.Vector3) => void) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert();
   const meshes: THREE.Mesh[] = [];
   root.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+  const v = new THREE.Vector3();
   for (const m of meshes) {
     const g = m.geometry.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld));
     const pos = g.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i), z = pos.getZ(i);
-      if (z < back) pos.setZ(i, back - (back - z) * f(y));
-    }
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); fn(v); pos.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals();
     m.geometry.dispose();
     m.geometry = g;
@@ -320,7 +358,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     elastic.position.set(w / 2 - 0.022, 0, 0);
     sb.add(book, backBoard, pages, elastic);
     sb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    place(sb, -0.025, POCKET.y1 + 0.11 - h / 2, 0.007, t, 0.03);
+    place(sb, -0.025, POCKET.y1 + 0.11 - h / 2, 0.001, t, 0.03);
     sb.name = 'item:sketchbook';
     pocket.add(sb);
     meshes.set('sketchbook', sb);
@@ -343,7 +381,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
       gb.add(tab);
     });
     gb.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    place(gb, -0.128, POCKET.y1 + 0.075 - h / 2, 0.02, t, -0.06);
+    place(gb, -0.112, POCKET.y1 + 0.075 - h / 2, 0.0135, t, -0.04);
     gb.name = 'item:guidebook';
     pocket.add(gb);
     meshes.set('guidebook', gb);
@@ -474,15 +512,32 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     const ice = new THREE.Mesh(new THREE.SphereGeometry(GR + 0.002, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: shavedIce(), roughness: 0.95 }));
     ice.scale.set(1, 0.5, 1); ice.position.y = GH + 0.002;
     const ube = new THREE.Mesh(new THREE.IcosahedronGeometry(0.016, 2), std('#7b4fa8', 0.8));
-    ube.scale.set(1, 0.85, 1); ube.position.set(-0.004, GH + 0.02, 0.003);
+    ube.scale.set(1, 0.85, 1); ube.position.set(-0.009, GH + 0.019, -0.007);
     const flan = new THREE.Mesh(rbox(0.022, 0.009, 0.015, 0.002, 1), std('#f2c14e', 0.35));
     flan.position.set(0.014, GH + 0.014, -0.008); flan.rotation.set(0.2, 0.4, -0.25);
     const caramel = new THREE.Mesh(rbox(0.022, 0.002, 0.015, 0.001, 1), std('#a0581c', 0.3));
     caramel.position.set(0.0143, GH + 0.0192, -0.0078); caramel.rotation.copy(flan.rotation);
     const jelly: THREE.Mesh[] = [];
-    for (const [c, x, z] of [['#d9443b', -0.016, -0.012], ['#3aa856', 0.01, 0.016], ['#f2c230', -0.018, 0.014]]) {
-      const j = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.006, 0.006), std(c as string, 0.3, { transparent: true, opacity: 0.85 }));
-      j.position.set(x as number, GH + 0.012, z as number); j.rotation.set(0.4, 0.7, 0.2);
+    // a loose, lopsided scatter: most of it spilled toward the front-left, a couple of strays elsewhere,
+    // in mixed sizes (nata de coco strips, jelly cubes), half sunk into the ice
+    const jr = rng(4242);
+    const iceTop = (x: number, z: number) => GH + 0.002 + 0.5 * Math.sqrt(Math.max(0, (GR + 0.002) ** 2 - x * x - z * z));
+    const jellyBits: [string, number, number, number, number, number, number][] = [
+      // colour, x, z, w, h, d, extra lift (pieces resting on others)
+      ['#d9443b', -0.004, 0.016, 0.0065, 0.006, 0.0055, 0],
+      ['#3aa856', 0.003, 0.019, 0.005, 0.0045, 0.005, 0],
+      ['#f4efe2', -0.001, 0.015, 0.009, 0.0035, 0.0045, 0.005],
+      ['#f2c230', -0.011, 0.02, 0.0045, 0.004, 0.0045, 0],
+      ['#d9443b', 0.008, 0.013, 0.004, 0.0035, 0.0035, 0.002],
+      ['#3aa856', -0.002, 0.022, 0.0045, 0.004, 0.004, 0.003],
+      ['#f4efe2', -0.017, 0.012, 0.007, 0.003, 0.004, 0],
+      ['#f2c230', 0.022, 0.006, 0.004, 0.004, 0.004, 0],
+      ['#3aa856', -0.024, -0.009, 0.004, 0.0035, 0.004, 0],
+    ];
+    for (const [c, x, z, w, h, d, lift] of jellyBits) {
+      const j = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(c, 0.3, { transparent: true, opacity: c === '#f4efe2' ? 0.92 : 0.85 }));
+      j.position.set(x, iceTop(x, z) - h * 0.25 + lift, z);
+      j.rotation.set((jr() - 0.5) * 1.4, jr() * Math.PI, (jr() - 0.5) * 1.4);
       jelly.push(j);
     }
     const lspoon = new THREE.Mesh(new THREE.CylinderGeometry(0.0018, 0.0018, 0.12, 8), mats.frame);
@@ -500,21 +555,35 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     const fRim = new THREE.Mesh(new THREE.TorusGeometry(FR + 0.001, 0.0016, 5, 28), std('#e9eef1', 0.2));
     fRim.rotation.x = Math.PI / 2; fRim.position.y = FH;
     const foil = new THREE.Mesh(new THREE.CircleGeometry(FR * 0.8, 18, 0, Math.PI), std('#eceff2', 0.35, { metalness: 0.4, side: THREE.DoubleSide }));
-    foil.rotation.set(-1.25, 0.3, 0); foil.position.set(0.004, FH + 0.001, FR - 0.002);
+    // peeled back from the rim and folded outward, hanging over the edge, clear of the heaped fruit
+    const FOIL_AT = 0.3; // where on the rim it's hinged (radians around the cup, away from the curry bowl)
+    foil.rotation.order = 'YXZ'; foil.rotation.set(1.95, FOIL_AT, 0);
+    foil.position.set(Math.sin(FOIL_AT) * (FR + 0.001), FH + 0.002, Math.cos(FOIL_AT) * (FR + 0.001));
     fruit.add(fcup, fRim, foil);
     const fr = rng(7);
-    const fruitCols = ['#f6d04d', '#9fd36b', '#ef5a5a', '#f6d04d', '#f3a14a', '#7d3f9a'];
-    for (let i = 0; i < 18; i++) {
-      const c = fruitCols[i % fruitCols.length];
-      const m = c === '#7d3f9a' ? new THREE.Mesh(new THREE.SphereGeometry(0.0075, 10, 8).scale(1, 1.15, 1), std(c, 0.25))
-        : new THREE.Mesh(rbox(0.013, 0.011, 0.013, 0.002, 1), std(c, 0.45));
-      const a = fr() * Math.PI * 2, rr = Math.sqrt(fr()) * (FR - 0.009);
-      m.position.set(Math.cos(a) * rr, FH - 0.004 + (i > 10 ? 0.008 : 0) + fr() * 0.004, Math.sin(a) * rr);
-      m.rotation.set(fr() * 3, fr() * 3, fr() * 3);
+    // fewer, chunkier pieces heaped over the rim: pineapple and melon chunks, watermelon, an orange
+    // segment and a couple of grapes, with the top layer sitting on the ones below
+    const chunk = (w: number, h: number, d: number) => rbox(w, h, d, 0.0025, 1);
+    const pieces: [THREE.BufferGeometry, string, number, number, number][] = [
+      // geometry, colour, x, y above the rim, z
+      [chunk(0.019, 0.015, 0.017), '#f6d04d', -0.011, -0.004, -0.008],   // pineapple
+      [chunk(0.018, 0.015, 0.018), '#9fd36b', 0.01, -0.004, -0.011],     // honeydew
+      [chunk(0.02, 0.016, 0.016), '#ef5a5a', 0.012, -0.004, 0.01],       // watermelon
+      [chunk(0.017, 0.014, 0.017), '#f3a14a', -0.012, -0.004, 0.011],    // cantaloupe
+      [chunk(0.018, 0.015, 0.016), '#f6d04d', 0.0, 0.008, 0.0],          // pineapple, on top
+      [chunk(0.017, 0.014, 0.016), '#a6d86e', -0.006, 0.011, -0.006],    // honeydew, on top
+      [new THREE.SphereGeometry(0.011, 12, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1.5), '#f39a2e', 0.008, 0.008, 0.002], // orange segment
+      [new THREE.SphereGeometry(0.0085, 12, 10).scale(1, 1.15, 1), '#7d3f9a', 0.016, 0.004, -0.002], // grapes
+      [new THREE.SphereGeometry(0.0085, 12, 10).scale(1, 1.15, 1), '#6b3586', -0.016, 0.003, 0.0],
+    ];
+    for (const [geo, c, x, y, z] of pieces) {
+      const m = new THREE.Mesh(geo, std(c, c.startsWith('#7') || c.startsWith('#6b') ? 0.25 : 0.45));
+      m.position.set(x, FH + y, z);
+      m.rotation.set((fr() - 0.5) * 0.9, fr() * 3, (fr() - 0.5) * 0.9);
       fruit.add(m);
     }
     const pick = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0008, 0.05, 6), std('#e8d9b5', 0.7));
-    pick.position.set(0.006, FH + 0.018, 0.004); pick.rotation.set(0.2, 0, 0.35);
+    pick.position.set(0.006, FH + 0.026, 0.004); pick.rotation.set(0.2, 0, 0.35);
     fruit.add(pick);
     shade(fruit);
 
@@ -573,7 +642,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   const CUP_H = 0.14, R_TOP = 0.045, R_BOT = 0.036;
   const rAt = (y: number) => R_BOT + (R_TOP - R_BOT) * (y / CUP_H);
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(R_TOP, R_BOT, CUP_H, 24, 1, true),
-    new THREE.MeshStandardMaterial({ color: '#eef4f7', roughness: 0.08, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
+    new THREE.MeshStandardMaterial({ color: '#eef4f7', roughness: 0.08, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }));
   cup.position.y = CUP_H / 2;
   const base = new THREE.Mesh(new THREE.CylinderGeometry(R_BOT, R_BOT, 0.003, 24), std('#dfe6ea', 0.2, { transparent: true, opacity: 0.6 }));
   base.position.y = 0.0015;
@@ -582,7 +651,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   lid.position.y = CUP_H + 0.0015;
   // the tea itself (its height follows the sips)
   const FULL = 0.115;
-  const teaMat = new THREE.MeshStandardMaterial({ map: brownSugarTea(), roughness: 0.35, transparent: true, opacity: 0.92, depthWrite: false });
+  const teaMat = new THREE.MeshStandardMaterial({ map: brownSugarTea(), roughness: 0.3, transparent: true, opacity: 0.95, depthWrite: false });
   const tea = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24), teaMat);
   const setTea = (level: number) => {
     const h = FULL * level;
@@ -620,7 +689,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   for (const m of [base, lid, straw, rimRing, strawTip]) { m.castShadow = true; m.receiveShadow = true; }
   wrapper.traverse((o) => { o.castShadow = true; o.receiveShadow = true; });
   // pearls
-  const pearlMat = std('#2a170d', 0.22);
+  const pearlMat = std('#24120a', 0.15, { emissive: '#1a0a03', emissiveIntensity: 0.2 });
   const pearlGeo = new THREE.SphereGeometry(0.0066, 10, 8);
   const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; bob: number }[] = [];
   const pr = rng(41);
@@ -644,21 +713,29 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   // square-on, its back toward the aisle armrest, leaning with the seat back. Sized and placed so its far
   // corner clears the seat back and its front pocket clears 10B's tray (back edge z -0.29 at y 0.64+),
   // with the water bottle standing beside it. The laptop lands in front of it when our tray is stowed
-  // (trayMotion: local z about -0.53..-0.31).
+  // (trayMotion: local z about -0.53..-0.31, y 0.4765).
   const seat10B = new THREE.Group();
   seat10B.applyMatrix4(frames.get('10B')!);
   group.add(seat10B);
+  // the bottle (r 0.033) is propped on the cushion beside the pack, tipped back ~30 degrees so its
+  // shoulder rests on the seat back (~2 mm) and its side nearly touches the pack's front pocket;
+  // found by a clearance search, with y set so the low edge of its base sits on the cushion
+  const BOTTLE = { x: -0.104, y: 0.4778, z: -0.16, back: 0.52, side: -0.18 };
   const carry = new THREE.Group(); // the backpack and the bottle, in 10B's seat frame (the hitbox's parent)
   seat10B.add(carry);
   const lean = new THREE.Group();
-  lean.position.set(0.108, 0.447, -0.172);
-  lean.rotation.x = 0.2;
+  // facing 10A, slightly angled, leaned back against the seat back. Pose found by a clearance search
+  // against the raycast seat surfaces (cushion top ~0.467-0.476, back cushion front z -0.058 below
+  // y 0.52 curving back to +0.02 at y 0.88): >= 1.7 mm off the seat, and everything at tray height
+  // stays ~1.6 cm behind the 10B tray's back edge
+  lean.position.set(0.06, 0.4829, -0.184);
+  lean.rotation.x = 0.18;
   carry.add(lean);
   const bag = new THREE.Group();
-  bag.rotation.y = Math.PI / 2 - 0.22;
+  bag.rotation.y = 1.5;
   lean.add(bag);
   {
-    const W = 0.24, H = 0.42, D = 0.15, BT = 0.022, BS = 0.018;
+    const W = 0.225, H = 0.37, D = 0.13, BT = 0.02, BS = 0.018;
     const canvas = std('#303237', 0.92, { map: tex.fabric() });
     const dark = std('#18191c', 0.8);
     const webbing = std('#222326', 0.75);
@@ -678,7 +755,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     const zipMesh = new THREE.Mesh(mainZip, dark);
     // a big front pocket with its own piping and zip along the top
     const pocketShape = tombstone(W - 0.08, 0.18, 0.04);
-    const pocketD = 0.03;
+    const pocketD = 0.026;
     const fPocket = new THREE.Mesh(pillow(pocketShape, pocketD - 0.016, 0.008, 0.01), canvas);
     fPocket.position.set(0, 0.055, frontZ - pocketD / 2);
     const pPipe = new THREE.Mesh(tube(outline(pocketShape, 90, 0, -1).map((p) => new THREE.Vector3(p.x, p.y + 0.055, frontZ - pocketD)), 0.0026, true), dark);
@@ -721,7 +798,8 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     buckle.position.set(sideX + 0.007, 0.25, -0.02);
     // the water bottle standing on the seat beside the pack: powder-coated grey steel with a brushed rim, ribbed cap and loop
     const bottle = new THREE.Group();
-    bottle.position.set(-0.035, 0.447, -0.07); bottle.rotation.y = 0.6;
+    bottle.position.set(BOTTLE.x, BOTTLE.y, BOTTLE.z);
+    bottle.rotation.order = 'ZXY'; bottle.rotation.set(BOTTLE.back, 0.6, BOTTLE.side);
     const bPts = [[0, 0], [0.028, 0], [0.032, 0.003], [0.033, 0.01], [0.033, 0.168], [0.031, 0.18], [0.026, 0.19], [0.0255, 0.198], [0, 0.198]]
       .map(([x, y]) => new THREE.Vector2(x, y));
     const bBody = new THREE.Mesh(new THREE.LatheGeometry(bPts, 32), std('#6a6f76', 0.55, { metalness: 0.25 }));
@@ -735,8 +813,23 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
     bLoop.position.y = 0.232;
     bottle.add(bBody, bRim, bCap, bTop, bLoop);
     bag.add(body, base, pipeMesh, zipMesh, fPocket, pPipe, pZip, patch, pulls, handle, straps, comp, buckle);
-    // real packs are slimmer at the top than at the base: taper the front toward the back panel
-    taperFront(bag, D / 2, (y) => 1 - 0.42 * Math.pow(THREE.MathUtils.clamp((y - 0.12) / (H - 0.12), 0, 1), 1.3));
+    // give it a packed shape: a wider base narrowing toward the top, a front that bulges where it's
+    // stuffed and slims toward the top (the back panel stays flat)
+    const back = D / 2;
+    sculpt(bag, (v) => {
+      const yn = THREE.MathUtils.clamp(v.y / H, 0, 1);
+      // sides puff out where the pack is stuffed, most at mid-depth, tapering to the top and bottom
+      const zn = THREE.MathUtils.clamp(v.z / (D / 2), -1, 1);
+      const puff = 1 + 0.035 * Math.sin(Math.PI * THREE.MathUtils.clamp((v.y - 0.02) / (H * 0.9), 0, 1)) * (1 - zn * zn);
+      v.x *= (1.04 - 0.1 * yn) * puff;
+      if (v.z < back) {
+        const depth = (back - v.z) / D;
+        const xn = THREE.MathUtils.clamp(Math.abs(v.x) / (W / 2), 0, 1);
+        const bulge = 0.034 * (1 - xn * xn) * Math.sin(Math.PI * THREE.MathUtils.clamp((v.y - 0.03) / (H * 0.85), 0, 1)) * Math.min(1, depth * 1.4);
+        const slim = 1 - 0.38 * Math.pow(THREE.MathUtils.clamp((v.y - 0.14) / (H - 0.14), 0, 1), 1.3);
+        v.z = back - (back - v.z) * slim - bulge;
+      }
+    });
     shade(bag);
     carry.add(bottle);
     shade(bottle);
