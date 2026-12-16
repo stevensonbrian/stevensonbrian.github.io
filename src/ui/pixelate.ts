@@ -69,15 +69,28 @@ export function pixelOverlay(root: HTMLElement): PixelOverlay {
     const rects = [...range.getClientRects()].filter(inView);
     if (!rects.length) continue;
     g.fillStyle = svg ? cs.fill : cs.color;
+    // the same font, size and letter spacing as the page, sat on the page's own baseline: a text
+    // run's box spans the font's ascent + descent, so the baseline is that far down it
+    g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const ls = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+    if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = ls;
+    g.textBaseline = 'alphabetic';
+    const shown = cs.textTransform === 'uppercase' ? text.toUpperCase() : text;
+    const fm = g.measureText(shown);
+    const asc = fm.fontBoundingBoxAscent, desc = fm.fontBoundingBoxDescent;
+    const baseline = (r: DOMRect) => r.top - box.top + (asc && desc ? r.height * asc / (asc + desc) : r.height * 0.78);
     if (rects.length === 1) {
       const r = rects[0];
-      g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      g.fillText(cs.textTransform === 'uppercase' ? text.toUpperCase() : text, r.left - box.left, r.top - box.top + r.height * 0.78, r.width + 2);
+      // letter spacing leaves a trailing gap after the last letter that the page's box doesn't count
+      g.fillText(shown, r.left - box.left, baseline(r), r.width + (parseFloat(ls) || 0) + 2);
     } else {
+      // wrapped: soft bars over the x-height of each line
+      const xh = (parseFloat(cs.fontSize) || 16) * 0.52;
       g.globalAlpha = 0.55;
-      for (const r of rects) g.fillRect(r.left - box.left, r.top - box.top + r.height * 0.28, r.width, r.height * 0.44);
+      for (const r of rects) g.fillRect(r.left - box.left, baseline(r) - xh, r.width, xh);
       g.globalAlpha = 1;
     }
+    if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = '0px';
   }
 
   // the visible layer: a small canvas stretched over the page with hard pixel edges

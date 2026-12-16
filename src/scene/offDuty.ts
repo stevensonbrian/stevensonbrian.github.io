@@ -910,7 +910,9 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
       // pearls drift slowly round the bottom of the cup
       for (const p of pearls) {
         if (!reducedMotion) p.a += dt * p.sp;
-        const y = p.y + (reducedMotion ? 0 : Math.sin(time * 0.9 + p.bob) * 0.0015);
+        // never above the tea: as it is sipped down, the pearls settle with it instead of hanging in the air
+        const surface = 0.003 + FULL * level - (p.wall ? 0.0074 : 0.0066) * 1.15;
+        const y = Math.min(p.y, surface);
         const r = p.wall ? rAt(y) - 0.0078 : Math.min(p.r, rAt(y) - 0.009);
         p.m.position.set(Math.cos(p.a) * r, y, Math.sin(p.a) * r);
       }
