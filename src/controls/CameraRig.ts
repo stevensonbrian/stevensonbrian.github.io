@@ -110,6 +110,14 @@ export class CameraRig {
       return;
     }
     this.tLean = THREE.MathUtils.clamp(this.tLean + d, -0.35, 1); }
+  /** standing at either end of the aisle walk */
+  get atAisleEnd() { return this.inAisle && (this.walkZ < AISLE.zMin + 0.25 || this.walkZ > AISLE.zMax - 0.25); }
+  /** walk along the aisle: + is forward (the way you are facing along it; toward the nose if side-on) */
+  walk(d: number) {
+    if (!this.inAisle) return;
+    const c = Math.cos(this.yaw * D2R), dir = Math.abs(c) < 0.15 ? 1 : Math.sign(c);
+    this.tWalkZ = THREE.MathUtils.clamp(this.tWalkZ - d * dir, AISLE.zMin, AISLE.zMax);
+  }
   lookAtAngles(yaw: number, pitch: number, lean?: number) {
     if (this.inAisle) this.setAisle(false);
     this.clearFocus();

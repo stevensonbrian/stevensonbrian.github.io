@@ -20,6 +20,8 @@ export class Input {
   private dragged = false;
   private pinchDist = 0;
   private keys = new Set<string>();
+  /** set by the on-screen walk buttons: 1 forward, -1 back, 0 still */
+  walkHold = 0;
   enabled = true;
   private hoverPending: { x: number; y: number } | null = null;
   private trackpadUntil = 0;
@@ -155,6 +157,8 @@ export class Input {
       this.vel.multiplyScalar(Math.exp(-dt * 5));
       if (this.vel.length() < 3 || !this.enabled) this.gliding = false;
     }
+    // the on-screen walk buttons (phones): held down, walk at a steady pace
+    if (this.enabled && this.walkHold) this.rig.walk(this.walkHold * dt * 1.6);
     if (!this.enabled || this.keys.size === 0) { this.keyRate = 0; return; }
     // arrow keys ease up to speed instead of starting at full rate
     this.keyRate = Math.min(1, this.keyRate + dt * 4);

@@ -109,15 +109,24 @@
 .nb-tags { color: #6b5d43; font-size: 14.5px; }
 
 /* ---------- safety card */
-.sc { border-radius: 8px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); background: #ede8dc; color: #23252b; }
-.sc-head { padding: 18px 24px 16px; background: #e9b73f; color: #1d1d20; border-bottom: 4px solid #1d1d20; }
-.sc-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.sc-head p { margin: 4px 0 0; font-size: 13px; letter-spacing: .04em; }
-.sc-grid { list-style: none; counter-reset: panel; margin: 0; padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-.sc-panel { counter-increment: panel; position: relative; padding: 14px 16px 14px 52px; background: #fbf8f1; border: 2px solid #1d1d20; border-radius: 6px; }
-.sc-panel::before { content: counter(panel); position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; border-radius: 50%; background: #1d1d20; color: #e9b73f; font-weight: 800; display: grid; place-items: center; font-size: 15px; }
-.sc-panel h3 { margin: 4px 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+/* the safety card: a laminated card with a navy header, pictogram panels with coloured tabs, and the
+   aircraft's exits along the bottom */
+.sc { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .55); background: #f2eee4; color: #23252b; }
+.sc::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .1) 38%, transparent 46%); }
+.sc-head { display: flex; align-items: center; gap: 16px; padding: 18px 24px; background: #1f3557; color: #fff; border-bottom: 4px solid #e0a526; }
+.sc-logo { flex: 0 0 56px; height: 28px; }
+.sc-head h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.sc-head p { margin: 4px 0 0; font-size: 13px; letter-spacing: .03em; color: #dfe6f2; }
+.sc-grid { list-style: none; margin: 0; padding: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.sc-panel { position: relative; padding: 0 16px 14px; background: #fff; border: 1px solid #c9c1ae; border-top: 5px solid var(--ac); border-radius: 4px; }
+.sc-top { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 6px; }
+.sc-num { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; background: var(--ac); color: #fff; font-weight: 800; font-size: 14px; }
+.sc-icon { width: 46px; height: 46px; padding: 3px; border-radius: 50%; background: #f2eee4; }
+.sc-panel h3 { margin: 0 0 8px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
 .sc-panel ul { margin: 0; padding-left: 16px; font-size: 13.5px; line-height: 1.55; }
+.sc-foot { display: flex; align-items: center; gap: 16px; padding: 12px 24px 16px; border-top: 1px dashed #c9c1ae; background: #e9e3d5; }
+.sc-plane { flex: 0 0 200px; height: 24px; }
+.sc-foot p { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; color: #3d4350; }
 
 /* ---------- the seat to the right: sketchbook, guidebook, menu, carry-on tag */
 .card-layer[data-card="sketchbook"] .card-frame { width: min(640px, 100%); }

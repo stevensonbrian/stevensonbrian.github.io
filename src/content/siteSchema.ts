@@ -16,6 +16,10 @@ export interface Site {
       sketchbook: S; guidebook: S; meal: S; boba: S; carry_on: S;
     };
     help_title: S; help: { what: S; how: S; touch: S }[]; help_close: S;
+    discoveries: {
+      title: S; button: S; intro: S; found: S; all_found: S; not_yet: S; reset: S; close: S;
+      items: Record<import('../ui/discoveries').DiscoveryId, { done: S; hint: S }>;
+    };
   };
   portfolio: {
     back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S; explore_hint_touch: S;
@@ -33,7 +37,7 @@ export interface Site {
     passport: { kicker: S; surname: S; given_names: S; field: S; institution: S; languages: S; entries: S; stamp_internship: S; stamp_research: S; stamp_retail: S; link: S };
     boarding_pass: { title: S; passenger: S; seat: S; departed: S; arrives: S; connecting: S; link: S };
     notebook: { projects: S; research: S; link: S };
-    safety_card: { title: S; subtitle: S; link: S };
+    safety_card: { title: S; subtitle: S; footer: S; link: S };
     sketchbook: { title: S; empty: S; link: S };
     guidebook: { kicker: S; link: S };
     menu: { title: S; kicker: S; link: S };
@@ -45,6 +49,7 @@ export interface Site {
 type Shape = 's' | 'S' | Shape[] | { [k: string]: Shape };
 const sec = (v: 's' | 'S') => ({ about: v, experience: v, research: v, projects: v, skills: v, education: v, resume: v, contact: v, funfacts: v });
 const stop = { label: 's', code: 's', city: 's' } as const;
+const item = { done: 's', hint: 's' } as const;
 const SHAPE: Shape = {
   page: { title: 's', description: 's' },
   loading: 's', reconnecting: 's',
@@ -57,6 +62,10 @@ const SHAPE: Shape = {
       sketchbook: 's', guidebook: 's', meal: 's', boba: 's', carry_on: 's',
     },
     help_title: 's', help: [{ what: 's', how: 's', touch: 's' }], help_close: 's',
+    discoveries: {
+      title: 's', button: 's', intro: 's', found: 's', all_found: 's', not_yet: 's', reset: 's', close: 's',
+      items: { laptop: item, ife: item, window: item, shade: item, sky: item, reading_light: item, sound: item, tray: item, passport: item, ticket: item, notebook: item, safety_card: item, sketchbook: item, guidebook: item, meal: item, boba: item, carry_on: item, aisle: item, walk: item },
+    },
   },
   portfolio: {
     back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', explore_hint_touch: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
@@ -70,7 +79,7 @@ const SHAPE: Shape = {
     passport: { kicker: 's', surname: 's', given_names: 's', field: 's', institution: 's', languages: 's', entries: 's', stamp_internship: 's', stamp_research: 's', stamp_retail: 's', link: 's' },
     boarding_pass: { title: 's', passenger: 's', seat: 's', departed: 's', arrives: 's', connecting: 's', link: 's' },
     notebook: { projects: 's', research: 's', link: 's' },
-    safety_card: { title: 's', subtitle: 's', link: 's' },
+    safety_card: { title: 's', subtitle: 's', footer: 's', link: 's' },
     sketchbook: { title: 's', empty: 's', link: 's' },
     guidebook: { kicker: 's', link: 's' },
     menu: { title: 's', kicker: 's', link: 's' },

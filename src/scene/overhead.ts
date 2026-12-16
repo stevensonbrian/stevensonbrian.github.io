@@ -4,7 +4,7 @@ import type { MatLib } from './materials';
 import { liningX, archY, ARCH_HALF, outboardBinProfile } from './cabin';
 import {
   ROWS, PITCH, LEFT_PAIR, CENTER_TRIPLE, BIN_BOTTOM, CENTER_BIN_BOTTOM, PSU_OUTBOARD_X,
-  FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z, BIN_INNER_X,
+  FRONT_BULKHEAD_Z, REAR_BULKHEAD_Z,
 } from '../core/constants';
 
 /**
@@ -212,30 +212,37 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
   // read as you walk down it (and, across the aisle, from your seat)
   const TILT = THREE.MathUtils.degToRad(40);
   const placardGeo = new THREE.PlaneGeometry(0.13, 0.049, 1, 12);
-  // the outboard bin's lower edge, from the lip up the door face, and a point at arc length s on it
-  const prof = outboardBinProfile().filter((p) => p.y < BIN_BOTTOM + 0.2);
-  const along = (s: number) => {
-    for (let i = 0; i < prof.length - 1; i++) {
-      const a = prof[i], b = prof[i + 1], d = a.distanceTo(b);
-      if (s <= d) return { p: a.clone().lerp(b, s / d), n: new THREE.Vector2(b.y - a.y, -(b.x - a.x)).normalize() };
-      s -= d;
+  // The window-side bins hang lower and their lower edge is a short, tight curve, so a flat plate
+  // either covers the rim or stands off the bin. Those plates (the same 0.13 x 0.049 size) are bent
+  // to lie on the curve instead, 2 mm proud of it, starting just above the rim lip (y 1.69) the way
+  // the centre plates start just above theirs.
+  const outboardGeo = (face: number) => {
+    const prof = outboardBinProfile();
+    const S0 = 1.697, OFF = 0.002;
+    // walk the profile from where it crosses S0, measuring arc length
+    const pts: { x: number; y: number; s: number }[] = [];
+    for (let i = 1; i < prof.length; i++) {
+      const a = prof[i - 1], c = prof[i];
+      if (c.y < S0) continue;
+      if (!pts.length) { const t = (S0 - a.y) / (c.y - a.y); pts.push({ x: a.x + (c.x - a.x) * t, y: S0, s: 0 }); }
+      const l = pts[pts.length - 1];
+      pts.push({ x: c.x, y: c.y, s: l.s + Math.hypot(c.x - l.x, c.y - l.y) });
     }
-    return { p: prof[prof.length - 1].clone(), n: new THREE.Vector2(1, 0) };
-  };
-  // where the plate's bottom edge starts: where the lip has curved up to about 1.705 m
-  let s0 = 0;
-  while (along(s0).p.y < BIN_BOTTOM + 0.025 && s0 < 0.2) s0 += 0.001;
-  const flushPlate = (side: number, face: number) => {
-    const g = placardGeo.clone().rotateY(face * Math.PI / 2);
-    const pos = g.getAttribute('position') as THREE.BufferAttribute;
+    const at = (s: number) => {
+      let i = 1; while (i < pts.length - 1 && pts[i].s < s) i++;
+      const a = pts[i - 1], c = pts[i], t = (s - a.s) / Math.max(1e-6, c.s - a.s), len = Math.max(1e-6, c.s - a.s);
+      const tx = (c.x - a.x) / len, ty = (c.y - a.y) / len; // tangent, going up the bin
+      return { x: a.x + (c.x - a.x) * t + ty * OFF, y: a.y + (c.y - a.y) * t - tx * OFF }; // pushed out toward the aisle
+    };
+    const g = placardGeo.clone(), pos = g.attributes.position;
     for (let i = 0; i < pos.count; i++) {
-      const { p, n } = along(s0 + pos.getY(i) + 0.049 / 2);
-      // the left profile; the right side is its mirror. Lifted 1.5 mm off the surface (outward = toward the aisle)
-      pos.setXY(i, side < 0 ? p.x + n.x * 0.0015 : -(p.x + n.x * 0.0015), p.y + n.y * 0.0015);
+      const u = pos.getX(i), v = pos.getY(i), q = at(v + 0.0245);
+      pos.setXYZ(i, face * q.x, q.y, -face * u);
     }
     g.computeVertexNormals();
     return g;
   };
+  const outGeo = { 1: outboardGeo(1), [-1]: outboardGeo(-1) } as Record<number, THREE.BufferGeometry>;
   for (const r of ROWS) {
     const sides: [number, number, number, string][] = [ // edge x, bin bottom, facing (+1: toward +x), letters
       [outX1, BIN_BOTTOM, 1, 'A B'], [-outX1, BIN_BOTTOM, -1, 'H J'],
@@ -244,23 +251,21 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
     for (const [x, y, face, letters] of sides) {
       const mat = new THREE.MeshStandardMaterial({ map: placardTexture(r.label, letters), roughness: 0.6,
         emissive: '#ffffff', emissiveMap: null, emissiveIntensity: 0.06 });
+      const outboard = y === BIN_BOTTOM;
+      if (outboard) {
+        const m = new THREE.Mesh(outGeo[face], mat);
+        m.position.z = r.z - 0.16;
+        m.name = `placard:${r.label}${letters[0]}`;
+        group.add(m);
+        continue;
+      }
       const m = new THREE.Mesh(placardGeo, mat);
       // plane faces +z: turn it to face the aisle (±x), then tip its face down
       m.rotation.order = 'YXZ';
       m.rotation.y = face * Math.PI / 2;
-      // the window-side bins: the plate sits on the bin door's lower face, which stands almost
-      // upright just inboard of the edge (BIN_INNER_X), clear of the handrail below
-      const outboard = y === BIN_BOTTOM;
-      if (outboard) {
-        // bent to lie flush on the rounded lower edge of the bin door, so it tips down toward
-        // the aisle the way that edge does (more at the bottom, nearly upright at the top)
-        m.geometry = flushPlate(Math.sign(x), face);
-        m.rotation.set(0, 0, 0);
-        m.position.set(0, 0, r.z - 0.16);
-      } else {
-        m.rotation.x = TILT;
-        m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);
-      }
+      // centre bins: flat, on the sloped lower edge just above the rim, tipped down toward the aisle
+      m.rotation.x = TILT;
+      m.position.set(x + face * 0.05, y + 0.014, r.z - 0.16);
       m.name = `placard:${r.label}${letters[0]}`;
       group.add(m);
     }

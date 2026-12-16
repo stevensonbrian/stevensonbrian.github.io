@@ -53,6 +53,20 @@ function lowCard(g: THREE.BufferGeometry) {
   const x = SAFETY_CARD.x, y0 = SAFETY_CARD.y, y1 = SAFETY_CARD_LOW_Y;
   return (lowCardGeo ??= g.clone().translate(0, y1 - y0, pocketZ(x, y1) - pocketZ(x, y0)));
 }
+/**
+ * Every other seat's card: about one pocket in six has none, and the rest sit a little differently:
+ * pushed down 0-5 cm, slid sideways, tilted a few degrees. Seeded by the seat label, so it is the
+ * same on every visit. 9A (yours, with a hitbox) and 9B (handled above) keep their own placement.
+ */
+function seatHash(label: string) { let h = 2166136261; for (const ch of label) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822519) >>> 0) / 4294967296); }
+function variedCard(g: THREE.BufferGeometry, label: string): THREE.BufferGeometry | null {
+  const r = seatHash(label);
+  if (r() < 0.17) return null;
+  const dy = -r() * 0.05, dx = (r() - 0.65) * 0.08, roll = (r() - 0.5) * 0.12;
+  const x0 = SAFETY_CARD.x, y0 = SAFETY_CARD.y, z0 = pocketZ(x0, y0) + SAFETY_CARD.z;
+  const x1 = x0 + dx, y1 = y0 + dy;
+  return g.clone().translate(-x0, -y0, -z0).rotateZ(roll).translate(x1, y1, pocketZ(x1, y1) + SAFETY_CARD.z);
+}
 /** Placement of a safety card centred at height y, lying on the shell's rear face (whose top leans aft). */
 function cardMatrix(y: number) {
   const ang = Math.atan2(shellRearZ(0.66) - shellRearZ(0.5), 0.16);
@@ -278,6 +292,7 @@ export function buildSeats(mats: MatLib): SeatBuild {
     for (const p of parts) {
       // 9B's card (the seat to the right) sits further down in its pocket, behind the sketchbook and guidebook
       if (p.key === 'card' && label === '9B') { b.add(p.key, lowCard(p.g), T); continue; }
+      if (p.key === 'card' && label !== '9A') { const v = variedCard(p.g, label); if (v) b.add(p.key, v, T); continue; }
       b.add(p.key, p.g, p.m ? T.clone().multiply(p.m) : T);
     }
     const tilt = -IFE.tiltDeg * Math.PI / 180;

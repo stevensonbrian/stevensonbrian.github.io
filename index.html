@@ -51,9 +51,16 @@
       <div class="hud-group">
         <button class="icon-btn" id="btn-tray" type="button" aria-pressed="false" aria-label="Stow tray table" title="Stow tray table (T)"><span data-icon="tray"></span></button>
         <button class="icon-btn" id="btn-full" type="button" aria-label="Fullscreen" title="Fullscreen"><span data-icon="full"></span></button>
+        <button class="icon-btn" id="btn-found" type="button" aria-label="Discoveries" title="Discoveries" aria-expanded="false"><span data-icon="star"></span></button>
         <button class="icon-btn" id="btn-help" type="button" aria-label="Help" title="Help" aria-expanded="false"><span data-icon="help"></span></button>
       </div>
+      <!-- phones: hold to walk along the aisle while standing -->
+      <div class="hud walk-pad" id="walk-pad" role="group" aria-label="Walk along the aisle" hidden>
+        <button class="icon-btn walk-btn" id="btn-walk-fwd" type="button" aria-label="Walk forward" title="Walk forward (W)"><span data-icon="up"></span></button>
+        <button class="icon-btn walk-btn" id="btn-walk-back" type="button" aria-label="Walk back" title="Walk back (S)"><span data-icon="down"></span></button>
+      </div>
     </footer>
+
 
     <div id="tooltip" role="tooltip" hidden></div>
 

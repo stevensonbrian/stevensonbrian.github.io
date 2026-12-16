@@ -16,6 +16,7 @@ import { profile } from './content/profile';
 import { site } from './content/site';
 import { ItemCards } from './ui/itemCards';
 import { startTips } from './ui/tips';
+import { Discoveries, type DiscoveryId } from './ui/discoveries';
 import { SKY_ORDER, SKY_LABEL, type SkyId } from './scene/exterior';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -27,7 +28,7 @@ let onPortfolioClosed: () => void = () => {};
 let focusBeforePortfolio: HTMLElement | null = null;
 /** everything behind the overlay: unreachable by Tab / screen readers while it is open */
 const setBackgroundInert = (on: boolean) => {
-  for (const id of ['stage', 'hud-top', 'hud-bottom', 'help', 'tooltip']) {
+  for (const id of ['stage', 'hud-top', 'hud-bottom', 'help', 'found', 'walk-pad', 'tooltip']) {
     const el = document.getElementById(id);
     if (el) (el as HTMLElement & { inert: boolean }).inert = on;
   }
@@ -472,6 +473,14 @@ function start() {
     clearTimeout(statusTimer);
     statusTimer = window.setTimeout(() => statusEl.classList.remove('show'), 2400);
   };
+  // the star button: a tally of things found and done in the cabin
+  const found = new Discoveries($<HTMLButtonElement>('btn-found'), (text) => showStatus(text),
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+  const ACT_FIND: Partial<Record<InteractId, DiscoveryId>> = {
+    laptop: 'laptop', ife: 'ife', window: 'window', dimmerUp: 'shade', dimmerDown: 'shade', readingLight: 'reading_light',
+    earbuds: 'sound', tray: 'tray', passport: 'passport', ticket: 'ticket', notebook: 'notebook', safetyCard: 'safety_card',
+    sketchbook: 'sketchbook', guidebook: 'guidebook', meal: 'meal', boba: 'boba', carryOn: 'carry_on',
+  };
   const setSky = (id: SkyId, instant = false) => {
     world.exterior.setSky(id, instant);
     const b = $('btn-sky');
@@ -484,6 +493,7 @@ function start() {
     const id = SKY_ORDER[(i + 1) % SKY_ORDER.length];
     setSky(id);
     showStatus(`${site.cabin.outside_message} · ${SKY_LABEL[id]}`);
+    found.mark('sky');
   };
   {
     const q = params.get('sky') as SkyId | null;
@@ -495,6 +505,7 @@ function start() {
 
   const act = (id: InteractId) => {
     audio.click(id === 'window' ? 'soft' : 'button');
+    const f = ACT_FIND[id]; if (f) found.mark(f);
     switch (id) {
       case 'laptop': focusLaptop(); break;
       case 'ife': if (mode === 'ife') unfocus(); else focusIfe(); break;
@@ -543,6 +554,7 @@ function start() {
       if (cards.isOpen) { cards.close(); return; }
       if (portfolioOpen) { closePortfolio(); return; }
       if (!help.hidden) { toggleHelp(false); $('btn-help').focus(); return; }
+      if (!found.sheet.hidden) { found.toggle(false); $('btn-found').focus(); return; }
       if (mode !== 'free') unfocus();
       rig.reset();
     },
@@ -556,9 +568,9 @@ function start() {
   });
 
   // ------------------------------------------------------------ HUD wiring
-  $('btn-light').addEventListener('click', () => setReading(!world.lights.readingOn));
-  $('btn-sound').addEventListener('click', () => setSound(!audio.enabled));
-  $('btn-tray').addEventListener('click', () => { audio.click('soft'); toggleTray(); });
+  $('btn-light').addEventListener('click', () => { found.mark('reading_light'); setReading(!world.lights.readingOn); });
+  $('btn-sound').addEventListener('click', () => { found.mark('sound'); setSound(!audio.enabled); });
+  $('btn-tray').addEventListener('click', () => { found.mark('tray'); audio.click('soft'); toggleTray(); });
   $('btn-sky').addEventListener('click', () => { audio.click('button'); cycleSky(); });
   // single-key shortcuts (ignored while typing or while the portfolio is open)
   window.addEventListener('keydown', (e) => {
@@ -581,11 +593,25 @@ function start() {
     aisleBtn.setAttribute('aria-pressed', String(rig.inAisle));
     const label = rig.inAisle ? 'Sit back down' : 'Stand in the aisle';
     aisleBtn.setAttribute('aria-label', label); aisleBtn.title = `${label} (V)`;
+    walkPad.hidden = !rig.inAisle;
+    if (!rig.inAisle) input.walkHold = 0;
   };
+  // phones: hold the arrows to walk forward or back along the aisle
+  const walkPad = $<HTMLDivElement>('walk-pad');
+  for (const [id, dir] of [['btn-walk-fwd', 1], ['btn-walk-back', -1]] as const) {
+    const b = $<HTMLButtonElement>(id);
+    const stop = () => { if (input.walkHold === dir) input.walkHold = 0; b.classList.remove('held'); };
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); input.walkHold = dir; b.classList.add('held'); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) b.addEventListener(ev, stop);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    // a keyboard or switch press takes one step
+    b.addEventListener('click', (e) => { if (e.detail === 0) rig.walk(dir * 0.8); });
+  }
   const toggleAisle = () => {
     if (mode !== 'free') unfocus();
     rig.setAisle(!rig.inAisle);
     syncAisle();
+    if (rig.inAisle) found.mark('aisle');
   };
   aisleBtn.addEventListener('click', () => { audio.click('button'); toggleAisle(); });
   $('btn-reset').addEventListener('click', () => { if (mode !== 'free') unfocus(); rig.reset(); });
@@ -598,9 +624,11 @@ function start() {
     const s = show ?? help.hidden;
     help.hidden = !s;
     $('btn-help').setAttribute('aria-expanded', String(s));
+    if (s) found.toggle(false);
     if (s) $('help-close').focus({ preventScroll: true });
   };
   $('btn-help').addEventListener('click', () => toggleHelp());
+  $('btn-found').addEventListener('click', () => { if (!found.sheet.hidden) toggleHelp(false); });
   $('help-close').addEventListener('click', () => toggleHelp(false));
 
   // ------------------------------------------------------------ loop
@@ -632,6 +660,7 @@ function start() {
     time += dt;
     input.update(dt);
     rig.update(dt);
+    if (rig.atAisleEnd) found.mark('walk');
     world.update(dt, time, rig.camera, rig.reducedMotion);
     rig.vibration = 1 + world.life.turbulence * 2;
     rig.chop = world.life.turbulence;

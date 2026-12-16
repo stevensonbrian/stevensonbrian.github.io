@@ -221,21 +221,39 @@ function notebook(p: Profile): string {
   </div>`;
 }
 
+// pictograms shared with the card in the seat pocket: seatbelt, oxygen mask, brace, life vest, exit, no smoking
+const SC_ICONS = [
+  '<path d="M4 14q3 13 14 13M36 14q-3 13-14 13" stroke="#6b7280" stroke-width="5" fill="none"/><rect x="16" y="22" width="9" height="9" rx="1.5" fill="none" stroke="#9aa0a8" stroke-width="2.4"/><path d="M11 8h8m-3-3 3 3-3 3" stroke="#2f8f4e" stroke-width="2" fill="none"/>',
+  '<path d="M20 2v10" stroke="#8a8f98" stroke-width="1.3"/><ellipse cx="20" cy="16" rx="7" ry="5" fill="#f2c230"/><rect x="25" y="22" width="6" height="9" fill="#9fd36b"/><circle cx="11" cy="22" r="4" fill="#e2b48f"/><path d="M11 28l-1 7h8" stroke="#2f5d9e" stroke-width="5" stroke-linecap="round" fill="none"/>',
+  '<rect x="31" y="6" width="6" height="28" fill="#c9cfd8"/><circle cx="25" cy="16" r="4" fill="#e2b48f"/><path d="M21 18 10 27l10 2 1 7" stroke="#2f5d9e" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M17 20l7-7" stroke="#e2b48f" stroke-width="2.5"/>',
+  '<path d="M10 6h7l2 9-2 17H9L7 15zM23 6h7l3 9-2 17h-8l-2-17z" fill="#f2c230"/><path d="M8 24h25" stroke="#2b2f38" stroke-width="1.5"/><rect x="33" y="20" width="4" height="8" fill="#d9443b"/>',
+  '<rect x="24" y="4" width="13" height="28" fill="#2f8f4e"/><rect x="27" y="7" width="7" height="22" fill="#fff"/><circle cx="13" cy="9" r="3.3" fill="#2f8f4e"/><path d="M13 14l-2 9 6 8M11 23l-6 7M12 16l7 3" stroke="#2f8f4e" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M3 36h22m-4-3 4 3-4 3" stroke="#2f8f4e" stroke-width="2" fill="none"/>',
+  '<rect x="9" y="17" width="17" height="5" fill="#fff" stroke="#c4bcaa" stroke-width=".6"/><rect x="26" y="17" width="5" height="5" fill="#e09a4a"/><circle cx="20" cy="19.5" r="13" fill="none" stroke="#d9443b" stroke-width="3.2"/><path d="M10.8 10.3l18.4 18.4" stroke="#d9443b" stroke-width="3.2"/>',
+];
+const SC_ACCENT = ['#1f3557', '#c8102e', '#2f8f4e', '#e0a526', '#2f5d9e', '#7a4fa8'];
+const SC_PLANE = '<svg class="sc-plane" viewBox="0 0 200 24" aria-hidden="true"><ellipse cx="100" cy="12" rx="92" ry="5" fill="#1f3557"/><rect x="80" y="1" width="14" height="22" rx="2" fill="#1f3557"/><rect x="172" y="5" width="7" height="14" rx="1.5" fill="#1f3557"/>'
+  + [30, 62, 122, 160].map((x) => `<rect x="${x}" y="3.5" width="5" height="3" fill="#3fbf6a"/><rect x="${x}" y="17.5" width="5" height="3" fill="#3fbf6a"/>`).join('') + '</svg>';
+
 function safetyCard(p: Profile): string {
   const groups = p.skills.filter((s) => s.group !== 'Languages');
   return `
   <div class="sc">
     <header class="sc-head">
-      <h2 id="card-title">${esc(C.safety_card.title)}</h2>
-      <p>${esc(C.safety_card.subtitle)}</p>
+      <svg class="sc-logo" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12l18-1.5L26 2h3l-3 8.5h9l3-4h2l-1 5.5 1 5.5h-2l-3-4h-9l3 8.5h-3l-6-8.5L2 12z" fill="#fff"/></svg>
+      <div>
+        <h2 id="card-title">${esc(C.safety_card.title)}</h2>
+        <p>${esc(C.safety_card.subtitle)}</p>
+      </div>
     </header>
     <ol class="sc-grid">
-      ${groups.map((g) => `
-        <li class="sc-panel">
+      ${groups.map((g, i) => `
+        <li class="sc-panel" style="--ac:${SC_ACCENT[i % SC_ACCENT.length]}">
+          <div class="sc-top"><span class="sc-num">${i + 1}</span><svg class="sc-icon" viewBox="0 0 40 40" aria-hidden="true">${SC_ICONS[i % SC_ICONS.length]}</svg></div>
           <h3>${esc(g.group)}</h3>
-          <ul>${g.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+          <ul>${g.items.map((it) => `<li>${esc(it)}</li>`).join('')}</ul>
         </li>`).join('')}
     </ol>
+    <footer class="sc-foot">${SC_PLANE}<p>${esc(C.safety_card.footer)}</p></footer>
   </div>`;
 }
 

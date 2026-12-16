@@ -174,15 +174,45 @@ function brownSugarTea() {
 }
 
 function haloHaloLayers() {
-  // the side of the glass: sweet beans and jellies at the bottom, milky shaved ice above
-  return canvasTex(128, 64, (g) => {
+  // the side of the glass, top to bottom: a thin band of shaved ice with a ragged edge, evaporated
+  // milk seeping down in drips, a wavy band of ube, mixed jellies and nata de coco, then sweet beans.
+  // The bands wander up and down around the glass instead of meeting in straight lines.
+  return canvasTex(256, 128, (g) => {
     const r = rng(29);
-    g.fillStyle = '#f4f1ec'; g.fillRect(0, 0, 128, 64);
-    for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.6})`; g.fillRect(r() * 128, r() * 34, 2, 2); }
-    g.fillStyle = '#efe3cf'; g.fillRect(0, 30, 128, 6);
-    g.fillStyle = '#7a3b2a'; g.fillRect(0, 36, 128, 28);
-    const bits = ['#d9443b', '#3aa856', '#f2c230', '#8a4fc0', '#f08a2a', '#5a2a1e', '#f6efe0'];
-    for (let i = 0; i < 90; i++) { g.fillStyle = bits[i % bits.length]; g.fillRect(r() * 126, 36 + r() * 26, 3 + r() * 3, 3 + r() * 2); }
+    const wob = (x: number, a: number, f: number, ph: number) => a * Math.sin(x * f + ph) + a * 0.5 * Math.sin(x * f * 2.7 + ph * 1.3);
+    // beans at the bottom first, then each band painted over the one below it
+    g.fillStyle = '#6d3426'; g.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 260; i++) { g.fillStyle = r() > 0.5 ? '#5a2a1e' : '#8a4630'; g.beginPath(); g.ellipse(r() * 256, 88 + r() * 40, 3 + r() * 2, 2 + r() * 1.5, r() * 3, 0, Math.PI * 2); g.fill(); }
+    const band = (top: (x: number) => number, bottom: (x: number) => number, fill: string) => {
+      g.beginPath(); g.moveTo(0, top(0));
+      for (let x = 0; x <= 256; x += 4) g.lineTo(x, top(x));
+      for (let x = 256; x >= 0; x -= 4) g.lineTo(x, bottom(x));
+      g.closePath(); g.fillStyle = fill; g.fill();
+    };
+    // jellies and nata de coco (a milky band full of coloured cubes)
+    const jTop = (x: number) => 50 + wob(x, 4, 0.05, 1), jBot = (x: number) => 90 + wob(x, 5, 0.04, 2.4);
+    band(jTop, jBot, '#d6bf98');
+    const bits = ['#d9443b', '#3aa856', '#f2c230', '#f6efe0', '#f08a2a', '#f6efe0'];
+    for (let i = 0; i < 120; i++) {
+      const x = r() * 256, y = jTop(x) + 3 + r() * (jBot(x) - jTop(x) - 6);
+      g.fillStyle = bits[i % bits.length]; g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.8); g.fillRect(-3, -2.5, 5 + r() * 3, 4 + r() * 2); g.restore();
+    }
+    // ube halaya, a wavy purple band
+    band((x) => 36 + wob(x, 3.5, 0.06, 0.3), (x) => jTop(x) + 2, '#7b4fa8');
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(160,120,210,.5)'; g.fillRect(r() * 256, 38 + r() * 12, 4, 2); }
+    // milk soaking down from the ice
+    const iceBot = (x: number) => 9 + wob(x, 4, 0.07, 0.7) + wob(x, 1.5, 0.31, 2) + (r() - 0.5) * 3;
+    const edge: number[] = []; for (let x = 0; x <= 256; x += 4) edge.push(iceBot(x));
+    band((x) => 4, (x) => edge[Math.round(x / 4)] + 4 + wob(x, 2, 0.2, 1), 'rgba(232,214,184,.75)');
+    for (let i = 0; i < 18; i++) {
+      const x = r() * 256, y0 = edge[Math.round(x / 4)] + 5, len = 6 + r() * 22;
+      g.strokeStyle = 'rgba(240,228,206,.8)'; g.lineWidth = 2 + r() * 2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (r() - 0.5) * 3, y0 + len); g.stroke();
+    }
+    // the shaved ice: a thin, ragged, glittering band at the top
+    band(() => 0, (x) => edge[Math.round(x / 4)], '#f7f5f0');
+    for (let i = 0; i < 220; i++) { const x = r() * 256; const yMax = edge[Math.round(x / 4)]; g.fillStyle = `rgba(255,255,255,${0.5 + r() * 0.5})`; g.fillRect(x, r() * yMax, 2, 2); }
+    for (let i = 0; i < 60; i++) { const x = r() * 256; g.fillStyle = 'rgba(210,220,230,.6)'; g.fillRect(x, edge[Math.round(x / 4)] - 2 + r() * 3, 2, 2); }
   });
 }
 
@@ -510,18 +540,28 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
       [new THREE.MeshStandardMaterial({ map: haloHaloLayers(), roughness: 0.8 }), std('#f7f5f0', 0.9), std('#6d3426', 0.8)]);
     fill.position.y = (GH - 0.008) / 2 + 0.006;
     const ice = new THREE.Mesh(new THREE.SphereGeometry(GR + 0.002, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: shavedIce(), roughness: 0.95 }));
-    ice.scale.set(1, 0.5, 1); ice.position.y = GH + 0.002;
+    // a lumpy, uneven mound rather than a smooth dome: nudge each vertex up or down a little
+    {
+      const pos = ice.geometry.attributes.position, ir = rng(77), seen = new Map<string, number>();
+      for (let i = 0; i < pos.count; i++) {
+        const k = `${pos.getX(i).toFixed(4)},${pos.getZ(i).toFixed(4)}`;
+        if (!seen.has(k)) seen.set(k, pos.getY(i) > 0.0005 ? 0.72 + ir() * 0.55 : 1);
+        pos.setY(i, pos.getY(i) * seen.get(k)!);
+      }
+      ice.geometry.computeVertexNormals();
+    }
+    ice.scale.set(1, 0.38, 1); ice.position.y = GH + 0.002;
     const ube = new THREE.Mesh(new THREE.IcosahedronGeometry(0.016, 2), std('#7b4fa8', 0.8));
-    ube.scale.set(1, 0.85, 1); ube.position.set(-0.009, GH + 0.019, -0.007);
+    ube.scale.set(1, 0.85, 1); ube.position.set(-0.009, GH + 0.015, -0.007);
     const flan = new THREE.Mesh(rbox(0.022, 0.009, 0.015, 0.002, 1), std('#f2c14e', 0.35));
-    flan.position.set(0.014, GH + 0.014, -0.008); flan.rotation.set(0.2, 0.4, -0.25);
+    flan.position.set(0.014, GH + 0.010, -0.008); flan.rotation.set(0.2, 0.4, -0.25);
     const caramel = new THREE.Mesh(rbox(0.022, 0.002, 0.015, 0.001, 1), std('#a0581c', 0.3));
-    caramel.position.set(0.0143, GH + 0.0192, -0.0078); caramel.rotation.copy(flan.rotation);
+    caramel.position.set(0.0143, GH + 0.0152, -0.0078); caramel.rotation.copy(flan.rotation);
     const jelly: THREE.Mesh[] = [];
     // a loose, lopsided scatter: most of it spilled toward the front-left, a couple of strays elsewhere,
     // in mixed sizes (nata de coco strips, jelly cubes), half sunk into the ice
     const jr = rng(4242);
-    const iceTop = (x: number, z: number) => GH + 0.002 + 0.5 * Math.sqrt(Math.max(0, (GR + 0.002) ** 2 - x * x - z * z));
+    const iceTop = (x: number, z: number) => GH + 0.002 + 0.38 * Math.sqrt(Math.max(0, (GR + 0.002) ** 2 - x * x - z * z));
     const jellyBits: [string, number, number, number, number, number, number][] = [
       // colour, x, z, w, h, d, extra lift (pieces resting on others)
       ['#d9443b', -0.004, 0.016, 0.0065, 0.006, 0.0055, 0],
@@ -691,12 +731,22 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   // pearls
   const pearlMat = std('#24120a', 0.15, { emissive: '#1a0a03', emissiveIntensity: 0.2 });
   const pearlGeo = new THREE.SphereGeometry(0.0066, 10, 8);
-  const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; bob: number }[] = [];
+  const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; bob: number; wall?: boolean }[] = [];
   const pr = rng(41);
   for (let i = 0; i < 22; i++) {
     const m = new THREE.Mesh(pearlGeo, pearlMat);
     const y = 0.01 + (i < 14 ? pr() * 0.014 : 0.014 + pr() * 0.02);
     pearls.push({ m, a: pr() * Math.PI * 2, r: (R_BOT - 0.01) * Math.sqrt(pr()), y, sp: 0.06 + pr() * 0.08, bob: pr() * 6 });
+    boba.add(m);
+  }
+  // a few bigger, glossier pearls pressed against the cup wall, in front of the tea, so they show
+  // (a few have floated up into the creamy tea, where they stand out; they draw after the tea so it can't veil them)
+  const wallMat = std('#1c0d06', 0.08, { emissive: '#2a1206', emissiveIntensity: 0.25, transparent: true, opacity: 1 });
+  const wallGeo = new THREE.SphereGeometry(0.0074, 14, 10);
+  for (const [a, y] of [[0.3, 0.012], [1.2, 0.034], [2.0, 0.016], [2.9, 0.052], [3.7, 0.024], [4.6, 0.041], [5.5, 0.063], [0.8, 0.047]]) {
+    const m = new THREE.Mesh(wallGeo, wallMat);
+    m.renderOrder = 2;
+    pearls.push({ m, a, r: 0, y, sp: 0.03 + pr() * 0.03, bob: pr() * 6, wall: true });
     boba.add(m);
   }
   meshes.set('boba', boba);
@@ -861,7 +911,7 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
       for (const p of pearls) {
         if (!reducedMotion) p.a += dt * p.sp;
         const y = p.y + (reducedMotion ? 0 : Math.sin(time * 0.9 + p.bob) * 0.0015);
-        const r = Math.min(p.r, rAt(y) - 0.009);
+        const r = p.wall ? rAt(y) - 0.0078 : Math.min(p.r, rAt(y) - 0.009);
         p.m.position.set(Math.cos(p.a) * r, y, Math.sin(p.a) * r);
       }
       if (sipT >= 0) {

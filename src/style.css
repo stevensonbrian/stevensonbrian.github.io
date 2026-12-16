@@ -116,3 +116,29 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
   .hud-links { gap: 14px; }
   .link { letter-spacing: .1em; }
 }
+
+/* ---------- walk buttons: phones and tablets only, while standing in the aisle */
+.walk-pad { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .walk-pad:not([hidden]) { display: flex; flex-direction: column; gap: 10px; left: auto; right: 0; bottom: 84px; width: auto; justify-content: flex-end; padding-bottom: env(safe-area-inset-bottom); }
+  .walk-pad .walk-btn { pointer-events: auto; width: 54px; height: 54px; padding: 16px; opacity: .85; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .walk-pad .walk-btn.held { background: rgba(7, 11, 24, .55); border-color: var(--ink-2); opacity: 1; }
+}
+
+/* ---------- discoveries: the star button's count, and its list */
+#btn-found { position: relative; }
+.found-badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--amber); color: #0b0f1c; font: 600 9px/15px system-ui, sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
+#btn-found.complete { color: var(--amber-2); }
+#btn-found.pop .found-badge { animation: found-pop .7s ease; }
+@keyframes found-pop { 0% { transform: scale(1); } 30% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #btn-found.pop .found-badge { animation: none; } }
+.found-sheet h2 .found-count { color: var(--ink-3); letter-spacing: .1em; margin-left: 6px; }
+.found-intro { margin: 0 0 10px; font-size: 12px; color: var(--ink-3); }
+.found-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 5px; font-size: 13px; color: var(--ink-3); }
+.found-list li { display: grid; grid-template-columns: 16px 1fr; align-items: baseline; }
+.found-list li.done { color: var(--ink); }
+.found-list .found-mark { color: var(--ink-3); }
+.found-list li.done .found-mark { color: var(--amber-2); }
+.found-actions { display: flex; justify-content: space-between; gap: 16px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) { .status { white-space: normal; text-align: center; max-width: calc(100vw - 40px); } }

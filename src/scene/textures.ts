@@ -155,17 +155,87 @@ export const tex = {
     g.putImageData(img, 0, 0);
     return toTexture(c, true);
   }),
-  /** Unbranded safety card: pictograms only. */
+  /** Unbranded safety card, pictograms only: a navy header with a plane, six different instruction
+   *  panels (seatbelt, oxygen mask, brace position, life vest, exit, no smoking) and a top-down
+   *  plane with its exits at the bottom. */
   safetyCard: () => cached('card', () => {
-    const { c, g } = canvas(64, 96);
-    g.fillStyle = '#e9e4d8'; g.fillRect(0, 0, 64, 96);
-    g.fillStyle = '#c7b98f'; g.fillRect(0, 0, 64, 10);
-    g.fillStyle = '#9aa3b5';
-    for (let i = 0; i < 6; i++) {
-      const x = 6 + (i % 2) * 30, y = 16 + Math.floor(i / 2) * 26;
-      g.fillRect(x, y, 22, 18);
-      g.fillStyle = '#d6d1c6'; g.fillRect(x + 4, y + 4, 6, 10); g.fillRect(x + 12, y + 8, 6, 6); g.fillStyle = '#9aa3b5';
-    }
+    const { c, g } = canvas(128, 192);
+    g.fillStyle = '#f2eee4'; g.fillRect(0, 0, 128, 192);
+    // header
+    g.fillStyle = '#1f3557'; g.fillRect(0, 0, 128, 22);
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(10, 11); g.lineTo(30, 9.5); g.lineTo(36, 3); g.lineTo(39, 3); g.lineTo(36, 9.5); g.lineTo(44, 9.5); g.lineTo(47, 6); g.lineTo(49, 6);
+    g.lineTo(48, 11); g.lineTo(49, 16); g.lineTo(47, 16); g.lineTo(44, 12.5); g.lineTo(36, 12.5); g.lineTo(39, 19); g.lineTo(36, 19); g.lineTo(30, 12.5); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 4; i++) g.fillRect(58, 6 + i * 3.4, 60 - i * 9, 1.6);
+    g.fillStyle = '#e0a526'; g.fillRect(0, 22, 128, 2);
+    const ink = '#2b2f38', skin = '#e2b48f', blue = '#2f5d9e';
+    const panel = (x: number, y: number, n: number, draw: () => void) => {
+      g.fillStyle = '#ffffff'; g.fillRect(x, y, 57, 46);
+      g.strokeStyle = '#c4bcaa'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, 56, 45);
+      g.fillStyle = '#1f3557'; g.fillRect(x + 2, y + 2, 9, 9); g.fillStyle = '#fff'; g.font = 'bold 8px sans-serif'; g.textAlign = 'center'; g.fillText(String(n), x + 6.5, y + 9.5);
+      g.save(); g.translate(x, y); draw(); g.restore();
+    };
+    const person = (x: number, y: number, lean = 0) => { // a seated figure, leaning forward by `lean`
+      g.fillStyle = skin; g.beginPath(); g.arc(x + lean * 10, y, 4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = blue; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x + lean * 8, y + 6); g.lineTo(x, y + 18); g.lineTo(x + 12, y + 19); g.lineTo(x + 13, y + 28); g.stroke();
+    };
+    // 1 seatbelt: a lap belt with the buckle closing
+    panel(4, 28, 1, () => {
+      g.strokeStyle = '#6b7280'; g.lineWidth = 6; g.lineCap = 'butt';
+      g.beginPath(); g.moveTo(8, 18); g.quadraticCurveTo(12, 32, 25, 32); g.stroke();
+      g.beginPath(); g.moveTo(50, 18); g.quadraticCurveTo(46, 32, 33, 32); g.stroke();
+      g.strokeStyle = '#b9bdc4'; g.lineWidth = 2.5; g.strokeRect(24, 27, 10, 10);
+      g.strokeStyle = '#2f8f4e'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 12); g.lineTo(24, 12); g.moveTo(21, 9); g.lineTo(24, 12); g.lineTo(21, 15); g.stroke();
+    });
+    // 2 oxygen mask: mask dropping from above with its bag
+    panel(67, 28, 2, () => {
+      g.strokeStyle = '#8a8f98'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(30, 4); g.lineTo(30, 16); g.stroke();
+      g.fillStyle = '#f2c230'; g.beginPath(); g.ellipse(30, 21, 7, 5.5, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#9fd36b'; g.fillRect(34, 27, 6, 9);
+      person(18, 30, 0);
+      g.strokeStyle = '#d9443b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(44, 8); g.lineTo(44, 16); g.moveTo(41, 13); g.lineTo(44, 16); g.lineTo(47, 13); g.stroke();
+    });
+    // 3 brace position: leaning forward, head down, hands on head
+    panel(4, 78, 3, () => {
+      g.fillStyle = '#c9cfd8'; g.fillRect(44, 10, 8, 30);
+      g.fillStyle = skin; g.beginPath(); g.arc(36, 22, 4, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = blue; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(31, 24); g.lineTo(18, 34); g.lineTo(30, 36); g.lineTo(31, 43); g.stroke();
+      g.strokeStyle = skin; g.lineWidth = 2.5; g.beginPath(); g.moveTo(27, 26); g.lineTo(35, 18); g.stroke();
+    });
+    // 4 life vest: a yellow vest with straps and a toggle
+    panel(67, 78, 4, () => {
+      g.fillStyle = '#f2c230';
+      g.beginPath(); g.moveTo(18, 12); g.lineTo(26, 12); g.lineTo(28, 22); g.lineTo(26, 38); g.lineTo(16, 38); g.lineTo(14, 22); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(32, 12); g.lineTo(40, 12); g.lineTo(44, 22); g.lineTo(42, 38); g.lineTo(32, 38); g.lineTo(30, 22); g.closePath(); g.fill();
+      g.strokeStyle = '#2b2f38'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(15, 30); g.lineTo(43, 30); g.stroke();
+      g.fillStyle = '#d9443b'; g.fillRect(44, 26, 4, 8);
+    });
+    // 5 exit: a figure walking to a door, green arrow
+    panel(4, 128, 5, () => {
+      g.fillStyle = '#2f8f4e'; g.fillRect(36, 8, 16, 32);
+      g.fillStyle = '#ffffff'; g.fillRect(39, 11, 10, 26);
+      g.fillStyle = '#2f8f4e';
+      g.beginPath(); g.arc(22, 14, 3.5, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#2f8f4e'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(22, 19); g.lineTo(20, 29); g.lineTo(26, 37); g.moveTo(20, 29); g.lineTo(14, 36); g.moveTo(21, 22); g.lineTo(28, 25); g.stroke();
+      g.lineWidth = 2; g.beginPath(); g.moveTo(8, 42); g.lineTo(32, 42); g.moveTo(28, 39); g.lineTo(32, 42); g.lineTo(28, 45); g.stroke();
+    });
+    // 6 no smoking: a cigarette under a red circle and slash
+    panel(67, 128, 6, () => {
+      g.fillStyle = '#ffffff'; g.fillRect(16, 24, 22, 6); g.fillStyle = '#e09a4a'; g.fillRect(38, 24, 6, 6);
+      g.strokeStyle = '#d9443b'; g.lineWidth = 3.5;
+      g.beginPath(); g.arc(30, 27, 15, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(19.5, 16.5); g.lineTo(40.5, 37.5); g.stroke();
+      void ink;
+    });
+    // footer: the plane from above with its exits marked
+    g.fillStyle = '#e6e0d2'; g.fillRect(0, 178, 128, 14);
+    g.fillStyle = '#1f3557';
+    g.beginPath(); g.ellipse(64, 185, 50, 3.2, 0, 0, Math.PI * 2); g.fill();
+    g.fillRect(52, 179, 8, 12); g.fillRect(100, 181, 4, 8);
+    g.fillStyle = '#2f8f4e'; for (const x of [24, 44, 76, 104]) { g.fillRect(x, 180.5, 3, 2); g.fillRect(x, 187.5, 3, 2); }
     return toTexture(c, true, false);
   }),
   /** Contact-shadow blob (soft ellipse), used under objects as stylised AO. */

@@ -171,7 +171,11 @@ export class World {
     add('guidebook', new THREE.BoxGeometry(0.115, 0.17, 0.035), od.get('guidebook')!, new THREE.Vector3());
     add('meal', new THREE.BoxGeometry(0.31, 0.08, 0.225), od.get('meal')!, new THREE.Vector3(0, 0.035, 0));
     add('boba', new THREE.BoxGeometry(0.1, 0.24, 0.1), od.get('boba')!, new THREE.Vector3(0, 0.11, 0));
-    add('carryOn', new THREE.BoxGeometry(0.42, 0.4, 0.27), od.get('carryOn')!, new THREE.Vector3(-0.025, 0.65, -0.16));
+    // the backpack and the bottle get their own snug boxes (measured from the meshes, in 10B's seat
+    // frame), so a look at the food on the tray just in front never lands on the backpack. The pack's
+    // box stops short of the strip of its base that tucks under the tray's back edge.
+    add('carryOn', new THREE.BoxGeometry(0.21, 0.41, 0.24), od.get('carryOn')!, new THREE.Vector3(0.045, 0.675, -0.145));
+    add('carryOn', new THREE.BoxGeometry(0.095, 0.23, 0.165), od.get('carryOn')!, new THREE.Vector3(-0.0885, 0.577, -0.104));
     void WINDOW_CY;
   }
 

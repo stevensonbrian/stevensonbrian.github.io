@@ -85,7 +85,7 @@ cabin:
       touch: "Pinch"
     - what: Stand in the aisle
       how: "Person button · V (lean to walk along it)"
-      touch: "Person button, then pinch to walk"
+      touch: "Person button, then the arrows to walk"
     - what: Reset view
       how: "Esc · Home"
       touch: "Reset view button"
@@ -116,7 +116,43 @@ cabin:
     - what: Seat to your right
       how: "Sketchbook, guidebook, meal, boba and a backpack"
       touch: "Turn right and tap them"
+    - what: Discoveries
+      how: "Star button: what you've found, and hints for the rest"
+      touch: "Star button"
   help_close: Close
+
+  # The star button: things to find and do in the cabin. Each item's "done" shows once it has
+  # happened, its "hint" until then ({tap} becomes Click or Tap). Progress is saved in the
+  # visitor's own browser.
+  discoveries:
+    title: Discoveries
+    button: Discoveries
+    intro: Things to find and do around your seat.
+    found: Found
+    all_found: "You found everything. Thanks for flying with me!"
+    not_yet: Not found yet
+    reset: Start over
+    close: Close
+    items:
+      laptop: { done: Opened the laptop, hint: "There's a laptop on your tray" }
+      ife: { done: Checked the flight map, hint: The screen in front of you }
+      window: { done: Looked out the window, hint: There's a view to your left }
+      shade: { done: Dimmed the window, hint: The window has a dimmer }
+      sky: { done: Changed the view outside, hint: "The sky outside isn't fixed" }
+      reading_light: { done: Switched the reading light, hint: Look up }
+      sound: { done: Put the earbuds in, hint: Something to listen with }
+      tray: { done: Folded the tray table, hint: The tray table folds away }
+      passport: { done: Read the passport, hint: Something in the seat pocket }
+      ticket: { done: Checked the boarding pass, hint: Something else in the seat pocket }
+      notebook: { done: Flipped through the notebook, hint: One more thing in the seat pocket }
+      safety_card: { done: Read the safety card, hint: "Hiding behind the laptop" }
+      sketchbook: { done: Opened the sketchbook, hint: "The seat pocket next door" }
+      guidebook: { done: Read the travel guide, hint: "Also in the seat pocket next door" }
+      meal: { done: Read the menu, hint: Lunch on the next tray }
+      boba: { done: Took a sip of boba, hint: Something to drink on the next tray }
+      carry_on: { done: Looked through the backpack, hint: On the seat beside you }
+      aisle: { done: Stood up in the aisle, hint: Stretch your legs }
+      walk: { done: Walked to the end of the aisle, hint: How far does the aisle go? }
 
 # The standard portfolio page
 portfolio:
@@ -204,6 +240,8 @@ cards:
   safety_card:
     title: Safety information
     subtitle: Skills on board. Please read before take-off.
+    # the line along the bottom, beside the little plane with its exits
+    footer: Please leave this card in the seat pocket.
     link: Skills
   sketchbook:
     title: Sketchbook
