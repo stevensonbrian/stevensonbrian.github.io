@@ -30,9 +30,9 @@ headline: Electrical & Computer Engineering @ Rice University
 subheadline: Incoming Software Engineer Intern @ Iridium
 
 about:
-  - I am studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.
-  - My research has spanned PCB power-regulation review for a neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.
-  - I will be joining Iridium as a Software Engineer Intern for summer 2027.
+  - "I'm studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science."
+  - My research experience spans PCB power-regulation review for a neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.
+  - "I'll be joining Iridium as a Software Engineer Intern for summer 2027."
 
 interests:
   - Hardware engineering
@@ -376,7 +376,7 @@ off_duty:
     - I enjoy going to the gym, running, and hiking.
     - Growing up, I spent most of my summers in the Philippines.
     - Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
-    - "My favorite genre is indie folk, and I'm a big fan of Noah Kahan!"
+    - "My favorite genre is indie folk, and I'm a big fan of Noah Kahan."
   # the rest of this block fills the items at the seat to your right in the cabin
   art:
     summary: Painting, drawing, watercolor and colored pencil.
