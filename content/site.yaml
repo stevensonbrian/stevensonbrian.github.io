@@ -25,7 +25,7 @@ reconnecting: Reconnecting
 cabin:
   brand: Brian Stevenson
   portfolio_link: Standard Portfolio
-  resume_link: Resume
+  resume_link: Résumé
   hint: Drag or two-finger swipe to look · pinch to lean
   hint_touch: Drag to look around · pinch to lean   # what phones and tablets show instead
   # one of these shows under the hint, changing every few seconds
@@ -139,7 +139,7 @@ cabin:
       window: { done: Looked out the window, hint: There's a view to your left }
       shade: { done: Dimmed the window, hint: The window has a dimmer }
       sky: { done: Changed the view outside, hint: "The sky outside isn't fixed" }
-      reading_light: { done: Switched the reading light, hint: Look up }
+      reading_light: { done: Tried the reading light, hint: Look up }
       sound: { done: Put the earbuds in, hint: Something to listen with }
       tray: { done: Folded the tray table, hint: The tray table folds away }
       passport: { done: Read the passport, hint: Something in the seat pocket }
@@ -172,7 +172,7 @@ portfolio:
     volunteering: Volunteering
     skills: Skills
     education: Education
-    resume: Resume
+    resume: Résumé
     contact: Contact
     funfacts: Fun Facts
   # a short line under a section heading (leave "" for none)

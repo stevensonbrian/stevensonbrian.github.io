@@ -180,7 +180,7 @@ research:
     points:
       - Fabricated an h-BN-encapsulated WSe₂/MoSe₂ moiré heterobilayer using mechanical exfoliation and nanofabrication.
       - Characterized two-dimensional semiconductors using data analysis, optical microscopy, and photoluminescence spectroscopy.
-      - Presented research poster as first author at the annual KEYS Showcase and AZBio Awards.
+      - Presented a research poster as first author at the annual KEYS Showcase and AZBio Awards.
     tags:
       - Nanofabrication
       - Mechanical exfoliation
@@ -223,7 +223,7 @@ projects:
     when: Fall 2026
     points:
       - Designed and routed the PCB layout for a 555 timer-based PWM LED dimmer in KiCad with adjustable duty-cycle control and power-entry protection, then hand-soldered the components.
-      - Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying PCB schematic and layout.
+      - Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying the PCB schematic and layout.
     tags:
       - KiCad
       - PCB design
@@ -268,7 +268,7 @@ leadership:
   - title: Co-Founder and Co-President
     org: Mu Alpha Theta Chapter - Saguaro High School
     where: Scottsdale, AZ
-    when: Aug 2023 - May 2025
+    when: Aug 2023 – May 2025
     points:
       - Co-founded and grew a National Mathematics Honor Society chapter to 60+ members, overseeing meetings, competitions, and community outreach.
       - Organized a Math Day at local Title I elementary schools, leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.
@@ -277,7 +277,7 @@ leadership:
   - title: Class President and STEM Club Vice President
     org: Scottsdale Math and Science Academy (SMSA)
     where: Scottsdale, AZ
-    when: Aug 2021 - May 2025
+    when: Aug 2021 – May 2025
     points:
       - Represented a cohort of approximately 80 students at officer meetings, advocating for student needs and academic enrichment.
       - Organized community-building events, STEM activities, standardized test preparation, and collaborative study sessions.
@@ -379,7 +379,7 @@ off_duty:
     - "My favorite genre is indie folk, and I'm a big fan of Noah Kahan."
   # the rest of this block fills the items at the seat to your right in the cabin
   art:
-    summary: Painting, drawing, watercolor and colored pencil.
+    summary: Painting, drawing, watercolor, and colored pencil.
     media:
       - Drawing
       - Painting
@@ -402,7 +402,7 @@ off_duty:
       - My dad and I also earned our PADI Open Water Diver certifications during one summer.
   # the meal on the tray: change the dishes to whatever you like
   food:
-    summary: Thai is my favorite cuisine, particularly chicken peanut curry, and I really like halo-halos and boba.
+    summary: Thai is my favorite cuisine, particularly chicken peanut curry, and I really like halo-halo and boba.
     menu:
       - course: Main
         dish: Chicken peanut curry

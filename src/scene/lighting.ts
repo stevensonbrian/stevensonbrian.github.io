@@ -114,7 +114,9 @@ export class Lighting {
     // light bounced off the lit ceiling back down into each aisle (stand-in for GI)
     for (const s of [-1, 1]) {
       const fill = new THREE.RectAreaLight(new THREE.Color('#ecc49c'), 1.7, L, 0.5);
-      fill.position.set(s * 1.18, 2.35, zc);
+      // just below the lowest point of the ceiling it spans (2.27 m at its outer edge): set any higher
+      // it cuts through the arch and burns a hard-edged bright patch onto the ceiling next to it
+      fill.position.set(s * 1.18, 2.2, zc);
       fill.lookAt(s * 1.18, 0, zc);
       this.coves.push(fill);
     }

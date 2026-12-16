@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rbox, extrudePlan } from './geom';
 import type { MatLib } from './materials';
 import { renderIsland } from './islandScene';
@@ -731,12 +732,13 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   // pearls
   const pearlMat = std('#24120a', 0.15, { emissive: '#1a0a03', emissiveIntensity: 0.2 });
   const pearlGeo = new THREE.SphereGeometry(0.0066, 10, 8);
-  const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; bob: number; wall?: boolean }[] = [];
+  const pearls: { m: THREE.Mesh; a: number; r: number; y: number; sp: number; wall?: boolean }[] = [];
   const pr = rng(41);
   for (let i = 0; i < 22; i++) {
     const m = new THREE.Mesh(pearlGeo, pearlMat);
     const y = 0.01 + (i < 14 ? pr() * 0.014 : 0.014 + pr() * 0.02);
-    pearls.push({ m, a: pr() * Math.PI * 2, r: (R_BOT - 0.01) * Math.sqrt(pr()), y, sp: 0.06 + pr() * 0.08, bob: pr() * 6 });
+    pearls.push({ m, a: pr() * Math.PI * 2, r: (R_BOT - 0.01) * Math.sqrt(pr()), y, sp: 0.06 + pr() * 0.08 });
+    pr();
     boba.add(m);
   }
   // a few bigger, glossier pearls pressed against the cup wall, in front of the tea, so they show
@@ -746,7 +748,8 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   for (const [a, y] of [[0.3, 0.012], [1.2, 0.034], [2.0, 0.016], [2.9, 0.052], [3.7, 0.024], [4.6, 0.041], [5.5, 0.063], [0.8, 0.047]]) {
     const m = new THREE.Mesh(wallGeo, wallMat);
     m.renderOrder = 2;
-    pearls.push({ m, a, r: 0, y, sp: 0.03 + pr() * 0.03, bob: pr() * 6, wall: true });
+    pearls.push({ m, a, r: 0, y, sp: 0.03 + pr() * 0.03, wall: true });
+    pr();
     boba.add(m);
   }
   meshes.set('boba', boba);
@@ -886,6 +889,13 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
   }
   meshes.set('carryOn', carry);
 
+  // ------------------------------------------------ fewer draw calls
+  // The props are built from ~190 small meshes. Everything that never moves is merged, per item and
+  // per look (same material settings), into one mesh each; only the pearls, the sip pearl and the
+  // tea stay separate because they animate. Transparent parts stay separate so they still sort.
+  const moving = new Set<THREE.Object3D>([tea, rider, ...pearls.map((q) => q.m)]);
+  for (const item of meshes.values()) mergeStatic(item, moving);
+
   // ------------------------------------------------ animation
   const tmp = new THREE.Vector3();
   return {
@@ -931,4 +941,47 @@ export function buildOffDuty(mats: MatLib, frames: Map<string, THREE.Matrix4>): 
       }
     },
   };
+}
+
+/** a material's look, so separately created but identical materials can share one merged mesh */
+function lookOf(m: THREE.Material): string {
+  const s = m as THREE.MeshStandardMaterial;
+  return [m.type, s.color?.getHexString(), s.roughness, s.metalness, s.map?.uuid, s.emissive?.getHexString(), s.emissiveIntensity,
+    s.emissiveMap?.uuid, s.normalMap?.uuid, m.side, s.flatShading, m.vertexColors, s.opacity].join('|');
+}
+
+/** merge an item's static, opaque, single-material meshes that look the same into one mesh per look */
+function mergeStatic(item: THREE.Object3D, moving: Set<THREE.Object3D>) {
+  item.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(item.matrixWorld).invert();
+  const buckets = new Map<string, { mat: THREE.Material; parts: THREE.Mesh[] }>();
+  item.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || moving.has(m) || Array.isArray(m.material) || m.material.transparent || !m.visible) return;
+    for (let a: THREE.Object3D | null = m.parent; a && a !== item; a = a.parent) if (moving.has(a) || !a.visible) return;
+    const key = lookOf(m.material);
+    const b = buckets.get(key) ?? { mat: m.material, parts: [] };
+    b.parts.push(m); buckets.set(key, b);
+  });
+  for (const { mat, parts } of buckets.values()) {
+    if (parts.length < 2) continue;
+    const needUv = !!(mat as THREE.MeshStandardMaterial).map;
+    const geos = parts.map((m) => {
+      let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+      for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal' && !(needUv && name === 'uv')) g.deleteAttribute(name);
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (needUv && !g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.clearGroups();
+      g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+      return g;
+    });
+    const merged = mergeGeometries(geos, false);
+    geos.forEach((g) => g.dispose());
+    if (!merged) continue;
+    const out = new THREE.Mesh(merged, mat);
+    out.castShadow = parts.some((m) => m.castShadow);
+    out.receiveShadow = parts.some((m) => m.receiveShadow);
+    for (const m of parts) { m.parent?.remove(m); if (m.geometry !== merged) m.geometry.dispose(); }
+    item.add(out);
+  }
 }

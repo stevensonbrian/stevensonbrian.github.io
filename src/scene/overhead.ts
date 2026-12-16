@@ -306,11 +306,6 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
     for (const x of [-1.5, -0.66]) {
       B.add('psuDark', new THREE.BoxGeometry(0.014, 0.004, Z1 - Z0 - 0.3), M.t(s * x, archY(x) - 0.003, (Z0 + Z1) / 2));
     }
-    // ceiling speakers / smoke-detector pucks along the aisle centreline
-    for (let z = Z0 + 0.9; z < Z1 - 0.3; z += 2.4) {
-      B.add('psu', new THREE.CylinderGeometry(0.045, 0.045, 0.008, 18), ceilingMount(s * 1.12, z, 0.004));
-      B.add('psuDark', new THREE.CylinderGeometry(0.034, 0.034, 0.003, 18), ceilingMount(s * 1.12, z, 0.0085));
-    }
   }
   // ---- relief: ribs at every bin joint, edge mouldings framing coffers between them, and a
   // recessed downlight in each coffer (the arch was a single smooth sheet before)
@@ -324,15 +319,10 @@ export function buildOverhead(mats: MatLib): { group: THREE.Group; exitMaterial:
     for (const x of [ribX0 + 0.02, ribX1 - 0.02]) {
       B.add('bin', new THREE.BoxGeometry(0.035, 0.014, Z1 - Z0 - 0.04), M.t(s * x, archY(x) - 0.007, (Z0 + Z1) / 2));
     }
-    // downlights between ribs, skipping the coffers that hold a speaker puck
-    const cuts = [Z0, ...ribZs, Z1];
-    for (let i = 0; i + 1 < cuts.length; i++) {
-      const zc = (cuts[i] + cuts[i + 1]) / 2;
-      if (cuts[i + 1] - cuts[i] < 0.5) continue;
-      // a coffer that also holds a speaker puck: the downlight moves to its far side
-      let away = 0;
-      for (let zp = Z0 + 0.9; zp < Z1 - 0.3; zp += 2.4) if (Math.abs(zp - zc) < 0.35) away = zp > zc ? -1 : 1;
-      const x = s * 1.12, zl = zc + away * 0.32;
+    // one downlight in the middle of every coffer, evenly spaced the length of the aisle (one
+    // bin length apart). The dark speaker pucks that used to share the line read as dead lights.
+    for (let zl = Z0 + binLen / 2; zl < Z1 - 0.3; zl += binLen) {
+      const x = s * 1.12;
       B.add('psu', new THREE.CylinderGeometry(0.05, 0.05, 0.006, 20), ceilingMount(x, zl, 0.003));
       B.add('psuDark', new THREE.CylinderGeometry(0.036, 0.03, 0.012, 20), ceilingMount(x, zl, 0.006));
       B.add('downlight', new THREE.CircleGeometry(0.022, 16).rotateX(Math.PI / 2), ceilingMount(x, zl, 0.0125));
