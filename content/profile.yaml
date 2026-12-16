@@ -192,7 +192,6 @@ research:
       - Optical microscopy
       - Optical alignment
       - Data acquisition
-      - Data analysis
       - Data visualization
       - Scientific research
       - Scientific literacy
@@ -275,7 +274,7 @@ leadership:
       - Organized a Math Day at local Title I elementary schools, leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.
       - Tutored peers in mathematics and science, contributing to an average one-letter-grade improvement.
 
-  - title: Junior Class President and STEM Club Vice President
+  - title: Class President and STEM Club Vice President
     org: Scottsdale Math and Science Academy (SMSA)
     where: Scottsdale, AZ
     when: Aug 2021 - May 2025
@@ -285,7 +284,7 @@ leadership:
 
 # volunteering and outreach (shown under Volunteering in the portfolio)
 volunteering:
-  - title: Lead Mentor and Regional Qualifier Robot Design Judge
+  - title: Robotics Mentor and Regional Qualifier Robot Design Judge
     org: FIRST LEGO League
     where: Scottsdale, AZ
     when: Aug 2021 – May 2025
@@ -373,19 +372,19 @@ education:
 off_duty:
   # the "Fun facts" list at the bottom of the portfolio: one line per bullet
   fun_facts:
-    - "I make art: painting, drawing, watercolor and colored pencil."
-    - Growing up, I spent many summers in the Philippines.
-    - Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
+    - I like to draw and paint; colored pencil and watercolor are my two favorite mediums.
     - I enjoy going to the gym, running, and hiking.
-    - "On today's in-flight menu: chicken peanut curry, a fresh fruit cup, halo-halo and brown sugar milk tea with boba."
+    - Growing up, I spent most of my summers in the Philippines.
+    - Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
+    - "My favorite genre is indie folk, and I'm a big fan of Noah Kahan!"
   # the rest of this block fills the items at the seat to your right in the cabin
   art:
     summary: Painting, drawing, watercolor and colored pencil.
     media:
-      - Painting
       - Drawing
-      - Watercolor
+      - Painting
       - Colored pencil
+      - Watercolor
     # Add your work here. Put each image in the public/art/ folder, then list it:
     #   - file: art/my-painting.jpg
     #     title: My painting
@@ -398,12 +397,12 @@ off_duty:
     title: Dumaguete & Valencia
     place: Negros Oriental, Philippines
     points:
-      - I spent many summers growing up in the Philippines.
+      - Growing up, I spent most of my summers in the Philippines.
       - My dad taught me how to ride a motorcycle there.
-      - My dad and I also earned our PADI Open Water Diver certifications one summer there.
+      - My dad and I also earned our PADI Open Water Diver certifications during one summer.
   # the meal on the tray: change the dishes to whatever you like
   food:
-    summary: Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
+    summary: Thai is my favorite cuisine, particularly chicken peanut curry, and I really like halo-halos and boba.
     menu:
       - course: Main
         dish: Chicken peanut curry
