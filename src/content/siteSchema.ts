@@ -23,13 +23,13 @@ export interface Site {
   };
   portfolio: {
     back_to_cabin: S; enter_cabin: S; skip_link: S; explore_cabin: S; explore_hint: S; explore_hint_touch: S;
-    sections: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts', S>;
-    intros: Record<'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts', S>;
+    sections: Record<import('./schema').SectionId, S>;
+    intros: Record<import('./schema').SectionId, S>;
     passenger: S;
     route: Record<'from' | 'via' | 'to', { label: S; code: S; city: S }>;
     seat_label: S; seat: S; gate_label: S; map_title: S;
     status: { arrived: S; now: S; scheduled: S };
-    interests: S; fun_facts_art: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; footer: S; footer_2: S; notes_link: S;
+    interests: S; fun_facts_art: S; details_coming: S; resume_download: S; resume_updated: S; resume_pending: S; resume_request: S; resume_request_subject: S; footer: S; footer_2: S; notes_link: S;
   };
   notes: { title: S; updated: S; sections: { heading: S; body: S[] }[] };
   cards: {
@@ -47,7 +47,7 @@ export interface Site {
 
 // expected shape: 's' text, 'S' text that may be empty, ['s'] list of text, [{...}] list of objects
 type Shape = 's' | 'S' | Shape[] | { [k: string]: Shape };
-const sec = (v: 's' | 'S') => ({ about: v, experience: v, research: v, projects: v, skills: v, education: v, resume: v, contact: v, funfacts: v });
+const sec = (v: 's' | 'S') => ({ about: v, experience: v, research: v, projects: v, leadership: v, volunteering: v, skills: v, education: v, resume: v, contact: v, funfacts: v });
 const stop = { label: 's', code: 's', city: 's' } as const;
 const item = { done: 's', hint: 's' } as const;
 const SHAPE: Shape = {
@@ -71,7 +71,7 @@ const SHAPE: Shape = {
     back_to_cabin: 's', enter_cabin: 's', skip_link: 's', explore_cabin: 's', explore_hint: 'S', explore_hint_touch: 'S', sections: sec('s'), intros: sec('S'), passenger: 's',
     route: { from: stop, via: stop, to: stop },
     seat_label: 's', seat: 's', gate_label: 's', map_title: 's', status: { arrived: 's', now: 's', scheduled: 's' },
-    interests: 's', fun_facts_art: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', footer: 'S', footer_2: 'S', notes_link: 's',
+    interests: 's', fun_facts_art: 's', details_coming: 's', resume_download: 's', resume_updated: 's', resume_pending: 's', resume_request: 's', resume_request_subject: 's', footer: 'S', footer_2: 'S', notes_link: 's',
   },
   notes: { title: 's', updated: 'S', sections: [{ heading: 's', body: ['s'] }] },
   cards: {

@@ -168,17 +168,21 @@ portfolio:
     experience: Experience
     research: Research
     projects: Projects
+    leadership: Leadership
+    volunteering: Volunteering
     skills: Skills
     education: Education
     resume: Resume
     contact: Contact
-    funfacts: Fun facts
+    funfacts: Fun Facts
   # a short line under a section heading (leave "" for none)
   intros:
     about: ""
     experience: Most recent first. Open a stop for details.
     research: ""
     projects: ""
+    leadership: ""
+    volunteering: ""
     skills: ""
     education: ""
     resume: ""
@@ -203,7 +207,11 @@ portfolio:
   details_coming: Details coming soon.
   resume_download: Download résumé (PDF)
   resume_updated: Updated
-  resume_pending: A PDF résumé will be available here soon.
+  # shown in the Résumé section while profile.yaml has no résumé file (resume → url: null):
+  # a note and a button that opens an email to the first address under contact
+  resume_pending: "I'm happy to share my résumé. Reach out and I'll send you a copy."
+  resume_request: Email me for a copy
+  resume_request_subject: Résumé request
   footer: Built with TypeScript, Three.js and GLSL.
   footer_2: Safe travels.
   # the small print at the very bottom: "© <year> <name>" is added in front of it
@@ -271,7 +279,7 @@ notes:
     - heading: Privacy
       body:
         - This site doesn't use cookies, analytics, trackers, ads or forms, and it doesn't collect, store or share any personal information.
-        - Nothing is saved in your browser. Settings like the view, sound and reading light reset when you leave.
+        - "The only thing saved in your browser is your Discoveries progress: which things in the cabin you've found. It stays on your device, is never sent anywhere, and Start over in the Discoveries list clears it. Settings like the view, sound and reading light reset when you leave."
         - Fonts, the 3D cabin and the map are all served from this site, so the page doesn't send requests to any other company's servers.
         - The site is hosted on GitHub Pages. GitHub logs visitors' IP addresses for security purposes; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
         - The LinkedIn and GitHub links take you to those sites, which have their own privacy policies. If you email me, I'll only use your message and address to reply.

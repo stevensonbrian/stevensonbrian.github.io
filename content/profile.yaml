@@ -30,62 +30,69 @@ headline: Electrical & Computer Engineering @ Rice University
 subheadline: Incoming Software Engineer Intern @ Iridium
 
 about:
-  - I study Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.
+  - I am studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.
   - My research has spanned PCB power-regulation review for a neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.
-  - For summer 2027, I will be joining Iridium as a Software Engineer Intern.
+  - I will be joining Iridium as a Software Engineer Intern for summer 2027.
 
 interests:
-  - Electrical engineering
-  - Computer engineering
-  - Aerospace
+  - Hardware engineering
+  - Software engineering
+  - Systems engineering
+  - Hardware-software integration
   - Embedded systems
-  - Satellite and wireless communications
   - Digital hardware design
-  - Hardware and software integration
-  - Systems software
   - Computer architecture
-  - Machine learning
+  - Integrated circuit design
+  - Aerospace and space technology
+  - Satellite and wireless communications
+  - Artificial intelligence and machine learning
   - Technical program management
-
+  
 experience:
   - title: Software Engineer Intern (incoming)
     org: Iridium
     when: Summer 2027
+    tags:
+       - Software engineering
+       - Satellite communications
+       - Telecommunications
+       - Aerospace systems
   - title: Logistics Processor
     org: Nordstrom
     where: Scottsdale, AZ
     when: May 2026 – Aug 2026
     points:
-      - Picked, packed, and shipped online customer orders, consistently meeting daily productivity metrics, including units per hour (UPH), packages per hour (PPH), and on-time performance targets for in-store pickup and web orders.
-      - Received and unloaded freight shipments, verified shipment accuracy, and processed incoming inventory to maintain organized stockroom operations.
+      - Fulfilled online customer orders for shipment and in-store pickup, ensuring order accuracy and adherence to packing and shipping standards.
+      - Consistently met daily productivity and fulfillment targets, including units per hour (UPH), packages per hour (PPH), and on-time performance metrics.
+      - Received, unloaded, and processed incoming freight shipments, verifying merchandise accuracy and supporting inventory control.
+      - Maintained organized stockroom operations to facilitate efficient merchandise retrieval, inventory processing, and order fulfillment.  
   - title: Stock and Sales Associate
     org: BYLT Premium Basics
     where: Scottsdale, AZ
     when: May 2025 – Aug 2025
     points:
-      - Managed and organized stockroom inventory to streamline daily retail operations.
-      - Received, sorted, and processed high-volume product shipments.
-      - Led the training of a new associate on stockroom organization, inventory management, and shipment procedures.
-      - Assisted customers with product inquiries, styling recommendations, and merchandise retrieval to support sales and customer satisfaction.
+      - Managed and systematically organized stockroom inventory to streamline merchandise retrieval and support efficient daily store operations.
+      - Received, sorted, and processed high-volume merchandise shipments, maintaining organized and accessible backstock.
+      - Led the onboarding and training of a new associate on stockroom procedures, inventory organization, and shipment processing.
+      - Provided personalized customer service through product recommendations, styling guidance, and merchandise retrieval to support sales.
   - title: In-Store Shopper
     org: Whole Foods Market
     where: Phoenix, AZ
     when: Jan 2025 – Jul 2025
     points:
-      - Accurately and efficiently fulfilled online grocery orders, averaging approximately 90 units per hour (UPH).
-      - Coordinated curbside and in-store order pickups to ensure timely customer service.
-      - Assisted customers with product inquiries and merchandise location.
-      - Replenished shelves and rotated inventory based on expiration dates to maintain product freshness.
+      - Selected, packed, and prepared online grocery orders for delivery and pickup, averaging approximately 90 units per hour (UPH) while maintaining order accuracy and product quality.
+      - Facilitated curbside and in-store order pickups, ensuring timely and accurate order handoffs to customers.
+      - Replenished merchandise and rotated inventory according to expiration dates to maintain product freshness and availability.
+      - Assisted customers with product inquiries and merchandise location while balancing time-sensitive order fulfillment responsibilities.
   - title: Stockroom Operations Associate
     org: Kohl’s
     where: Scottsdale, AZ
     when: Oct 2024 – Jan 2025
     points:
-      - Processed incoming shipments, organized stockroom inventory, and fulfilled online orders at approximately 40 units per hour (UPH).
-      - Managed high-volume Amazon returns in a fast-paced retail environment.
-      - Assisted customers with product inquiries and general customer service needs.
-      - Replenished merchandise and updated seasonal signage to maintain an organized sales floor.
-
+      - Received and processed incoming merchandise shipments, maintaining organized stockroom inventory to support efficient store operations.
+      - Picked and packed online customer orders at approximately 40 units per hour (UPH), maintaining accuracy in a fast-paced retail environment.
+      - Managed high-volume Amazon returns, supporting reverse logistics operations through efficient return processing and customer assistance.
+      - Supported sales floor operations through merchandise replenishment, seasonal signage updates, and customer service.
 research:
   - title: Undergraduate Researcher
     org: Rice Integrated Systems and Electromagnetics (RISE) Lab
@@ -96,8 +103,17 @@ research:
       - Evaluate component selection, voltage regulation, and power delivery to support pre-fabrication design verification.
     tags:
       - KiCad
-      - Power regulation
+      - PCB design
+      - PCB layout
+      - Schematic capture
+      - Schematic review
+      - Mixed-signal hardware
+      - Power electronics
+      - Low-dropout (LDO) regulators
+      - Voltage regulation
+      - Component selection
       - Design verification
+      - Systems integration
   - title: Undergraduate Researcher
     org: U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab)
     where: Houston, TX
@@ -108,9 +124,18 @@ research:
       - Processed ellipsometry data using existing Python scripts and generated Matplotlib visualizations to support interpretation of material optical properties.
     tags:
       - THz ellipsometry
+      - Nondestructive materials characterization
+      - Optical metrology
+      - Optical alignment
+      - Laboratory instrumentation
+      - Metamaterials
       - WVASE
+      - Data acquisition
       - Python
       - Matplotlib
+      - Data visualization
+      - Standard operating procedures (SOPs)
+      - Technical documentation
   - title: Undergraduate Machine Learning Researcher
     org: U.S. Space Force - Space Systems Command (Data Mine of the Rockies)
     where: Remote
@@ -121,10 +146,33 @@ research:
       - Supported video preprocessing in Python/PyTorch, extracting frames and segmenting footage into model-ready clips.
       - Collaborated with USSF Space Systems Command on an eight-person, cross-university team using Agile sprints and shared JupyterLab workflows on Purdue’s ANVIL supercomputer.
     tags:
-      - YOLOv8
+      - Python
       - PyTorch
+      - Pandas
+      - NumPy
+      - Matplotlib
+      - Machine learning
+      - Deep learning
+      - Computer vision
+      - Object detection
+      - Anomaly detection
+      - YOLOv8
       - CLIP
+      - Temporal CNN
+      - Convolutional neural networks (CNNs)
+      - Multilayer perceptrons (MLPs)
+      - Multimodal data fusion
+      - Zero-shot classification
+      - Classification metrics
+      - Data preprocessing
       - JupyterLab
+      - High-performance computing (HPC)
+      - Purdue ANVIL supercomputer
+      - Agile methodologies
+      - Scrum sprints
+      - Kanban board
+      - Stakeholder communication
+      - Microsoft Teams
   - title: Optical Science Research Intern
     org: University of Arizona - KEYS Research Internship
     where: Tucson, AZ
@@ -133,8 +181,45 @@ research:
       - Fabricated an h-BN-encapsulated WSe₂/MoSe₂ moiré heterobilayer using mechanical exfoliation and nanofabrication.
       - Characterized two-dimensional semiconductors using data analysis, optical microscopy, and photoluminescence spectroscopy.
       - Presented research poster as first author at the annual KEYS Showcase and AZBio Awards.
+    tags:
+      - Nanofabrication
+      - Mechanical exfoliation
+      - Semiconductor characterization
+      - Two-dimensional (2D) materials
+      - Optoelectronics
+      - Optical characterization
+      - Photoluminescence spectroscopy
+      - Optical microscopy
+      - Optical alignment
+      - Data acquisition
+      - Data analysis
+      - Data visualization
+      - Scientific research
+      - Scientific literacy
+      - Microsoft PowerPoint
+      - Poster design
+      - Poster presentation
+      - Public speaking
 
 projects:
+  - title: Two-Stage Active Filter
+    when: Fall 2026
+    points:
+      - Designed and prototyped a two-stage active band-pass filter using an MCP6002 dual operational amplifier, incorporating high-pass and low-pass filtering with an overall theoretical midband gain of 10.32 V/V.
+      - Simulated the circuit in LTspice using AC sweep analysis from 1 Hz to 1 MHz to characterize frequency response, voltage gain, and cutoff frequencies.
+      - Evaluated circuit performance through laboratory measurements and comparison with theoretical and simulated results, documenting the methodology and analysis in a LaTeX technical report.
+    tags:
+      - Analog circuit design
+      - Operational amplifiers
+      - Active filters
+      - Circuit analysis
+      - LTspice
+      - Frequency response analysis
+      - Circuit prototyping
+      - Oscilloscopes
+      - Experimental testing
+      - LaTeX
+      
   - title: PWM LED Dimmer PCB
     when: Fall 2026
     points:
@@ -142,8 +227,16 @@ projects:
       - Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying PCB schematic and layout.
     tags:
       - KiCad
+      - PCB design
       - PCB layout
       - Schematic capture
+      - Analog electronics
+      - Pulse-width modulation (PWM)
+      - Electrical rule checking (ERC)
+      - Design rule checking (DRC)
+      - Hand soldering
+      - Hardware prototyping
+      
   - title: Embedded Game Controller
     when: Spring 2026
     points:
@@ -153,8 +246,15 @@ projects:
       - Built software-PWM lighting effects (brightness, blinking, RGB transitions) using duty-cycled delays to visualize joystick position.
     tags:
       - C
+      - Python
       - Code Composer Studio
-      - TI MSPM0
+      - TI MSPM0 MCU
+      - GPIO
+      - Analog-to-digital conversion (ADC)
+      - UART communication
+      - Pulse-width modulation (PWM)
+      - Interrupt handling
+      - Hardware-software integration
   - title: Interactive 3D Portfolio
     when: "2026"
     summary: "This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline."
@@ -164,6 +264,44 @@ projects:
       - GLSL
       - WebGL2
 
+# leadership roles (shown under Leadership in the portfolio)
+leadership:
+  - title: Co-Founder and Co-President
+    org: Mu Alpha Theta Chapter - Saguaro High School
+    where: Scottsdale, AZ
+    when: Aug 2023 - May 2025
+    points:
+      - Co-founded and grew a National Mathematics Honor Society chapter to 60+ members, overseeing meetings, competitions, and community outreach.
+      - Organized a Math Day at local Title I elementary schools, leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.
+      - Tutored peers in mathematics and science, contributing to an average one-letter-grade improvement.
+
+  - title: Junior Class President and STEM Club Vice President
+    org: Scottsdale Math and Science Academy (SMSA)
+    where: Scottsdale, AZ
+    when: Aug 2021 - May 2025
+    points:
+      - Represented a cohort of approximately 80 students at officer meetings, advocating for student needs and academic enrichment.
+      - Organized community-building events, STEM activities, standardized test preparation, and collaborative study sessions.
+
+# volunteering and outreach (shown under Volunteering in the portfolio)
+volunteering:
+  - title: Lead Mentor and Regional Qualifier Robot Design Judge
+    org: FIRST LEGO League
+    where: Scottsdale, AZ
+    when: Aug 2021 – May 2025
+    points:
+      - Mentored three youth robotics teams and helped establish two, teaching robot design and programming while promoting hands-on STEM education.
+      - Helped organize annual regional qualifiers and served as an appointed Robot Design Judge, evaluating teams' robots, programs, and engineering strategies.
+      - Contributed 100+ volunteer hours to robotics mentorship, STEM outreach, and competition operations.
+ 
+  - title: Participant and Volunteer Tutor
+    org: Scottsdale City Court - Spanish Court Experience
+    where: Scottsdale, AZ
+    when: Aug 2024 – May 2025
+    points:
+      - Explored judicial operations and Spanish-English legal interpretation through courtroom observations, mock trials, and discussions with court personnel.
+      - Tutored Spanish-speaking students, translating and explaining academic concepts to support comprehension and academic success.
+      
 skills:
   - group: Hardware
     items:
@@ -236,11 +374,9 @@ off_duty:
   # the "Fun facts" list at the bottom of the portfolio: one line per bullet
   fun_facts:
     - "I make art: painting, drawing, watercolor and colored pencil."
-    - I spent many summers growing up in the Philippines, in Dumaguete and Valencia.
-    - I learned to ride a motorcycle there.
-    - I earned my PADI Open Water Diver certification there, diving with my dad.
-    - Thai is my favorite cuisine, especially chicken peanut curry, and I love boba.
-    - I go to the gym, run, and hike with a couple of friends.
+    - Growing up, I spent many summers in the Philippines.
+    - Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
+    - I enjoy going to the gym, running, and hiking.
     - "On today's in-flight menu: chicken peanut curry, a fresh fruit cup, halo-halo and brown sugar milk tea with boba."
   # the rest of this block fills the items at the seat to your right in the cabin
   art:
@@ -263,11 +399,11 @@ off_duty:
     place: Negros Oriental, Philippines
     points:
       - I spent many summers growing up in the Philippines.
-      - I learned to ride a motorcycle there.
-      - I earned my PADI Open Water Diver certification there, diving with my dad.
+      - My dad taught me how to ride a motorcycle there.
+      - My dad and I also earned our PADI Open Water Diver certifications one summer there.
   # the meal on the tray: change the dishes to whatever you like
   food:
-    summary: Thai is my favorite cuisine, especially chicken peanut curry, and I love boba.
+    summary: Thai is my favorite cuisine, particularly chicken peanut curry, and I really like boba.
     menu:
       - course: Main
         dish: Chicken peanut curry

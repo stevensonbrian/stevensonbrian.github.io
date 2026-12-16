@@ -33,6 +33,8 @@ export interface Profile {
   experience: Entry[];
   research: Entry[];
   projects: Entry[];
+  leadership: Entry[];
+  volunteering: Entry[];
   skills: { group: string; items: string[] }[];
   education: Entry[];
   resume: { url: string | null; updated?: string };
@@ -53,13 +55,15 @@ export interface OffDuty {
   active: { summary?: string; items: string[] };
 }
 
-export type SectionId = 'about' | 'experience' | 'research' | 'projects' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts';
+export type SectionId = 'about' | 'experience' | 'research' | 'projects' | 'leadership' | 'volunteering' | 'skills' | 'education' | 'resume' | 'contact' | 'funfacts';
 
 export const SECTIONS: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
   { id: 'experience', label: 'Experience' },
   { id: 'research', label: 'Research' },
   { id: 'projects', label: 'Projects' },
+  { id: 'leadership', label: 'Leadership' },
+  { id: 'volunteering', label: 'Volunteering' },
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
   { id: 'resume', label: 'Resume' },
@@ -112,7 +116,20 @@ export function parseProfile(raw: unknown): Profile {
   };
 
   if (!isObj(raw)) throw new Error('profile.yaml: the file is empty or not valid YAML');
-  const r = raw;
+  // section names as written at the left edge of the file; a few spelled-out forms are accepted too
+  const ALIASES: Record<string, string> = {
+    'leadership experience': 'leadership', 'leadership': 'leadership',
+    'volunteering and outreach': 'volunteering', 'volunteering': 'volunteering', 'volunteer experience': 'volunteering', 'outreach': 'volunteering',
+  };
+  const TOP = ['name', 'headline', 'subheadline', 'about', 'interests', 'experience', 'research', 'projects', 'leadership', 'volunteering',
+    'skills', 'education', 'resume', 'contact', 'off_duty'];
+  const r: Raw = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const key = ALIASES[k.trim().toLowerCase()] ?? k;
+    // a section name the site doesn't know would otherwise be dropped without a word
+    if (!TOP.includes(key)) at(k, `not a section the site knows (expected one of: ${TOP.join(', ')})`);
+    else r[key] = v;
+  }
   const resume = isObj(r.resume) ? r.resume : {};
   const group = (v: unknown, path: string, keys: string[]): Raw => {
     if (v === undefined || v === null) { at(path, 'is missing'); return {}; }
@@ -156,6 +173,8 @@ export function parseProfile(raw: unknown): Profile {
     experience: entries(r.experience, 'experience'),
     research: entries(r.research, 'research'),
     projects: entries(r.projects, 'projects'),
+    leadership: entries(r.leadership, 'leadership'),
+    volunteering: entries(r.volunteering, 'volunteering'),
     skills: Array.isArray(r.skills) ? r.skills.map((g, i) => isObj(g)
       ? { group: str(g.group, `skills → item ${i + 1} → group`) ?? '', items: strList(g.items, `skills → item ${i + 1} → items`, true) ?? [] }
       : (at(`skills → item ${i + 1}`, 'needs group and items'), { group: '', items: [] })) : (r.skills === undefined ? [] : (at('skills', 'should be a list'), [])),

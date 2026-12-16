@@ -179,6 +179,14 @@ function section(id: SectionId, label: string, intro: string, inner: string, p: 
     </section>`;
 }
 
+/** no résumé file on the site: a note and a button that starts an email asking for a copy */
+function resumeAsk(p: Profile): string {
+  const mail = p.contact.find((c) => c.href.startsWith('mailto:'));
+  if (!mail) return `<p>${esc(T.resume_pending)}</p>`;
+  const href = `${mail.href.split('?')[0]}?subject=${encodeURIComponent(T.resume_request_subject)}`;
+  return `<p>${esc(T.resume_pending)}</p><p><a class="pf-cta" href="${esc(href)}">${esc(T.resume_request)}</a> <span class="pf-org pf-resume-mail">${esc(mail.value)}</span></p>`;
+}
+
 export function portfolioHTML(p: Profile, o: RenderOptions): string {
   const base = o.assetBase ?? '';
   const resumeHref = p.resume.url ? base + p.resume.url : null;
@@ -192,12 +200,14 @@ export function portfolioHTML(p: Profile, o: RenderOptions): string {
     experience: [T.intros.experience, legs(p.experience)],
     research: [T.intros.research, legs(p.research)],
     projects: [T.intros.projects, `<div class="pf-cards">${p.projects.map((e) => projectCard(e, o)).join('')}</div>`],
+    leadership: [T.intros.leadership, legs(p.leadership)],
+    volunteering: [T.intros.volunteering, legs(p.volunteering)],
     skills: [T.intros.skills, `<div class="pf-panel"><dl class="pf-skills">${p.skills.map((g) => `<div><dt>${esc(g.group)}</dt><dd><ul class="pf-tags">${g.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd></div>`).join('')}</dl></div>`],
     education: [T.intros.education, legs(p.education)],
     funfacts: [T.intros.funfacts, funFacts(p, base)],
     resume: [T.intros.resume, `<div class="pf-panel">${resumeHref
       ? `<p><a class="pf-cta" href="${esc(resumeHref)}" download>${esc(T.resume_download)}</a>${p.resume.updated ? ` <span class="pf-org">${esc(T.resume_updated)} ${esc(p.resume.updated)}</span>` : ''}</p>`
-      : `<p class="pf-pending">${esc(T.resume_pending)}</p>`}</div>`],
+      : resumeAsk(p)}</div>`],
     contact: [T.intros.contact, `<ul class="pf-panel pf-contact">${p.contact.map((c) => `<li><span>${esc(c.label)}</span><a href="${esc(c.href)}" rel="noopener">${esc(c.value)}</a></li>`).join('')}</ul>`],
   };
 

@@ -37,8 +37,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   color: var(--ink); font: 500 13px/1 var(--font); text-decoration: none; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow); }
 .pf-back:hover { border-color: #c9cfd9; }
 .pf-top-name { font-weight: 600; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
-.pf-side ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; justify-content: flex-end; }
-.pf-side a { display: block; padding: 6px 10px; border-radius: 99px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color .15s, background .15s; }
+.pf-side ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.pf-side a { display: block; white-space: nowrap; padding: 6px 10px; border-radius: 99px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color .15s, background .15s; }
 .pf-side a:hover { color: var(--ink); }
 .pf-side a[aria-current="true"] { color: var(--blue); background: var(--blue-soft); }
 
@@ -186,12 +186,24 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 
 .portfolio a:focus-visible, .portfolio button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-@media (max-width: 860px) {
+/* framed over the laptop the page is narrower than the window, so it needs that row sooner */
+@media (min-width: 1301px) and (max-width: 1400px) {
+  .portfolio.framed .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
+  .portfolio.framed .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
+  .portfolio.framed .pf-side::-webkit-scrollbar { display: none; }
+  .portfolio.framed .pf-side ol { justify-content: flex-start; }
+  .portfolio.framed { scroll-padding-top: 112px; }
+}
+/* with eleven sections the links need a row of their own below about 1300px: one line that
+   scrolls sideways, never wrapping into two */
+@media (max-width: 1300px) {
   .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
   .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
   .pf-side::-webkit-scrollbar { display: none; }
   .pf-side ol { flex-wrap: nowrap; justify-content: flex-start; }
   .portfolio { scroll-padding-top: 112px; }
+}
+@media (max-width: 860px) {
   .pf-pass { grid-template-columns: 1fr; }
   .pf-pass-stub { flex-direction: row; align-items: center; padding: 20px 24px; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
@@ -342,3 +354,4 @@ body.pf-max .pf-frame { visibility: hidden; }
   .pf-route span:not(.pf-label) { font-size: 12px; }
   .pf-route-line { min-width: 14px; }
 }
+.pf-resume-mail { margin-left: 10px; }
