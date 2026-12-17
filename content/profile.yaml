@@ -27,12 +27,12 @@ name: Brian Stevenson
 
 headline: Electrical & Computer Engineering @ Rice University
 # a second, smaller line under the headline (delete the line to leave it out)
-subheadline: Incoming Software Engineer Intern @ Iridium
+subheadline: Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company
 
 about:
   - "I'm studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science."
   - My research experience spans PCB power-regulation review for a neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.
-  - "I'll be joining Iridium as a Software Engineer Intern for summer 2027."
+  - "I'll be joining Iridium, a Rocket Lab Company, as a Software Engineer Intern for summer 2027."
 
 interests:
   - Hardware engineering
@@ -50,7 +50,7 @@ interests:
   
 experience:
   - title: Software Engineer Intern (incoming)
-    org: Iridium
+    org: Iridium, a Rocket Lab Company
     when: Summer 2027
     tags:
        - Software engineering
