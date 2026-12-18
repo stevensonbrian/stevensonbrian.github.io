@@ -10,6 +10,8 @@
 export interface PixelOverlay {
   /** show the sketch in blocks of `size` CSS px; 0 fades it out to the real page */
   step(size: number): void;
+  /** draw these block sizes ahead of time, so later steps cost almost nothing */
+  prepare(sizes: number[]): void;
   remove(): void;
 }
 
@@ -101,22 +103,39 @@ export function pixelOverlay(root: HTMLElement): PixelOverlay {
   root.appendChild(view);
   const v = view.getContext('2d')!;
   let current = -1;
+  // each block size is averaged down once and kept, so stepping during an animation is only a
+  // copy of a tiny canvas (no stall mid-way through the motion)
+  let half: HTMLCanvasElement | null = null;
+  const cache = new Map<number, HTMLCanvasElement>();
+  const small = (size: number) => {
+    let c = cache.get(size);
+    if (c) return c;
+    if (!half) {
+      // average the sketch down in two hops so each block takes the mean colour under it
+      half = document.createElement('canvas');
+      half.width = Math.ceil(W / 2); half.height = Math.ceil(H / 2);
+      const m = half.getContext('2d')!;
+      m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high';
+      m.drawImage(sketch, 0, 0, half.width, half.height);
+    }
+    c = document.createElement('canvas');
+    c.width = Math.max(1, Math.ceil(W / size)); c.height = Math.max(1, Math.ceil(H / size));
+    const s2 = c.getContext('2d')!;
+    s2.imageSmoothingEnabled = true; s2.imageSmoothingQuality = 'high';
+    s2.drawImage(size >= 2 ? half : sketch, 0, 0, c.width, c.height);
+    cache.set(size, c);
+    return c;
+  };
   return {
+    prepare(sizes) { for (const z of sizes) if (z > 0) small(z); },
     step(size) {
       if (size === current) return;
       current = size;
       if (!size) { view.classList.add('gone'); return; }
       view.classList.remove('gone');
-      // average the sketch down in two hops so each block takes the mean colour under it
-      const w = Math.max(1, Math.ceil(W / size)), h = Math.max(1, Math.ceil(H / size));
-      const mid = document.createElement('canvas');
-      mid.width = Math.max(w, Math.ceil(W / 2)); mid.height = Math.max(h, Math.ceil(H / 2));
-      const m = mid.getContext('2d')!;
-      m.imageSmoothingEnabled = true; m.imageSmoothingQuality = 'high';
-      m.drawImage(sketch, 0, 0, mid.width, mid.height);
-      view.width = w; view.height = h;
-      v.imageSmoothingEnabled = true; v.imageSmoothingQuality = 'high';
-      v.drawImage(mid, 0, 0, w, h);
+      const c = small(size);
+      view.width = c.width; view.height = c.height;
+      v.drawImage(c, 0, 0);
     },
     remove() { view.remove(); },
   };

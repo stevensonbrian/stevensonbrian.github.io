@@ -166,10 +166,10 @@ export class LaptopScreen {
     return a;
   }
   open(a: LaptopApp) {
-    if (this.bounce && performance.now() - this.bounce.t0 < 500) return;
+    if (this.bounce && performance.now() - this.bounce.t0 < 360) return;
     this.bounce = { app: a, t0: performance.now() };
     this.lastKey = '';
-    if (a === 'portfolio') { clearTimeout(this.launchTimer); this.launchTimer = window.setTimeout(() => this.onLaunch(), 420); }
+    if (a === 'portfolio') { clearTimeout(this.launchTimer); this.launchTimer = window.setTimeout(() => this.onLaunch(), 160); }
     else this.toastAt = performance.now();
   }
 
@@ -223,8 +223,9 @@ export class LaptopScreen {
     DOCK_APPS.forEach((app, i) => {
       let lift = app === this.hoverApp ? 4 : 0;
       if (this.bounce?.app === app) {
-        const bt = (t - this.bounce.t0) / 420;
-        if (bt < 1) lift += Math.round(Math.abs(Math.sin(bt * Math.PI * 2)) * 14 * (1 - bt) / 2) * 2;
+        // one quick hop as the app launches
+        const bt = (t - this.bounce.t0) / 300;
+        if (bt < 1) lift += Math.round(Math.sin(bt * Math.PI) * 12 / 2) * 2;
       }
       const x = d.x + DOCK_PAD + i * (ICON + ICON_GAP);
       this.drawIcon(g, app, x, d.y + DOCK_PAD - lift + dy);

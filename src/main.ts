@@ -119,14 +119,16 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
       // like a Mac app opening: the window grows out of its dock icon with a fast ease-out,
       // starting as a coarse pixel version of itself and sharpening as it reaches full size
       zooming = true;
-      const D = 620;
+      const D = 460;
+      const steps: [number, number][] = [[0, 24], [0.16, 12], [0.3, 6], [0.46, 3], [0.62, 0]];
       const px = makePixels(24);
+      // one continuous ease-out for the whole move: quick start, a single smooth slow-down
       const a = portfolioEl.animate([
-        { ...icon, opacity: 0.5, easing: 'cubic-bezier(.24, .66, .26, 1)' },
-        { opacity: 1, offset: 0.25 },
+        { ...icon, opacity: 0.6 },
+        { opacity: 1, offset: 0.18 },
         { transform: 'none', clipPath: fullClip(), opacity: 1 },
-      ], { duration: D });
-      pixelSteps(px, a, D, [[0, 24], [0.3, 12], [0.45, 6], [0.6, 3], [0.76, 0]]);
+      ], { duration: D, easing: 'cubic-bezier(.2, .7, .25, 1)' });
+      pixelSteps(px, a, D, steps);
       a.onfinish = a.oncancel = () => { zooming = false; };
     } else if (from) {
       // the page lights up on the laptop screen as a coarse pixel version of itself, then
@@ -152,7 +154,7 @@ function openPortfolio(hash?: string, how: 'zoom' | 'first' | 'plain' = 'plain')
 /** step a pixel version of the page along with an animation: [fraction, block size (0 = the real page)] */
 /** the pixel copy is drawn from the page's unscaled layout: make it before the zoom starts */
 function makePixels(first: number) {
-  try { const px = pixelOverlay(portfolioEl); px.step(first); return px; } catch { return null; }
+  try { const px = pixelOverlay(portfolioEl); px.prepare([24, 12, 6, 3]); px.step(first); return px; } catch { return null; }
 }
 function pixelSteps(px: ReturnType<typeof makePixels>, a: Animation, duration: number, steps: [number, number][], keepAtEnd = false) {
   if (!px) return;

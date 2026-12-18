@@ -300,7 +300,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .pf-frame { transition: none; } }
 
 /* the pixel version of the page shown during the laptop transition (see pixelate.ts) */
-.pf-pixels { position: absolute; left: 0; z-index: 50; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; transition: opacity .28s ease; }
+.pf-pixels { position: absolute; left: 0; z-index: 50; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; transition: opacity .2s ease-out; }
 .pf-pixels.gone { opacity: 0; }
 
 /* ---------- the Safari title bar (light, macOS Sonoma style) */
