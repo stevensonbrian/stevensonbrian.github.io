@@ -300,21 +300,36 @@ projects:
 # leadership roles (shown under Leadership in the portfolio)
 leadership:
   - title: Co-Founder and Co-President
-    org: Mu Alpha Theta Chapter - Saguaro High School
+    org: Mu Alpha Theta
     where: Scottsdale, AZ
     when: Aug 2023 – May 2025
     points:
-      - Co-founded and grew a National Mathematics Honor Society chapter to 60+ members, overseeing meetings, competitions, and community outreach.
-      - Organized a Math Day at local Title I elementary schools, leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.
-      - Tutored peers in mathematics and science, contributing to an average one-letter-grade improvement.
+      - Co-founded and grew a chapter of the National Mathematics Honor Society to 60+ members, establishing its organizational structure and coordinating its inaugural induction ceremony.
+      - Directed chapter meetings, competitions, and volunteer initiatives, delegating responsibilities to officers and overseeing membership and community outreach.
+      - Organized an annual Math Day at a local Title I elementary school, collaborating with educators and leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.
+      - Provided personalized tutoring in mathematics and science, helping peers develop effective study strategies and achieve an average one-letter-grade improvement.
+    tags:
+      - Organizational leadership and development
+      - Project management
+      - Volunteer management
+      - Event planning
+      - Community outreach
 
   - title: Class President and STEM Club Vice President
-    org: Scottsdale Math and Science Academy (SMSA)
+    org: Scottsdale Math and Science Academy (SMSA) - Saguaro High School
     where: Scottsdale, AZ
     when: Aug 2021 – May 2025
     points:
-      - Represented a cohort of approximately 80 students at officer meetings, advocating for student needs and academic enrichment.
-      - Organized community-building events, STEM activities, standardized test preparation, and collaborative study sessions.
+      - Represented a junior cohort of approximately 80 students at officer meetings, advocating for student needs and collaborating with officers across grade levels.
+      - Planned and coordinated community enrichment events, including Friendsgiving, STEM competitions, and activities engaging students and families.
+      - Organized SAT/ACT preparation sessions and collaborative finals study sessions, providing academic resources to support student success.
+      - Served as vice president of the STEM Club branch initiative, proposing and developing extracurricular activities to strengthen student engagement and promote STEM education.
+    tags:
+      - Student leadership
+      - Project coordination
+      - Event management
+      - Student advocacy
+      - Community engagement
 
 # volunteering and outreach (shown under Volunteering in the portfolio)
 volunteering:
@@ -323,18 +338,32 @@ volunteering:
     where: Scottsdale, AZ
     when: Aug 2021 – May 2025
     points:
-      - Mentored three youth robotics teams and helped establish two, teaching robot design and programming while promoting hands-on STEM education.
-      - Helped organize annual regional qualifiers and served as an appointed Robot Design Judge, evaluating teams' robots, programs, and engineering strategies.
-      - Contributed 100+ volunteer hours to robotics mentorship, STEM outreach, and competition operations.
- 
-  - title: Participant and Volunteer Tutor
-    org: Scottsdale City Court - Spanish Court Experience
+      - Mentored three FIRST LEGO League robotics teams across local elementary and middle schools, contributing 100+ hours to accessible, hands-on STEM education.
+      - Taught robot programming and engineering design principles, guiding students through hardware and software troubleshooting, testing, and design iteration.
+      - Helped organize and operate annual regional FIRST LEGO League qualifiers hosted at Saguaro High School.
+      - Served as an annually appointed Robot Design Judge, evaluating teams’ robot designs, programs, engineering documentation, and presentations using standardized judging rubrics and collaborating with fellow judges to determine awards.
+    tags:
+      - Youth mentorship
+      - STEM education
+      - Robotics
+      - Engineering design
+      - Technical evaluation
+
+  - title: Program Participant and Volunteer Tutor
+    org: Scottsdale Spanish Court Experience
     where: Scottsdale, AZ
     when: Aug 2024 – May 2025
     points:
-      - Explored judicial operations and Spanish-English legal interpretation through courtroom observations, mock trials, and discussions with court personnel.
-      - Tutored Spanish-speaking students, translating and explaining academic concepts to support comprehension and academic success.
-      
+      - Participated in the Scottsdale City Court's Spanish Court Experience, gaining familiarity with judicial operations, courtroom procedures, and legal terminology.
+      - Observed live court proceedings, practiced Spanish-English legal interpretation through mock trials, and attended presentations and Q&A sessions with court personnel and judicial officers.
+      - Provided bilingual academic tutoring to Spanish-speaking students at Saguaro High School, adapting explanations to individual language and learning needs.
+    tags:
+      - Spanish
+      - Bilingual communication
+      - Cross-cultural communication
+      - Legal terminology
+      - Peer tutoring
+
 skills:
   - group: Hardware
     items:
