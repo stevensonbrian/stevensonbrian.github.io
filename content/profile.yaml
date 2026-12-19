@@ -62,37 +62,71 @@ experience:
     where: Scottsdale, AZ
     when: May 2026 – Aug 2026
     points:
-      - Fulfilled online customer orders for shipment and in-store pickup, ensuring order accuracy and adherence to packing and shipping standards.
-      - Consistently met daily productivity and fulfillment targets, including units per hour (UPH), packages per hour (PPH), and on-time performance metrics.
-      - Received, unloaded, and processed incoming freight shipments, verifying merchandise accuracy and supporting inventory control.
-      - Maintained organized stockroom operations to facilitate efficient merchandise retrieval, inventory processing, and order fulfillment.  
+      - Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.
+      - Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.
+      - Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.
+      - Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.
+    tags:
+      - Supply chain operations
+      - Logistics
+      - Inventory management systems
+      - Inventory control
+      - Order fulfillment
+      - Quality control
+      - Key performance indicators (KPIs)
   - title: Stock and Sales Associate
     org: BYLT Premium Basics
     where: Scottsdale, AZ
     when: May 2025 – Aug 2025
     points:
-      - Managed and systematically organized stockroom inventory to streamline merchandise retrieval and support efficient daily store operations.
-      - Received, sorted, and processed high-volume merchandise shipments, maintaining organized and accessible backstock.
-      - Led the onboarding and training of a new associate on stockroom procedures, inventory organization, and shipment processing.
-      - Provided personalized customer service through product recommendations, styling guidance, and merchandise retrieval to support sales.
+      - Independently managed daily stockroom operations as the store's sole stock associate, overseeing merchandise shipments and inventory levels.
+      - Reorganized the entire stockroom with standardized storage locations and labeling, improving merchandise accessibility and earning positive feedback from stylists and store management.
+      - Conducted inventory counts, reconciled physical inventory with digital records, and reported shipment discrepancies and replenishment needs to management.
+      - Trained a new associate on inventory management, stockroom organization, and shipment processing procedures.
+      - Supported retail sales by sharing product knowledge, answering customer inquiries, providing personalized styling recommendations, and retrieving merchandise from backstock.
+    tags:
+      - Process improvement
+      - Inventory management
+      - Inventory reconciliation
+      - Operational planning
+      - Employee training
+      - Cross-functional collaboration
+      - Consultative selling
   - title: In-Store Shopper
     org: Whole Foods Market
     where: Phoenix, AZ
     when: Jan 2025 – Jul 2025
     points:
-      - Selected, packed, and prepared online grocery orders for delivery and pickup, averaging approximately 90 units per hour (UPH) while maintaining order accuracy and product quality.
-      - Facilitated curbside and in-store order pickups, ensuring timely and accurate order handoffs to customers.
-      - Replenished merchandise and rotated inventory according to expiration dates to maintain product freshness and availability.
-      - Assisted customers with product inquiries and merchandise location while balancing time-sensitive order fulfillment responsibilities.
+      - Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.
+      - Monitored personal performance metrics and adjusted shopping methods to improve efficiency.
+      - Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.
+      - Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.
+    tags:
+      - E-commerce fulfillment
+      - Performance monitoring
+      - Continuous improvement
+      - Quality control
+      - Inventory rotation (FIFO)
+      - Procedural compliance
+      - Customer service
   - title: Stockroom Operations Associate
     org: Kohl’s
     where: Scottsdale, AZ
     when: Oct 2024 – Jan 2025
     points:
-      - Received and processed incoming merchandise shipments, maintaining organized stockroom inventory to support efficient store operations.
-      - Picked and packed online customer orders at approximately 40 units per hour (UPH), maintaining accuracy in a fast-paced retail environment.
-      - Managed high-volume Amazon returns, supporting reverse logistics operations through efficient return processing and customer assistance.
-      - Supported sales floor operations through merchandise replenishment, seasonal signage updates, and customer service.
+      - Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).
+      - Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.
+      - Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.
+      - Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.
+    tags:
+      - Logistics
+      - Reverse logistics
+      - Inventory management systems
+      - Order fulfillment
+      - Problem-solving
+      - Task prioritization
+      - Customer service
+
 research:
   - title: Undergraduate Researcher
     org: Rice Integrated Systems and Electromagnetics (RISE) Lab
