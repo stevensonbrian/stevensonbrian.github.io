@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Brian Stevenson – Portfolio</title>
+    <meta name="description" content="Brian Stevenson — Electrical &amp; Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on a long-haul flight." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://stevensonbrian.github.io/" />
+    <meta property="og:title" content="Brian Stevenson – Portfolio" />
+    <meta property="og:description" content="Brian Stevenson — Electrical &amp; Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on a long-haul flight." />
+    <meta property="og:image" content="https://stevensonbrian.github.io/og-cover.png?v=4" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="Brian Stevenson – My Portfolio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cstyle%3Epath%7Bfill:%23000%7D@media (prefers-color-scheme:dark)%7Bpath%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="canonical" href="https://stevensonbrian.github.io/" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Brian Stevenson","url":"https://stevensonbrian.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"Rice University"},"sameAs":["https://www.linkedin.com/in/stevensonbrianj","https://github.com/stevensonbrian"]}</script>
+    <script type="module" crossorigin src="./assets/index-Yr9_qCA3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BIzXJf8W.css">
+  </head>
+  <body>
+    <div id="stage" aria-hidden="true"><canvas id="view"></canvas></div>
+
+    <div id="loading" role="status">
+      <p class="load-text"><span id="load-word">Boarding</span><span class="load-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+    </div>
+
+    <header class="hud hud-top" id="hud-top">
+      <a class="brand" href="#" id="brand" aria-label="Brian Stevenson — reset view">
+        <span class="brand-text">Brian Stevenson</span>
+      </a>
+      <p class="hint-tip" id="hint-tip"></p>
+      <nav class="hud-links" aria-label="Portfolio">
+        <a class="link" id="btn-portfolio" href="portfolio/">Standard Portfolio</a>
+        <a class="link" id="btn-resume" href="portfolio/#pf-resume">Résumé</a>
+      </nav>
+    </header>
+
+    <footer class="hud hud-bottom" id="hud-bottom">
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-sound" type="button" aria-pressed="false" aria-label="Cabin sound: off" title="Cabin sound (off)"><span data-icon="soundOff"></span></button>
+        <button class="icon-btn" id="btn-light" type="button" aria-pressed="true" aria-label="Reading light: on" title="Reading light"><span data-icon="bulb"></span></button>
+        <button class="icon-btn" id="btn-sky" type="button" aria-label="Outside: Clear night. Change the view outside" title="Change the view outside (O)"><span data-icon="sky"></span></button>
+        <button class="icon-btn" id="btn-aisle" type="button" aria-pressed="false" aria-label="Stand in the aisle" title="Stand in the aisle (V)"><span data-icon="aisle"></span></button>
+      </div>
+      <div class="hud-center">
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <p class="hint" id="hint"><span><span class="h-mouse">Drag or two-finger swipe to look · pinch to lean</span><span class="h-touch">Drag to look around · pinch to lean</span></span></p>
+        <button class="pill" id="btn-reset" type="button" hidden>Reset view</button>
+      </div>
+      <div class="hud-group">
+        <button class="icon-btn" id="btn-tray" type="button" aria-pressed="false" aria-label="Stow tray table" title="Stow tray table (T)"><span data-icon="tray"></span></button>
+        <button class="icon-btn" id="btn-full" type="button" aria-label="Fullscreen" title="Fullscreen"><span data-icon="full"></span></button>
+        <button class="icon-btn" id="btn-found" type="button" aria-label="Discoveries" title="Discoveries" aria-expanded="false"><span data-icon="star"></span></button>
+        <button class="icon-btn" id="btn-help" type="button" aria-label="Help" title="Help" aria-expanded="false"><span data-icon="help"></span></button>
+      </div>
+      <!-- phones: hold to walk along the aisle while standing -->
+      <div class="hud walk-pad" id="walk-pad" role="group" aria-label="Walk along the aisle" hidden>
+        <button class="icon-btn walk-btn" id="btn-walk-fwd" type="button" aria-label="Walk forward" title="Walk forward (W)"><span data-icon="up"></span></button>
+        <button class="icon-btn walk-btn" id="btn-walk-back" type="button" aria-label="Walk back" title="Walk back (S)"><span data-icon="down"></span></button>
+      </div>
+    </footer>
+
+
+    <div id="tooltip" role="tooltip" hidden></div>
+
+    <aside id="help" class="sheet" hidden aria-label="Controls">
+      <h2>In your seat</h2>
+      <dl>
+        <dt>Look around</dt><dd><span class="h-mouse">Drag · two-finger swipe on a trackpad · arrow keys</span><span class="h-touch">Drag</span></dd>
+        <dt>Lean</dt><dd><span class="h-mouse">Pinch · mouse wheel · W / S</span><span class="h-touch">Pinch</span></dd>
+        <dt>Stand in the aisle</dt><dd><span class="h-mouse">Person button · V (lean to walk along it)</span><span class="h-touch">Person button, then the arrows to walk</span></dd>
+        <dt>Reset view</dt><dd><span class="h-mouse">Esc · Home</span><span class="h-touch">Reset view button</span></dd>
+        <dt>Open portfolio</dt><dd><span class="h-mouse">Click the laptop, then Portfolio in its dock · Enter</span><span class="h-touch">Tap the laptop, then Portfolio in its dock</span></dd>
+        <dt>Reading light</dt><dd><span class="h-mouse">Click the lamp overhead · L</span><span class="h-touch">Tap the lamp overhead</span></dd>
+        <dt>Window tint</dt><dd><span class="h-mouse">Dimmer below the window · [ and ]</span><span class="h-touch">Dimmer below the window</span></dd>
+        <dt>Tray table</dt><dd><span class="h-mouse">Click the tray or armrest · T</span><span class="h-touch">Tap the tray or armrest</span></dd>
+        <dt>Cabin sound</dt><dd><span class="h-mouse">Click the earbud case · M</span><span class="h-touch">Tap the earbud case</span></dd>
+        <dt>Flight map</dt><dd><span class="h-mouse">Click the seatback screen · F</span><span class="h-touch">Tap the seatback screen</span></dd>
+        <dt>View outside</dt><dd><span class="h-mouse">Sky button · O (night, northern lights, sunset, storm, daylight)</span><span class="h-touch">Sky button (5 views)</span></dd>
+        <dt>Seat pocket</dt><dd><span class="h-mouse">Passport, boarding pass, notebook, safety card</span><span class="h-touch">Tap an item in the pocket ahead</span></dd>
+        <dt>Seat to your right</dt><dd><span class="h-mouse">Sketchbook, guidebook, meal, boba and a backpack</span><span class="h-touch">Turn right and tap them</span></dd>
+        <dt>Discoveries</dt><dd><span class="h-mouse">Star button: what you&#39;ve found, and hints for the rest</span><span class="h-touch">Star button</span></dd>
+      </dl>
+      <button class="link" id="help-close" type="button">Close</button>
+    </aside>
+
+    <!-- around the framed portfolio: the cabin shows through; a click anywhere here (or the button) goes to it -->
+    <div id="pf-frame" class="pf-frame" hidden>
+      <button class="pf-explore" type="button"><span data-icon="seat" aria-hidden="true"></span><span>Explore the 3D cabin</span></button>
+      <span class="pf-explore-hint" aria-hidden="true"><span class="h-mouse">or click anywhere around the page</span><span class="h-touch">or tap anywhere around the page</span></span>
+    </div>
+    <main id="portfolio" class="portfolio" hidden tabindex="-1" aria-labelledby="pf-name"></main>
+
+    <noscript>
+      <style>#loading,.hud,#stage{display:none!important}</style>
+      <main class="portfolio open" aria-labelledby="pf-name">
+    <a class="pf-skip" href="#pf-main">Skip to content</a>
+    <header class="pf-top">
+      <div class="pf-top-left"><a class="pf-back" href="./"><span aria-hidden="true">✈</span> Enter the cabin</a><span class="pf-top-name" aria-hidden="true">Brian Stevenson</span></div>
+      <nav class="pf-side" aria-label="Portfolio sections">
+        <ol><li><a href="#pf-about" data-section="about">About</a></li><li><a href="#pf-experience" data-section="experience">Experience</a></li><li><a href="#pf-research" data-section="research">Research</a></li><li><a href="#pf-projects" data-section="projects">Projects</a></li><li><a href="#pf-skills" data-section="skills">Skills</a></li><li><a href="#pf-education" data-section="education">Education</a></li><li><a href="#pf-leadership" data-section="leadership">Leadership</a></li><li><a href="#pf-volunteering" data-section="volunteering">Volunteering</a></li><li><a href="#pf-resume" data-section="resume">Résumé</a></li><li><a href="#pf-contact" data-section="contact">Contact</a></li><li><a href="#pf-funfacts" data-section="funfacts">Fun Facts</a></li></ol>
+      </nav>
+    </header>
+    <div class="pf-wrap" id="pf-main" tabindex="-1">
+      <div class="pf-hero">
+        <div class="pf-pass">
+          <div class="pf-pass-main">
+            <p class="pf-label">Passenger</p>
+            <h1 id="pf-name">Brian Stevenson</h1>
+            <p class="pf-headline">Electrical &amp; Computer Engineering @ Rice University</p>
+            <p class="pf-subheadline">Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company</p>
+            <div class="pf-route" role="img" aria-label="Phoenix to Manila via Los Angeles, seat 10A">
+              <div><span class="pf-label">From</span><b>PHX</b><span>Phoenix</span></div>
+              <div class="pf-route-line"><i class="pf-plane"></i></div>
+              <div><span class="pf-label">Via</span><b>LAX</b><span>Los Angeles</span></div>
+              <div class="pf-route-line"><i class="pf-plane"></i></div>
+              <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
+            </div>
+          </div>
+          <div class="pf-pass-stub" aria-hidden="true">
+            <div><span class="pf-label">Seat</span><b>10A</b></div>
+            <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Aug 2025 – May 2029</span></div>
+            <span class="pf-code2d"></span>
+          </div>
+        </div>
+        
+        
+    <figure class="pf-map">
+      <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><i class="k-arr"></i>Departed <i class="k-now"></i>Now boarding <i class="k-sch"></i>Scheduled</span></figcaption>
+      <div class="pf-map-scroll"><svg viewBox="0 0 1000 200" style="min-width:1120px" role="group" aria-label="Every stop so far, in date order">
+        <path class="pf-path" d="M72,126 Q119.6,26 167.1,70 Q214.7,26 262.2,126 Q309.8,26 357.3,70 Q404.9,26 452.4,126 Q500.0,26 547.6,70 Q595.1,26 642.7,126 Q690.2,26 737.8,70 Q785.3,26 832.9,126 Q880.4,26 928.0,70"/>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024">
+        <circle cx="72.0" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="72.0" y="155">TUS</text>
+        <text class="pf-stop-org" x="72.0" y="171">UArizona KEYS · 2024</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025">
+        <circle cx="167.1" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="167.1" y="53">SCF</text>
+        <text class="pf-stop-org" x="167.1" y="37">Kohl’s · 2024</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025">
+        <circle cx="262.2" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="262.2" y="155">PHX</text>
+        <text class="pf-stop-org" x="262.2" y="171">Whole Foods · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025">
+        <circle cx="357.3" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="357.3" y="53">SCF</text>
+        <text class="pf-stop-org" x="357.3" y="37">BYLT · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029">
+        <circle class="pf-pulse" cx="452.4" cy="126" r="8"/><circle cx="452.4" cy="126" r="8"/>
+        <text class="pf-stop-code" x="452.4" y="155">HOU</text>
+        <text class="pf-stop-org" x="452.4" y="171">Rice University · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026">
+        <circle cx="547.6" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="547.6" y="53">HOU</text>
+        <text class="pf-stop-org" x="547.6" y="37">Everitt Lab · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026">
+        <circle cx="642.7" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="642.7" y="155">—</text>
+        <text class="pf-stop-org" x="642.7" y="171">Data Mine · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026">
+        <circle cx="737.8" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="737.8" y="53">SCF</text>
+        <text class="pf-stop-org" x="737.8" y="37">Nordstrom · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present">
+        <circle class="pf-pulse" cx="832.9" cy="126" r="8"/><circle cx="832.9" cy="126" r="8"/>
+        <text class="pf-stop-code" x="832.9" y="155">HOU</text>
+        <text class="pf-stop-org" x="832.9" y="171">RISE Lab · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027">
+        <circle cx="928.0" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="928.0" y="53">TBA</text>
+        <text class="pf-stop-org" x="928.0" y="37">Iridium · 2027</text>
+      </a>
+      </svg></div>
+    </figure>
+      </div>
+      
+    <section class="pf-section" id="pf-about" aria-labelledby="pf-h-about">
+      <div class="pf-section-head"><h2 id="pf-h-about">About</h2></div>
+      <div class="pf-panel pf-about"><p>I&#39;m studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.</p><p>My research experience spans power delivery hardware design for an ASIC-FPGA neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.</p><p>I&#39;ll be joining Iridium, a Rocket Lab Company, as a Software Engineer Intern for summer 2027.</p>
+      <h3 class="pf-sub">Interests</h3>
+      <ul class="pf-tags"><li>Hardware engineering</li><li>Digital hardware design</li><li>FPGA development and RTL design</li><li>ASIC and integrated circuit design</li><li>Computer architecture</li><li>Embedded systems and firmware</li><li>Hardware-software integration</li><li>Software engineering</li><li>Systems engineering</li><li>High-performance computing</li><li>Networking and communications systems</li><li>Satellite and wireless communications</li><li>Aerospace and space technology</li><li>Artificial intelligence and machine learning</li><li>Technical program management</li></ul></div>
+      
+    </section>
+    <section class="pf-section" id="pf-experience" aria-labelledby="pf-h-experience">
+      <div class="pf-section-head"><h2 id="pf-h-experience">Experience</h2><p>Most recent first. Open a stop for details.</p></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-iridium-a-rocket-lab-company"><summary>
+      <span class="pf-code"><b>TBA</b><span>Location TBA</span></span>
+      <span class="pf-what"><span class="pf-role">Software Engineer Intern</span><span class="pf-org">Iridium, a Rocket Lab Company</span></span>
+      <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg" id="pf-e-nordstrom"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Logistics Processor</span><span class="pf-org">Nordstrom</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2026 – Aug 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.</li><li>Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.</li><li>Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.</li><li>Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Supply chain operations</li><li>Logistics</li><li>Inventory management systems</li><li>Inventory control</li><li>Order fulfillment</li><li>Quality control</li><li>Key performance indicators (KPIs)</li></ul></div></details><details class="pf-leg" id="pf-e-bylt-premium-basics"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Stock and Sales Associate</span><span class="pf-org">BYLT Premium Basics</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2025 – Aug 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Independently managed daily stockroom operations as the store&#39;s sole stock associate, overseeing merchandise shipments and inventory levels.</li><li>Reorganized the entire stockroom with standardized storage locations and labeling, improving merchandise accessibility and earning positive feedback from stylists and store management.</li><li>Conducted inventory counts, reconciled physical inventory with digital records, and reported shipment discrepancies and replenishment needs to management.</li><li>Trained a new associate on inventory management, stockroom organization, and shipment processing procedures.</li><li>Supported retail sales by sharing product knowledge, answering customer inquiries, providing personalized styling recommendations, and retrieving merchandise from backstock.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Process improvement</li><li>Inventory management</li><li>Inventory reconciliation</li><li>Operational planning</li><li>Employee training</li><li>Cross-functional collaboration</li><li>Consultative selling</li></ul></div></details><details class="pf-leg" id="pf-e-whole-foods-market"><summary>
+      <span class="pf-code"><b>PHX</b><span>Phoenix, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">In-Store Shopper</span><span class="pf-org">Whole Foods Market</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2025 – Jul 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.</li><li>Monitored personal performance metrics and adjusted shopping methods to improve efficiency.</li><li>Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.</li><li>Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>E-commerce fulfillment</li><li>Performance monitoring</li><li>Continuous improvement</li><li>Quality control</li><li>Inventory rotation (FIFO)</li><li>Procedural compliance</li><li>Customer service</li></ul></div></details><details class="pf-leg" id="pf-e-kohl-s"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Stockroom Operations Associate</span><span class="pf-org">Kohl’s</span></span>
+      <span class="pf-when-col"><span class="pf-when">Oct 2024 – Jan 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).</li><li>Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.</li><li>Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.</li><li>Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Logistics</li><li>Reverse logistics</li><li>Inventory management systems</li><li>Order fulfillment</li><li>Problem-solving</li><li>Task prioritization</li><li>Customer service</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-research" aria-labelledby="pf-h-research">
+      <div class="pf-section-head"><h2 id="pf-h-research">Research</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-rice-integrated-systems-and-electromagne"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">Undergraduate Researcher</span><span class="pf-org">Rice Integrated Systems and Electromagnetics (RISE) Lab</span></span>
+      <span class="pf-when-col"><span class="pf-when">Sep 2026 – Present</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Redesign power delivery hardware in KiCad for a mixed-signal ASIC-FPGA neural recording platform scaling from 500 to 1,000 channels.</li><li>Develop low-noise, multi-rail low-dropout (LDO) regulation circuitry and board-to-board interfaces for custom ASICs and a Lattice ECP5 FPGA.</li><li>Evaluate component selection, schematics, pin mappings, and inter-board connectivity to verify hardware compatibility prior to PCB fabrication.</li></ul><ul class="pf-tags" aria-label="Tools"><li>PCB Design</li><li>FPGA Hardware Integration</li><li>ASIC System Integration</li><li>KiCad</li><li>Schematic Capture</li><li>Power Delivery</li><li>LDO Voltage Regulation</li><li>Hardware Interface Design</li><li>Hardware Design Verification</li><li>Mixed-Signal Hardware</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-army-devcom-army-research-laboratory"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">Undergraduate Researcher</span><span class="pf-org">U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Operated and calibrated one of only three frequency-domain terahertz (THz) ellipsometers worldwide, conducting nondestructive characterization of advanced materials and metamaterials in collaboration with Duke University researchers.</li><li>Authored a technical standard operating procedure (SOP) covering instrument configuration, optical alignment, source power optimization, hardware troubleshooting, and WVASE data acquisition to standardize experimental workflows.</li><li>Processed Brewster-angle, ellipsometric (Ψ/Δ), Mueller matrix, and transmission measurements using Python analysis scripts and Matplotlib visualizations to characterize material optical properties.</li></ul><ul class="pf-tags" aria-label="Tools"><li>THz Ellipsometry</li><li>Test &amp; Measurement</li><li>Hardware Troubleshooting</li><li>Instrument Calibration</li><li>Data Acquisition</li><li>Optical Alignment</li><li>Nondestructive Materials Characterization</li><li>Spectroscopy</li><li>Python</li><li>Technical Documentation</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-space-force-space-systems-command-da"><summary>
+      <span class="pf-code"><b>—</b><span>Remote</span></span>
+      <span class="pf-what"><span class="pf-role">Machine Learning Researcher</span><span class="pf-org">U.S. Space Force - Space Systems Command (Data Mine of the Rockies)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Machine Learning</li><li>Python</li><li>PyTorch</li><li>Computer Vision</li><li>YOLOv8</li><li>Neural Networks</li><li>Multimodal Data Fusion</li><li>Anomaly Detection</li><li>Model Evaluation</li><li>High-Performance Computing</li></ul></div></details><details class="pf-leg" id="pf-e-university-of-arizona-keys-research-inte"><summary>
+      <span class="pf-code"><b>TUS</b><span>Tucson, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Optical Science Research Intern</span><span class="pf-org">University of Arizona - KEYS Research Internship</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2024 – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Semiconductor Fabrication</li><li>Nanofabrication</li><li>Semiconductor Characterization</li><li>Two-Dimensional Materials</li><li>Mechanical Exfoliation</li><li>Heterostructure Assembly</li><li>Photoluminescence Spectroscopy</li><li>Optical Microscopy</li><li>Python</li><li>Matplotlib</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-projects" aria-labelledby="pf-h-projects">
+      <div class="pf-section-head"><h2 id="pf-h-projects">Projects</h2></div>
+      <div class="pf-cards">
+    <article class="pf-card" id="pf-e-two-stage-active-filter">
+      <div class="pf-card-top"><h3>Two-Stage Active Filter</h3><span class="pf-when">Fall 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and prototyped a two-stage active band-pass filter using an MCP6002 dual operational amplifier, incorporating high-pass and low-pass filtering with an overall theoretical midband gain of 10.32 V/V.</li><li>Simulated the circuit in LTspice using AC sweep analysis from 1 Hz to 1 MHz to characterize frequency response, voltage gain, and cutoff frequencies.</li><li>Evaluated circuit performance through laboratory measurements and comparison with theoretical and simulated results, documenting the methodology and analysis in a LaTeX technical report.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Analog circuit design</li><li>Operational amplifiers</li><li>Active filters</li><li>Circuit analysis</li><li>LTspice</li><li>Frequency response analysis</li><li>Circuit prototyping</li><li>Oscilloscopes</li><li>Experimental testing</li><li>LaTeX</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-pwm-led-dimmer-pcb">
+      <div class="pf-card-top"><h3>PWM LED Dimmer PCB</h3><span class="pf-when">Fall 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and routed the PCB layout for a 555 timer-based PWM LED dimmer in KiCad with adjustable duty-cycle control and power-entry protection, then hand-soldered the components.</li><li>Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying the PCB schematic and layout.</li></ul><ul class="pf-tags" aria-label="Tools"><li>KiCad</li><li>PCB design</li><li>PCB layout</li><li>Schematic capture</li><li>Analog electronics</li><li>Pulse-width modulation (PWM)</li><li>Electrical rule checking (ERC)</li><li>Design rule checking (DRC)</li><li>Hand soldering</li><li>Hardware prototyping</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-embedded-game-controller">
+      <div class="pf-card-top"><h3>Embedded Game Controller</h3><span class="pf-when">Spring 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and breadboarded a game controller using a TI MSPM0 MCU, integrating an analog joystick, push buttons, and LEDs.</li><li>Programmed the MCU in C to read analog joystick position (ADC) and digital button states (GPIO), transmitting live input over structured UART messages to a Python-based keymapper for real-time gameplay control.</li><li>Used MCU interrupt functionality to wake the controller on button input and disable LEDs after 10 seconds of inactivity.</li><li>Built software-PWM lighting effects (brightness, blinking, RGB transitions) using duty-cycled delays to visualize joystick position.</li></ul><ul class="pf-tags" aria-label="Tools"><li>C</li><li>Python</li><li>Code Composer Studio</li><li>TI MSPM0 MCU</li><li>GPIO</li><li>Analog-to-digital conversion (ADC)</li><li>UART communication</li><li>Pulse-width modulation (PWM)</li><li>Interrupt handling</li><li>Hardware-software integration</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-interactive-3d-portfolio">
+      <div class="pf-card-top"><h3>Interactive 3D Portfolio</h3><span class="pf-when">2026</span></div>
+      <p>This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline.</p>
+      <ul class="pf-tags" aria-label="Tools"><li>TypeScript</li><li>Three.js</li><li>GLSL</li><li>WebGL2</li></ul>
+      
+      
+    </article></div>
+      
+    </section>
+    <section class="pf-section" id="pf-skills" aria-labelledby="pf-h-skills">
+      <div class="pf-section-head"><h2 id="pf-h-skills">Skills</h2></div>
+      <div class="pf-panel"><dl class="pf-skills"><div><dt>Hardware</dt><dd><ul class="pf-tags"><li>Digital Logic Design</li><li>KiCad</li><li>LTspice</li><li>PCB Layout</li><li>Schematic Capture</li><li>Soldering</li><li>Circuit Prototyping</li><li>Hardware Testing</li><li>Troubleshooting</li></ul></dd></div><div><dt>Programming &amp; Tools</dt><dd><ul class="pf-tags"><li>Python (Pandas, NumPy, Matplotlib, PyTorch)</li><li>C</li><li>C++</li><li>Git</li><li>GitHub</li><li>SolidWorks</li><li>Microsoft Excel</li><li>LaTeX</li><li>MATLAB</li></ul></dd></div><div><dt>Embedded Systems</dt><dd><ul class="pf-tags"><li>TI MSPM0 Microcontrollers (MCUs)</li><li>Code Composer Studio</li><li>GPIO</li><li>ADC</li><li>PWM</li><li>UART</li></ul></dd></div><div><dt>Test &amp; Instrumentation</dt><dd><ul class="pf-tags"><li>Oscilloscopes</li><li>Multimeters</li><li>Analog Discovery 3</li><li>THz Ellipsometry</li><li>Nondestructive Materials Characterization</li><li>Data Acquisition</li><li>Technical Documentation</li><li>Standard Operating Procedures (SOPs)</li></ul></dd></div><div><dt>Project Management</dt><dd><ul class="pf-tags"><li>Agile Methodologies</li><li>Scrum Sprints</li><li>Kanban Board</li><li>Microsoft Suite</li><li>Google Suite</li></ul></dd></div><div><dt>Languages</dt><dd><ul class="pf-tags"><li>English (Native)</li><li>Spanish (Professional Proficiency)</li></ul></dd></div></dl></div>
+      
+    </section>
+    <section class="pf-section" id="pf-education" aria-labelledby="pf-h-education">
+      <div class="pf-section-head"><h2 id="pf-h-education">Education</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-rice-university"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">B.S. Electrical and Computer Engineering</span><span class="pf-org">Rice University</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2025 – May 2029</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Minor in Data Science · Specialization: AI and Systems</li><li>Relevant coursework: Fundamentals of Electrical Engineering I; Physical Electronics I; Fundamentals of Computer Engineering; Computational Thinking (Python)</li><li>Spring 2027: Signals, Systems, and Transforms; Physical Electronics II; Analog Circuits</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-leadership" aria-labelledby="pf-h-leadership">
+      <div class="pf-section-head"><h2 id="pf-h-leadership">Leadership</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-mu-alpha-theta-saguaro-high-school"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Co-Founder and Co-President</span><span class="pf-org">Mu Alpha Theta - Saguaro High School</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2023 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Co-founded and grew a chapter of the National Mathematics Honor Society to 60+ members, establishing its organizational structure and coordinating its inaugural induction ceremony.</li><li>Directed chapter meetings, competitions, and volunteer initiatives, delegating responsibilities to officers and overseeing membership and community outreach.</li><li>Organized an annual Math Day at a local Title I elementary school, collaborating with educators and leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.</li><li>Provided personalized tutoring in mathematics and science, helping peers develop effective study strategies and achieve an average one-letter-grade improvement.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Organizational leadership and development</li><li>Project management</li><li>Volunteer management</li><li>Event planning</li><li>Community outreach</li></ul></div></details><details class="pf-leg" id="pf-e-scottsdale-math-and-science-academy-smsa"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Class President and STEM Club Vice President</span><span class="pf-org">Scottsdale Math and Science Academy (SMSA)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2021 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Represented a junior cohort of approximately 80 students at officer meetings, advocating for student needs and collaborating with officers across grade levels.</li><li>Planned and coordinated community enrichment events, including Friendsgiving, STEM competitions, and activities engaging students and families.</li><li>Organized SAT/ACT preparation sessions and collaborative finals study sessions, providing academic resources to support student success.</li><li>Served as vice president of the STEM Club branch initiative, proposing and developing extracurricular activities to strengthen student engagement and promote STEM education.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Student leadership</li><li>Project coordination</li><li>Event management</li><li>Student advocacy</li><li>Community engagement</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-volunteering" aria-labelledby="pf-h-volunteering">
+      <div class="pf-section-head"><h2 id="pf-h-volunteering">Volunteering</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-first-lego-league"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Robotics Mentor and Regional Qualifier Robot Design Judge</span><span class="pf-org">FIRST LEGO League</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2021 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Mentored three FIRST LEGO League robotics teams across local elementary and middle schools, contributing 100+ hours to accessible, hands-on STEM education.</li><li>Taught robot programming and engineering design principles, guiding students through hardware and software troubleshooting, testing, and design iteration.</li><li>Helped organize and operate annual regional FIRST LEGO League qualifiers hosted at Saguaro High School.</li><li>Served as an annually appointed Robot Design Judge, evaluating teams’ robot designs, programs, engineering documentation, and presentations using standardized judging rubrics and collaborating with fellow judges to determine awards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Youth mentorship</li><li>STEM education</li><li>Robotics</li><li>Engineering design</li><li>Technical evaluation</li></ul></div></details><details class="pf-leg" id="pf-e-scottsdale-city-court-scottsdale-spanish"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Program Participant and Volunteer Tutor</span><span class="pf-org">Scottsdale City Court - Scottsdale Spanish Court Experience</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2024 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Participated in the Scottsdale City Court&#39;s Spanish Court Experience, gaining familiarity with judicial operations, courtroom procedures, and legal terminology.</li><li>Observed live court proceedings, practiced Spanish-English legal interpretation through mock trials, and attended presentations and Q&amp;A sessions with court personnel and judicial officers.</li><li>Provided bilingual academic tutoring to Spanish-speaking students at Saguaro High School, adapting explanations to individual language and learning needs.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Spanish</li><li>Bilingual communication</li><li>Cross-cultural communication</li><li>Legal terminology</li><li>Peer tutoring</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-resume" aria-labelledby="pf-h-resume">
+      <div class="pf-section-head"><h2 id="pf-h-resume">Résumé</h2></div>
+      <div class="pf-panel"><p>I&#39;m happy to share my résumé. Reach out and I&#39;ll send you a copy! :)</p><p><a class="pf-cta" href="mailto:bs163@rice.edu?subject=R%C3%A9sum%C3%A9%20request">Email me for a copy</a> <span class="pf-org pf-resume-mail">bs163@rice.edu</span></p></div>
+      
+    </section>
+    <section class="pf-section" id="pf-contact" aria-labelledby="pf-h-contact">
+      <div class="pf-section-head"><h2 id="pf-h-contact">Contact</h2></div>
+      <ul class="pf-panel pf-contact"><li><span>Email</span><a href="mailto:bs163@rice.edu" rel="noopener">bs163@rice.edu</a></li><li><span>LinkedIn</span><a href="https://www.linkedin.com/in/stevensonbrianj" rel="noopener">linkedin.com/in/stevensonbrianj</a></li><li><span>GitHub</span><a href="https://github.com/stevensonbrian" rel="noopener">github.com/stevensonbrian</a></li><li><span>Citizenship</span><p>U.S. Citizen</p></li></ul>
+      
+    </section>
+    <section class="pf-section" id="pf-funfacts" aria-labelledby="pf-h-funfacts">
+      <div class="pf-section-head"><h2 id="pf-h-funfacts">Fun Facts</h2></div>
+      <div class="pf-panel pf-facts"><ul class="pf-points"><li>I like to draw and paint; colored pencil and watercolor are my two favorite mediums. To see some of my work, open the sketchbook in the seatback pocket to your right in the cabin.</li><li>I enjoy going to the gym, running, and hiking!</li><li>Growing up, I spent most of my summers in the Philippines.</li><li>Thai is my favorite cuisine, especially my mother&#39;s chicken peanut curry, and I really like boba.</li><li>My favorite genre is indie folk, and I&#39;m a big fan of Noah Kahan!</li></ul></div>
+      
+    </section>
+      <footer class="pf-foot"><p>Brian Stevenson · Built with TypeScript, Three.js and GLSL.</p><p>Safe travels.</p><p class="pf-legal">© 2026 Brian Stevenson · <a href="notes/">Privacy &amp; site notes</a></p></footer>
+    </div></main>
+    </noscript>
+  </body>
+</html>

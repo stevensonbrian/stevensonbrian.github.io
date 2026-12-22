@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en" class="pf-html">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Brian Stevenson – Portfolio</title>
+<meta name="description" content="Brian Stevenson — Electrical &amp; Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on a long-haul flight." />
+<meta name="theme-color" content="#eef0f3" />
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+<meta property="og:type" content="website" />
+<link rel="canonical" href="https://stevensonbrian.github.io/portfolio/" />
+<meta property="og:url" content="https://stevensonbrian.github.io/portfolio/" />
+<meta property="og:title" content="Brian Stevenson – Portfolio" />
+<meta property="og:description" content="Brian Stevenson — Electrical &amp; Computer Engineering at Rice University. An interactive pixel-art portfolio set in a window seat on a long-haul flight." />
+<meta property="og:image" content="https://stevensonbrian.github.io/og-cover.png?v=4" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="627" />
+<meta property="og:image:alt" content="Brian Stevenson – My Portfolio" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cstyle%3Epath%7Bfill:%23000%7D@media (prefers-color-scheme:dark)%7Bpath%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Brian Stevenson","url":"https://stevensonbrian.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"Rice University"},"sameAs":["https://www.linkedin.com/in/stevensonbrianj","https://github.com/stevensonbrian"]}</script>
+<style>/* Inter, self-hosted (public/fonts, SIL Open Font License; see LICENSE.txt). */
+@font-face { font-family: "Inter"; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Caveat, self-hosted for the handwritten notebook (SIL Open Font License; see LICENSE-caveat.txt). */
+@font-face { font-family: "Caveat"; src: url("/fonts/caveat-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* Kalam Light, self-hosted for the notebook's handwriting (SIL Open Font License; see LICENSE-kalam.txt). */
+@font-face { font-family: "Kalam"; src: url("/fonts/kalam-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-display: swap; }
+/* Passport data page: Archivo Narrow (personalisation text) and Share Tech Mono (machine-readable zone), self-hosted, SIL OFL. */
+@font-face { font-family: "Archivo Narrow"; src: url("/fonts/archivo-narrow-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Share Tech Mono"; src: url("/fonts/share-tech-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --ink: #f2e9d8;
+  --ink-2: #c9cbe0;
+  --ink-3: #8f96b8;
+  --muted: #5d6891;
+  --night: #070b18;
+  --night-2: #0d1430;
+  --amber: #d8a659;
+  --amber-2: #f5d79c;
+  --line: rgba(201, 203, 224, 0.14);
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink); font-family: var(--font); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+
+#stage { position: fixed; inset: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+#view { display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: grab; flex: none; }
+#view.dragging { cursor: grabbing; }
+#view.hot { cursor: pointer; }
+
+/* ---------- pixel icons (inline SVG, crisp) */
+[data-icon] svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+
+/* ---------- HUD */
+.hud { position: fixed; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; pointer-events: none; z-index: 5; transition: opacity .6s ease; }
+.hud > * { pointer-events: auto; }
+.hud-top { top: 0; padding-top: max(18px, env(safe-area-inset-top)); }
+.hud-bottom { bottom: 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+body.focused .hud { opacity: 0; pointer-events: none; }
+body.focused .hud > * { pointer-events: none; }
+body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
+.hint > span:first-child { transition: opacity 1.2s ease; }
+
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); opacity: .86; }
+.brand-text { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; font-weight: 500; }
+.brand:hover { opacity: 1; }
+
+.hud-links { display: flex; gap: 22px; }
+.link { background: none; border: 0; padding: 6px 0; cursor: pointer; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); opacity: .8; border-bottom: 1px solid transparent; transition: opacity .2s, border-color .2s; }
+.link:hover, .link:focus-visible { opacity: 1; border-bottom-color: var(--amber); outline: none; }
+
+.hud-group { display: flex; gap: 6px; }
+.icon-btn { width: 34px; height: 34px; padding: 8px; border: 1px solid transparent; background: rgba(7, 11, 24, .28); border-radius: 3px; cursor: pointer; color: var(--ink-2); opacity: .72; transition: opacity .2s, border-color .2s, background .2s; }
+.icon-btn:hover, .icon-btn:focus-visible { opacity: 1; border-color: var(--line); background: rgba(7, 11, 24, .55); outline: none; }
+.icon-btn[aria-pressed="true"] { color: var(--amber-2); }
+.icon-btn [data-icon] { width: 16px; height: 16px; display: block; }
+
+.hud-center { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hint { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); opacity: .75; transition: opacity 1.2s ease; white-space: nowrap; }
+.hint { display: flex; flex-direction: column; align-items: center; gap: 6px; text-shadow: 0 1px 3px rgba(7, 11, 24, .9), 0 0 10px rgba(7, 11, 24, .6); }
+/* rotating tips: centred along the top bar (below it on narrow screens) */
+.hud-top .hint-tip { position: absolute; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; height: 20px; line-height: 20px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; pointer-events: none;
+  text-shadow: 0 1px 3px rgba(7, 11, 24, .9), 0 0 10px rgba(7, 11, 24, .6); transition: opacity .45s ease; }
+@media (max-width: 900px) { .hud-top .hint-tip { top: calc(max(18px, env(safe-area-inset-top)) + 46px); font-size: 11px; letter-spacing: .07em; white-space: normal; text-align: center; width: max-content; max-width: 82vw; height: auto; line-height: 1.5; } }
+.hint-tip.swap { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hint-tip { transition: none; } }
+.status { margin: 0; min-height: 1em; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
+.status.show { opacity: .9; }
+.pill { border: 1px solid var(--line); background: rgba(7, 11, 24, .45); border-radius: 999px; padding: 6px 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; }
+.pill:hover, .pill:focus-visible { border-color: var(--amber); color: var(--ink); outline: none; }
+
+#tooltip { position: fixed; z-index: 6; pointer-events: none; padding: 5px 9px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: rgba(7, 11, 24, .78); border: 1px solid var(--line); border-radius: 2px; left: 0; top: 0; will-change: transform; white-space: nowrap; }
+
+.sheet { position: fixed; right: 22px; bottom: 70px; z-index: 7; width: min(340px, calc(100vw - 44px)); max-height: calc(100dvh - 140px); overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; background: rgba(7, 11, 24, .9); border: 1px solid var(--line); border-radius: 4px; }
+@media (max-height: 480px) { .sheet { bottom: 60px; max-height: calc(100dvh - 76px); padding: 12px 16px; } .sheet dl { gap: 4px 14px; font-size: 12px; } }
+.sheet h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--amber-2); font-weight: 500; }
+.sheet dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 12px; font-size: 13px; }
+.sheet dt { color: var(--ink-3); }
+.sheet dd { margin: 0; color: var(--ink); }
+/* touch screens get the tap wording, everything else the mouse and keyboard wording */
+.h-touch { display: none; }
+@media (hover: none) and (pointer: coarse) { .h-touch { display: inline; } .h-mouse { display: none; } }
+/* short landscape screens (phones on their side): two columns, clear of the top links */
+@media (max-height: 480px) and (min-width: 600px) {
+  .sheet { width: min(640px, calc(100vw - 44px)); max-height: calc(100dvh - 124px); padding: 10px 16px; }
+  .sheet h2 { margin-bottom: 8px; }
+  .sheet dl { grid-template-columns: auto 1fr auto 1fr; gap: 3px 12px; margin-bottom: 6px; }
+}
+
+#loading { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: #000; transition: opacity 1.2s ease; }
+#loading.done { opacity: 0; pointer-events: none; }
+/* the light text would stay readable against the bright cabin showing through the fading black,
+   so it goes a little quicker and the two read as leaving together */
+#loading .load-text { transition: opacity .55s ease-out; }
+#loading.done .load-text { opacity: 0; }
+/* "Boarding..." in clean type; the three dots light up one after another */
+.load-text { margin: 0; color: #e9e6df; font-size: 17px; font-weight: 400; letter-spacing: .06em; }
+.load-dots i { font-style: normal; opacity: .15; animation: load-dot 1.4s ease-in-out infinite; }
+.load-dots i:nth-child(2) { animation-delay: .2s; }
+.load-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes load-dot { 0%, 80%, 100% { opacity: .15; } 30% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .load-dots i { animation: none; opacity: 1; } }
+
+.noscript { padding: 40px; }
+
+@media (max-width: 640px) {
+  .hud { padding: 12px 14px; }
+  .hud-links { gap: 14px; }
+  .brand { display: none; }
+  .hint { font-size: 11px; letter-spacing: .06em; white-space: normal; text-align: center; max-width: 60vw; }
+  .hud-center { bottom: 64px; }
+}
+
+/* ---------- phones and tablets: finger-sized targets (44px is the usual minimum) */
+@media (pointer: coarse) {
+  .link { padding: 13px 0; }
+  .hud-links { gap: 18px; }
+  .brand { padding: 12px 0; }
+  .icon-btn { width: 40px; height: 40px; padding: 11px; }
+  .pill { padding: 11px 18px; }
+}
+/* very narrow phones (folded phones, 320px) keep every button on screen */
+@media (max-width: 360px) {
+  .hud { padding-left: 10px; padding-right: 10px; }
+  .hud-group { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; padding: 8px; }
+  .hud-links { gap: 14px; }
+  .link { letter-spacing: .1em; }
+}
+
+/* ---------- walk buttons: phones and tablets only, while standing in the aisle */
+.walk-pad { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .walk-pad:not([hidden]) { display: flex; flex-direction: column; gap: 10px; left: auto; right: 0; bottom: 84px; width: auto; justify-content: flex-end; padding-bottom: env(safe-area-inset-bottom); }
+  .walk-pad .walk-btn { pointer-events: auto; width: 54px; height: 54px; padding: 16px; opacity: .85; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .walk-pad .walk-btn.held { background: rgba(7, 11, 24, .55); border-color: var(--ink-2); opacity: 1; }
+}
+
+/* ---------- discoveries: the star button's count, and its list */
+#btn-found { position: relative; }
+.found-badge { position: absolute; right: -5px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 8px; background: var(--amber); color: #0b0f1c; font: 600 9px/15px system-ui, sans-serif; text-align: center; letter-spacing: 0; pointer-events: none; }
+#btn-found.complete { color: var(--amber-2); }
+#btn-found.pop .found-badge { animation: found-pop .7s ease; }
+@keyframes found-pop { 0% { transform: scale(1); } 30% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #btn-found.pop .found-badge { animation: none; } }
+.found-sheet h2 .found-count { color: var(--ink-3); letter-spacing: .1em; margin-left: 6px; }
+.found-intro { margin: 0 0 10px; font-size: 12px; color: var(--ink-3); }
+.found-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 5px; font-size: 13px; color: var(--ink-3); }
+.found-list li { display: grid; grid-template-columns: 16px 1fr; align-items: baseline; }
+.found-list li.done { color: var(--ink); }
+.found-list .found-mark { color: var(--ink-3); }
+.found-list li.done .found-mark { color: var(--amber-2); }
+.found-actions { display: flex; justify-content: space-between; gap: 16px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 600px) { .status { white-space: normal; text-align: center; max-width: calc(100vw - 40px); } }
+
+/* ---------- the cabin page: a long press (phones) or a drag shouldn't select the HUD's labels
+   or the hidden hint text over the 3D view. Reading surfaces (the portfolio, the item cards and
+   the help / discoveries panels) stay selectable so text can still be copied. */
+body:has(#stage) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body:has(#stage) .portfolio, body:has(#stage) .card-body, body:has(#stage) .sheet { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* ---------- standard portfolio (overlay in the cabin, and the static /portfolio/ page)
+   Clean airline-app itinerary: white cards on a cool grey, a midnight-navy accent,
+   orange for the current stop, and a dotted route through every stop. */
+.portfolio {
+  --bg: #eef0f3; --card: #ffffff; --ink: #0f1729; --ink-2: #3b4456; --muted: #5a6374; --rule: #e3e6eb;
+  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1; --sched: #a15c00; --sched-soft: #fff3df;
+  --shadow: 0 1px 2px rgba(15, 23, 41, .05), 0 1px 1px rgba(15, 23, 41, .03);
+  --shadow-lg: 0 1px 2px rgba(15, 23, 41, .06), 0 18px 44px -18px rgba(15, 23, 41, .22);
+  --line: var(--rule); --amber: var(--blue); --amber-2: #242d8e;
+  position: fixed; inset: 0; z-index: 10; overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 84px;
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-feature-settings: "cv11", "ss01";
+  opacity: 0; transition: opacity .7s cubic-bezier(.25, .8, .25, 1); }
+.portfolio.open, .pf-page .portfolio { opacity: 1; }
+.portfolio:not(.open) { pointer-events: none; }
+.pf-page .portfolio { pointer-events: auto; }
+/* without the 3D cabin (no WebGL) the page fades in full-screen and settles into place */
+.portfolio > .pf-top, .portfolio > .pf-wrap { transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .7s ease; }
+.portfolio:not(.open) > .pf-wrap { transform: translateY(18px) scale(.985); filter: blur(3px); }
+.portfolio:not(.open) > .pf-top { transform: translateY(-6px); }
+.pf-page .portfolio > .pf-wrap, .pf-page .portfolio > .pf-top { transform: none; filter: none; }
+/* a little zoomed out on larger screens */
+@media (min-width: 861px) { .portfolio > .pf-top, .portfolio > .pf-wrap { zoom: .92; } }
+.pf-page .portfolio { position: static; overflow: visible; min-height: 100vh; }
+html.pf-html { overflow: auto !important; height: auto !important; }
+.pf-page { overflow: visible !important; height: auto !important; background: #eef0f3 !important; }
+.portfolio ::selection { background: rgba(53, 64, 196, .16); }
+
+.pf-skip { position: absolute; left: 12px; top: -40px; z-index: 3; padding: 8px 12px; background: var(--ink); color: #fff; font-size: 13px; border-radius: 8px; }
+.pf-skip:focus { top: 12px; }
+
+/* top bar: back control and name on the left, sections on the right */
+.pf-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px;
+  padding: 14px clamp(16px, 4vw, 48px); background: rgba(238, 240, 243, .86); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid rgba(15, 23, 41, .06); }
+.pf-top-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.pf-back { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--rule); background: var(--card);
+  color: var(--ink); font: 500 13px/1 var(--font); text-decoration: none; cursor: pointer; white-space: nowrap; box-shadow: var(--shadow); }
+.pf-back:hover { border-color: #c9cfd9; }
+.pf-top-name { font-weight: 600; font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.pf-side ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex-wrap: nowrap; justify-content: flex-end; }
+.pf-side a { display: block; white-space: nowrap; padding: 6px 10px; border-radius: 99px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: color .15s, background .15s; }
+.pf-side a:hover { color: var(--ink); }
+.pf-side a[aria-current="true"] { color: var(--blue); background: var(--blue-soft); }
+
+.pf-wrap { max-width: 1040px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 48px) 96px; outline: none; }
+.pf-label { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* hero: the boarding pass */
+.pf-pass { position: relative; display: grid; grid-template-columns: 1fr 250px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-lg); overflow: hidden; }
+.pf-pass-main { padding: 34px 40px 32px; min-width: 0; }
+.pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
+.pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
+.pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.pf-route { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
+.pf-route > div:not(.pf-route-line) { display: flex; flex-direction: column; gap: 3px; }
+.pf-route b { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.pf-route span:not(.pf-label) { font-size: 13px; color: var(--muted); }
+.pf-route-line { flex: 1; min-width: 30px; height: 2px; margin-top: 12px; position: relative;
+  background: repeating-linear-gradient(90deg, #c9ced8 0 6px, transparent 6px 12px); }
+/* the little plane on the route: a transparent silhouette, so the dashes show around it */
+.pf-plane { position: absolute; left: 50%; top: -8px; width: 18px; height: 18px; transform: translateX(-50%); background: var(--blue);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.pf-pass-stub { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 34px 28px 28px; color: #fff;
+  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .1), transparent 55%), linear-gradient(160deg, color-mix(in srgb, var(--blue), #fff 8%), var(--navy) 75%); }
+.pf-pass-stub::before, .pf-pass-stub::after { content: ""; position: absolute; left: -12px; width: 24px; height: 24px; border-radius: 50%; background: var(--bg); }
+.pf-pass-stub::before { top: -12px; } .pf-pass-stub::after { bottom: -12px; }
+.pf-pass-stub .pf-label { color: rgba(255, 255, 255, .74); }
+.pf-pass-stub b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 4px; }
+.pf-pass-stub b.pf-gate { font-size: 16px; letter-spacing: -.005em; line-height: 1.25; }
+.pf-stub-sub { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 2px; }
+.pf-code2d { width: 84px; height: 84px; border-radius: 8px; opacity: .92;
+  background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 14px 14px, linear-gradient(transparent, transparent); }
+
+/* route map: every stop in date order on one dotted flight path */
+.pf-map { margin: 22px 0 0; padding: 20px 24px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
+.pf-map figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.pf-map-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 8px; }
+.pf-map-key .k-arr { background: var(--ink); } .pf-map-key .k-now { background: var(--now); } .pf-map-key .k-sch { border: 2px solid var(--ink); width: 7px; height: 7px; }
+/* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
+.pf-map-scroll { overflow-x: auto; scrollbar-width: thin; margin: 0 -8px; padding: 0 8px 6px;
+  -webkit-mask: linear-gradient(90deg, transparent 0, transparent 14px, #000 64px); mask: linear-gradient(90deg, transparent 0, transparent 14px, #000 64px); }
+/* narrow screens: a label cut off at the left edge fades out completely (more stops are a scroll away) */
+@media (max-width: 600px) { .pf-map-scroll { -webkit-mask: linear-gradient(90deg, transparent 0, transparent 30px, #000 120px); mask: linear-gradient(90deg, transparent 0, transparent 30px, #000 120px); } }
+.pf-map svg { display: block; width: 100%; min-width: 760px; height: auto; overflow: visible; }
+.pf-path { fill: none; stroke: #9aa3b2; stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
+.pf-stop { cursor: pointer; text-decoration: none; }
+.pf-stop circle { fill: var(--ink); stroke: var(--card); stroke-width: 3; transition: r .15s; }
+.pf-stop.pf-st-now circle { fill: var(--now); }
+.pf-stop.pf-st-scheduled circle { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.pf-stop text { text-anchor: middle; font-family: var(--font); fill: var(--ink); }
+.pf-stop-code { font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+.pf-stop-org { font-size: 10.5px; fill: var(--muted) !important; font-weight: 500; }
+.pf-stop:hover .pf-stop-code, .pf-stop:focus-visible .pf-stop-code { fill: var(--blue); }
+.pf-stop:focus-visible { outline: none; }
+.pf-stop:focus-visible circle { stroke: var(--blue); stroke-width: 3; }
+
+/* sections */
+.pf-section { margin-top: 52px; }
+.pf-section-head { margin-bottom: 16px; }
+.pf-section h2 { font-size: 26px; font-weight: 700; letter-spacing: -.025em; margin: 0; outline: none; }
+.pf-section-head p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+.pf-section p, .pf-section li { line-height: 1.6; font-size: 15px; color: var(--ink-2); }
+.pf-section a { color: var(--blue); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.pf-panel { margin: 0; padding: 24px 28px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+.pf-about p:first-child { margin-top: 0; }
+.pf-sub { margin: 20px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* legs: one card per stop */
+.pf-legs { display: grid; gap: 10px; }
+.pf-leg { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s; }
+.pf-leg[open] { box-shadow: var(--shadow-lg); }
+.pf-leg summary, .pf-leg-head { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 22px; gap: 20px; align-items: center; padding: 18px 24px; list-style: none; }
+.pf-leg summary { cursor: pointer; border-radius: 16px; }
+.pf-leg summary::-webkit-details-marker { display: none; }
+.pf-leg summary:hover .pf-role { color: var(--blue); }
+.pf-leg summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pf-code { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-code b { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.pf-code span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pf-role { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: color .15s; }
+.pf-org { font-size: 14px; color: var(--muted); }
+.pf-when-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.pf-when { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pf-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+.pf-status.pf-st-now { background: var(--now-soft); color: #b8411a; }
+.pf-status.pf-st-scheduled { background: var(--sched-soft); color: var(--sched); }
+.pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
+.pf-chev::before { transition: transform .2s, top .2s; }
+.pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
+.pf-leg[open] .pf-chev::before { top: 9px; transform: rotate(-135deg); }
+.pf-leg-body { padding: 0 24px 20px calc(24px + 118px + 20px); border-top: 1px solid var(--rule); margin: 0; padding-top: 14px; }
+.pf-points { margin: 0; padding-left: 18px; }
+.pf-points li { margin: 3px 0; }
+.pf-points li::marker { color: #9aa3b2; }
+.pf-pending { font-size: 14px !important; color: var(--muted) !important; }
+
+/* project cards */
+/* off duty: four small panels */
+.pf-facts .pf-points { margin: 0; }
+.pf-facts .pf-sub { margin-top: 18px; }
+.pf-facts .pf-gallery { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.pf-gallery figure { margin: 0; }
+.pf-gallery img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; background: var(--rule); }
+.pf-gallery figcaption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.pf-gallery figcaption b { color: var(--ink); font-weight: 600; }
+.pf-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.pf-card { padding: 22px 24px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+.pf-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pf-card h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.pf-card .pf-when { font-size: 13px; color: var(--muted); }
+.pf-card p { margin: 8px 0 0; }
+.pf-card .pf-points { margin-top: 10px; }
+
+/* tags */
+.pf-tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 12px 0 0; list-style: none; }
+.pf-tags li { font-size: 13px !important; line-height: 1.3 !important; padding: 5px 11px; border-radius: 99px; background: var(--bg); color: var(--ink-2); }
+
+/* skills */
+.pf-skills { margin: 0; display: grid; gap: 0; }
+.pf-skills > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.pf-skills > div:first-child { padding-top: 0; } .pf-skills > div:last-child { border-bottom: 0; padding-bottom: 0; }
+.pf-skills dt { font-size: 14px; font-weight: 600; color: var(--ink); padding-top: 5px; }
+.pf-skills dd { margin: 0; } .pf-skills .pf-tags { margin: 0; }
+
+/* contact */
+.pf-contact { list-style: none; }
+.pf-contact li { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--rule); }
+.pf-contact li:first-child { padding-top: 0; } .pf-contact li:last-child { border-bottom: 0; padding-bottom: 0; }
+.pf-contact span { font-size: 14px; font-weight: 600; color: var(--ink); }
+.pf-contact p { margin: 0; }
+.pf-cta { display: inline-block; padding: 10px 18px; border-radius: 99px; background: var(--blue); color: #fff !important; text-decoration: none; font-weight: 600; font-size: 14px; }
+.pf-cta:hover { background: #1e40af; }
+
+.pf-note { font-size: 12.5px !important; color: #8a5a12 !important; }
+.pf-draft-banner { margin-top: 18px !important; padding: 8px 12px; border: 1px dashed rgba(138, 90, 18, .5); border-radius: 10px; }
+.pf-foot { margin-top: 64px; padding-top: 18px; border-top: 1px solid #dde1e7; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.pf-foot p { margin: 0; font-size: 13px; color: var(--muted); }
+.pf-foot .pf-legal { flex-basis: 100%; font-size: 12px; }
+.pf-foot .pf-legal a { color: inherit; text-underline-offset: 2px; }
+/* the Privacy & site notes page */
+.pf-notes { max-width: 720px; }
+.pf-notes h1 { font-size: 34px; letter-spacing: -.02em; margin: 28px 0 4px; }
+.pf-notes .pf-updated { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+.pf-notes h2 { font-size: 19px; margin: 32px 0 8px; }
+.pf-notes p { line-height: 1.6; margin: 0 0 10px; }
+.pf-notes a { color: var(--blue); text-underline-offset: 2px; }
+
+.portfolio a:focus-visible, .portfolio button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* framed over the laptop the page is narrower than the window, so it needs that row sooner */
+@media (min-width: 1301px) and (max-width: 1400px) {
+  .portfolio.framed .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
+  .portfolio.framed .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
+  .portfolio.framed .pf-side::-webkit-scrollbar { display: none; }
+  .portfolio.framed .pf-side ol { justify-content: flex-start; }
+  .portfolio.framed { scroll-padding-top: 112px; }
+}
+/* with eleven sections the links need a row of their own below about 1300px: one line that
+   scrolls sideways, never wrapping into two */
+@media (max-width: 1300px) {
+  .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
+  .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
+  .pf-side::-webkit-scrollbar { display: none; }
+  .pf-side ol { flex-wrap: nowrap; justify-content: flex-start; }
+  .portfolio { scroll-padding-top: 112px; }
+}
+@media (max-width: 860px) {
+  .pf-pass { grid-template-columns: 1fr; }
+  .pf-pass-stub { flex-direction: row; align-items: center; padding: 20px 24px; }
+  .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
+  .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
+  .pf-pass-stub b { font-size: 34px; }
+  .pf-code2d { width: 64px; height: 64px; background-size: 11px 11px; }
+}
+@media (max-width: 640px) {
+  .pf-top-name { display: none; }
+  .pf-pass-main { padding: 26px 22px 24px; }
+  .pf-route { gap: 10px; margin-top: 22px; } .pf-route b { font-size: 26px; }
+  .pf-plane { width: 14px; height: 14px; top: -6px; }
+  .pf-pass-stub > div:nth-child(2) { display: none; }
+  .pf-map { padding: 16px 14px 6px; }
+  .pf-leg summary, .pf-leg-head { grid-template-columns: 64px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
+  .pf-code b { font-size: 21px; } .pf-code span { display: none; }
+  .pf-when-col { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; flex-wrap: wrap; }
+  .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
+  .pf-leg-body { padding: 12px 16px 16px; }
+  .pf-panel { padding: 20px; }
+  .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-chev::before, .pf-leg { transition: none; transform: none !important; filter: none !important; } }
+
+@media print {
+  html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
+  #stage, #loading, .hud, #tooltip, #help, .pf-top, .pf-skip, .pf-note, .pf-pass-stub, .pf-map, .pf-chev { display: none !important; }
+  .portfolio { position: static !important; opacity: 1 !important; background: none !important; color: #000 !important; overflow: visible !important; }
+  .pf-wrap { padding: 0; max-width: none; }
+  .pf-pass, .pf-leg, .pf-panel, .pf-card { box-shadow: none !important; border: 1px solid #ddd; }
+  .pf-pass { display: block; }
+  .pf-section { margin-top: 22px; break-inside: avoid-page; }
+  .pf-leg-body { display: block !important; }
+  .pf-section p, .pf-section li, .pf-headline, .pf-org { color: #222 !important; }
+}
+
+/* ---------- quiet motion (added by setupMotion; skipped for reduced motion and without JS) */
+.pf-stop circle.pf-pulse { fill: none; stroke: var(--now); stroke-width: 2; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-motion .rv { transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), transform .8s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), translate .25s ease, box-shadow .25s ease; }
+  .pf-motion .rv:not(.in) { opacity: 0; transform: translateY(16px); }
+  /* the route draws left to right, then each stop lands in order */
+  .pf-motion .pf-map .pf-path { clip-path: inset(0 100% 0 0); transition: clip-path 1.8s cubic-bezier(.45, .05, .25, 1) .25s; }
+  .pf-motion .pf-map.in .pf-path { clip-path: inset(0 0 0 0); }
+  .pf-motion .pf-stop { transform-box: fill-box; transform-origin: 50% 50%; }
+  .pf-motion .pf-map .pf-stop { opacity: 0; transform: translateY(6px); transition: opacity .45s ease calc(.35s + var(--i, 0) * .17s), transform .55s cubic-bezier(.2, .9, .3, 1.3) calc(.35s + var(--i, 0) * .17s); }
+  .pf-motion .pf-map.in .pf-stop { opacity: 1; transform: none; }
+  .pf-motion .pf-map.in .pf-pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: pf-pulse 2.6s ease-out 2.4s infinite; }
+  @keyframes pf-pulse { 0% { opacity: .55; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.3); } }
+  /* gentle lift on hover */
+  .pf-motion .pf-card.in:hover, .pf-motion .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
+  .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
+  @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
+}
+@media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
+
+/* ---------- framed over the laptop (the cabin running behind it)
+   The page sits inset from the edges so the seat, keyboard and window stay in view
+   around it; it zooms out of the laptop screen (and back into it) by script. */
+.portfolio.framed { --fx: max(22px, 4.5vw); --ft: max(22px, 3.5vh); --fb: 48px;
+  inset: var(--ft) var(--fx) var(--fb); border-radius: 12px; opacity: 1; transition: none;
+  transform-origin: 0 0;
+  /* a macOS window: hairline edge, soft layered shadow (the title bar is .mac-bar) */
+  border-radius: 11px; scroll-padding-top: 136px;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .18), 0 24px 60px -14px rgba(0, 0, 0, .32);
+  transition: inset .45s cubic-bezier(.3, 0, .2, 1), border-radius .45s ease; }
+/* green button: the window fills the whole screen (back to the cabin from its title bar) */
+body.pf-max .portfolio.framed { --fx: 0px; --ft: 0px; --fb: 0px; border-radius: 0; box-shadow: none; }
+body.pf-max .pf-frame { visibility: hidden; }
+.portfolio.framed > .pf-wrap, .portfolio.framed > .pf-top { transition: none; transform: none; filter: none; }
+/* the button and its hint share one row under the window, so the window can reach further down */
+.pf-frame { position: fixed; inset: 0; z-index: 9; cursor: pointer; display: flex; flex-direction: row; align-items: flex-end; justify-content: center;
+  gap: 14px; padding-bottom: max(10px, env(safe-area-inset-bottom)); opacity: 0; transition: opacity .5s ease .25s; }
+.pf-frame[hidden] { display: none; }
+.pf-frame.open { opacity: 1; }
+.pf-frame:not(.open) { transition: opacity .25s ease; pointer-events: none; }
+.pf-explore { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; cursor: pointer;
+  border: 1px solid rgba(245, 215, 156, .55); background: rgba(7, 11, 24, .72); color: #f5ead2;
+  font: 500 11px/1 var(--font); letter-spacing: .16em; text-transform: uppercase;
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, .6); transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.pf-explore [data-icon] { width: 16px; height: 16px; color: #f5d79c; }
+.pf-explore:hover, .pf-explore:focus-visible { border-color: #f5d79c; background: rgba(7, 11, 24, .88); transform: translateY(-1px); outline: none; }
+.pf-explore-hint { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(233, 230, 223, .8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 1), 0 0 8px rgba(0, 0, 0, .8); pointer-events: none; padding-bottom: 9px; }
+@media (max-width: 640px) {
+  .portfolio.framed { --fx: 16px; --ft: max(16px, env(safe-area-inset-top)); --fb: 54px; border-radius: 10px; }
+  .pf-explore-hint { display: none; }
+}
+@media (max-height: 520px) { .portfolio.framed { --fb: 46px; --ft: 10px; } .pf-explore-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-frame { transition: none; } }
+
+/* the pixel version of the page shown during the laptop transition (see pixelate.ts) */
+.pf-pixels { position: absolute; left: 0; z-index: 50; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; transition: opacity .2s ease-out; }
+.pf-pixels.gone { opacity: 0; }
+
+/* ---------- the Safari title bar (light, macOS Sonoma style) */
+.mac-bar { display: none; }
+.portfolio.framed .mac-bar { display: grid; grid-template-columns: 1fr minmax(180px, 560px) 1fr; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 6; height: 52px; padding: 0 14px 0 16px; box-sizing: border-box;
+  background: #f6f6f6; border-bottom: 1px solid #dadada; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+  font: 400 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", var(--font); color: #262626; user-select: none; }
+.portfolio.framed .pf-top { top: 52px; }
+.mac-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.mac-right { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
+.mac-lights { display: flex; gap: 8px; }
+.mac-light { width: 12px; height: 12px; padding: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; color: transparent;
+  border: .5px solid rgba(0, 0, 0, .18); }
+.mac-light svg { width: 10px; height: 10px; }
+.mac-close { background: #ff5f57; border-color: #e2463f; }
+.mac-min { background: #febc2e; border-color: #e1a116; }
+.mac-zoom { background: #28c840; border-color: #14ae2a; }
+.mac-lights:hover .mac-light, .mac-light:focus-visible { color: rgba(0, 0, 0, .52); }
+.mac-close:focus-visible { outline: 2px solid #2f72e4; outline-offset: 2px; }
+.mac-tool { display: inline-flex; gap: 14px; color: #727272; }
+.mac-tool svg { width: 19px; height: 19px; }
+.mac-nav svg:last-child { opacity: .38; }
+.mac-url { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  background: #e7e7e7; color: #262626; font-size: 13px; line-height: 1.3; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; }
+.mac-url > svg { width: 12px; height: 12px; color: #6b6b6b; flex: none; }
+.mac-url span { overflow: hidden; text-overflow: ellipsis; }
+/* like Safari: the lock sits right beside the centred address; reload stays at the far right */
+.mac-url > span:not(.mac-reload) { max-width: calc(100% - 64px); }
+.mac-reload { position: absolute; right: 10px; top: 50%; translate: 0 -50%; display: inline-flex; color: #6b6b6b; }
+.mac-reload svg { width: 14px; height: 14px; }
+@media (max-width: 860px) {
+  .portfolio.framed .mac-bar { grid-template-columns: auto 1fr; height: 44px; gap: 12px; padding: 0 12px; }
+  .portfolio.framed .pf-top { top: 44px; }
+  .portfolio.framed { scroll-padding-top: 156px; }
+  .mac-tool, .mac-right { display: none; }
+  .mac-url { height: 28px; font-size: 12.5px; }
+  .mac-url > span:not(.mac-reload) { translate: 0 1.3px; } /* optically centred at this size */
+}
+.portfolio.framed:focus { outline: none; }
+
+/* ---------- phones and tablets: finger-sized targets */
+@media (pointer: coarse) {
+  .pf-top { background: #eef0f3; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pf-explore { padding: 12px 18px; }
+  .pf-back { padding: 10px 14px; }
+  .mac-light { position: relative; }
+  .mac-light::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
+}
+/* small phones: the boarding-pass route stays inside the card */
+@media (max-width: 400px) {
+  .pf-pass-main { padding: 22px 18px 20px; }
+  .pf-route { gap: 6px; } .pf-route b { font-size: 22px; }
+  .pf-route span:not(.pf-label) { font-size: 12px; }
+  .pf-route-line { min-width: 14px; }
+}
+.pf-resume-mail { margin-left: 10px; }
+</style>
+</head>
+<body class="pf-page">
+<main class="portfolio" id="portfolio" aria-labelledby="pf-name">
+
+    <a class="pf-skip" href="#pf-main">Skip to content</a>
+    <header class="pf-top">
+      <div class="pf-top-left"><a class="pf-back" href="../"><span aria-hidden="true">✈</span> Enter the cabin</a><span class="pf-top-name" aria-hidden="true">Brian Stevenson</span></div>
+      <nav class="pf-side" aria-label="Portfolio sections">
+        <ol><li><a href="#pf-about" data-section="about">About</a></li><li><a href="#pf-experience" data-section="experience">Experience</a></li><li><a href="#pf-research" data-section="research">Research</a></li><li><a href="#pf-projects" data-section="projects">Projects</a></li><li><a href="#pf-skills" data-section="skills">Skills</a></li><li><a href="#pf-education" data-section="education">Education</a></li><li><a href="#pf-leadership" data-section="leadership">Leadership</a></li><li><a href="#pf-volunteering" data-section="volunteering">Volunteering</a></li><li><a href="#pf-resume" data-section="resume">Résumé</a></li><li><a href="#pf-contact" data-section="contact">Contact</a></li><li><a href="#pf-funfacts" data-section="funfacts">Fun Facts</a></li></ol>
+      </nav>
+    </header>
+    <div class="pf-wrap" id="pf-main" tabindex="-1">
+      <div class="pf-hero">
+        <div class="pf-pass">
+          <div class="pf-pass-main">
+            <p class="pf-label">Passenger</p>
+            <h1 id="pf-name">Brian Stevenson</h1>
+            <p class="pf-headline">Electrical &amp; Computer Engineering @ Rice University</p>
+            <p class="pf-subheadline">Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company</p>
+            <div class="pf-route" role="img" aria-label="Phoenix to Manila via Los Angeles, seat 10A">
+              <div><span class="pf-label">From</span><b>PHX</b><span>Phoenix</span></div>
+              <div class="pf-route-line"><i class="pf-plane"></i></div>
+              <div><span class="pf-label">Via</span><b>LAX</b><span>Los Angeles</span></div>
+              <div class="pf-route-line"><i class="pf-plane"></i></div>
+              <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
+            </div>
+          </div>
+          <div class="pf-pass-stub" aria-hidden="true">
+            <div><span class="pf-label">Seat</span><b>10A</b></div>
+            <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Aug 2025 – May 2029</span></div>
+            <span class="pf-code2d"></span>
+          </div>
+        </div>
+        
+        
+    <figure class="pf-map">
+      <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><i class="k-arr"></i>Departed <i class="k-now"></i>Now boarding <i class="k-sch"></i>Scheduled</span></figcaption>
+      <div class="pf-map-scroll"><svg viewBox="0 0 1000 200" style="min-width:1120px" role="group" aria-label="Every stop so far, in date order">
+        <path class="pf-path" d="M72,126 Q119.6,26 167.1,70 Q214.7,26 262.2,126 Q309.8,26 357.3,70 Q404.9,26 452.4,126 Q500.0,26 547.6,70 Q595.1,26 642.7,126 Q690.2,26 737.8,70 Q785.3,26 832.9,126 Q880.4,26 928.0,70"/>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024">
+        <circle cx="72.0" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="72.0" y="155">TUS</text>
+        <text class="pf-stop-org" x="72.0" y="171">UArizona KEYS · 2024</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025">
+        <circle cx="167.1" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="167.1" y="53">SCF</text>
+        <text class="pf-stop-org" x="167.1" y="37">Kohl’s · 2024</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025">
+        <circle cx="262.2" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="262.2" y="155">PHX</text>
+        <text class="pf-stop-org" x="262.2" y="171">Whole Foods · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025">
+        <circle cx="357.3" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="357.3" y="53">SCF</text>
+        <text class="pf-stop-org" x="357.3" y="37">BYLT · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029">
+        <circle class="pf-pulse" cx="452.4" cy="126" r="8"/><circle cx="452.4" cy="126" r="8"/>
+        <text class="pf-stop-code" x="452.4" y="155">HOU</text>
+        <text class="pf-stop-org" x="452.4" y="171">Rice University · 2025</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026">
+        <circle cx="547.6" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="547.6" y="53">HOU</text>
+        <text class="pf-stop-org" x="547.6" y="37">Everitt Lab · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026">
+        <circle cx="642.7" cy="126" r="6.5"/>
+        <text class="pf-stop-code" x="642.7" y="155">—</text>
+        <text class="pf-stop-org" x="642.7" y="171">Data Mine · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026">
+        <circle cx="737.8" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="737.8" y="53">SCF</text>
+        <text class="pf-stop-org" x="737.8" y="37">Nordstrom · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present">
+        <circle class="pf-pulse" cx="832.9" cy="126" r="8"/><circle cx="832.9" cy="126" r="8"/>
+        <text class="pf-stop-code" x="832.9" y="155">HOU</text>
+        <text class="pf-stop-org" x="832.9" y="171">RISE Lab · 2026</text>
+      </a>
+      <a class="pf-stop pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027">
+        <circle cx="928.0" cy="70" r="6.5"/>
+        <text class="pf-stop-code" x="928.0" y="53">TBA</text>
+        <text class="pf-stop-org" x="928.0" y="37">Iridium · 2027</text>
+      </a>
+      </svg></div>
+    </figure>
+      </div>
+      
+    <section class="pf-section" id="pf-about" aria-labelledby="pf-h-about">
+      <div class="pf-section-head"><h2 id="pf-h-about">About</h2></div>
+      <div class="pf-panel pf-about"><p>I&#39;m studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.</p><p>My research experience spans power delivery hardware design for an ASIC-FPGA neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.</p><p>I&#39;ll be joining Iridium, a Rocket Lab Company, as a Software Engineer Intern for summer 2027.</p>
+      <h3 class="pf-sub">Interests</h3>
+      <ul class="pf-tags"><li>Hardware engineering</li><li>Digital hardware design</li><li>FPGA development and RTL design</li><li>ASIC and integrated circuit design</li><li>Computer architecture</li><li>Embedded systems and firmware</li><li>Hardware-software integration</li><li>Software engineering</li><li>Systems engineering</li><li>High-performance computing</li><li>Networking and communications systems</li><li>Satellite and wireless communications</li><li>Aerospace and space technology</li><li>Artificial intelligence and machine learning</li><li>Technical program management</li></ul></div>
+      
+    </section>
+    <section class="pf-section" id="pf-experience" aria-labelledby="pf-h-experience">
+      <div class="pf-section-head"><h2 id="pf-h-experience">Experience</h2><p>Most recent first. Open a stop for details.</p></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-iridium-a-rocket-lab-company"><summary>
+      <span class="pf-code"><b>TBA</b><span>Location TBA</span></span>
+      <span class="pf-what"><span class="pf-role">Software Engineer Intern</span><span class="pf-org">Iridium, a Rocket Lab Company</span></span>
+      <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg" id="pf-e-nordstrom"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Logistics Processor</span><span class="pf-org">Nordstrom</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2026 – Aug 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.</li><li>Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.</li><li>Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.</li><li>Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Supply chain operations</li><li>Logistics</li><li>Inventory management systems</li><li>Inventory control</li><li>Order fulfillment</li><li>Quality control</li><li>Key performance indicators (KPIs)</li></ul></div></details><details class="pf-leg" id="pf-e-bylt-premium-basics"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Stock and Sales Associate</span><span class="pf-org">BYLT Premium Basics</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2025 – Aug 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Independently managed daily stockroom operations as the store&#39;s sole stock associate, overseeing merchandise shipments and inventory levels.</li><li>Reorganized the entire stockroom with standardized storage locations and labeling, improving merchandise accessibility and earning positive feedback from stylists and store management.</li><li>Conducted inventory counts, reconciled physical inventory with digital records, and reported shipment discrepancies and replenishment needs to management.</li><li>Trained a new associate on inventory management, stockroom organization, and shipment processing procedures.</li><li>Supported retail sales by sharing product knowledge, answering customer inquiries, providing personalized styling recommendations, and retrieving merchandise from backstock.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Process improvement</li><li>Inventory management</li><li>Inventory reconciliation</li><li>Operational planning</li><li>Employee training</li><li>Cross-functional collaboration</li><li>Consultative selling</li></ul></div></details><details class="pf-leg" id="pf-e-whole-foods-market"><summary>
+      <span class="pf-code"><b>PHX</b><span>Phoenix, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">In-Store Shopper</span><span class="pf-org">Whole Foods Market</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2025 – Jul 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.</li><li>Monitored personal performance metrics and adjusted shopping methods to improve efficiency.</li><li>Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.</li><li>Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>E-commerce fulfillment</li><li>Performance monitoring</li><li>Continuous improvement</li><li>Quality control</li><li>Inventory rotation (FIFO)</li><li>Procedural compliance</li><li>Customer service</li></ul></div></details><details class="pf-leg" id="pf-e-kohl-s"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Stockroom Operations Associate</span><span class="pf-org">Kohl’s</span></span>
+      <span class="pf-when-col"><span class="pf-when">Oct 2024 – Jan 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).</li><li>Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.</li><li>Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.</li><li>Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Logistics</li><li>Reverse logistics</li><li>Inventory management systems</li><li>Order fulfillment</li><li>Problem-solving</li><li>Task prioritization</li><li>Customer service</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-research" aria-labelledby="pf-h-research">
+      <div class="pf-section-head"><h2 id="pf-h-research">Research</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-rice-integrated-systems-and-electromagne"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">Undergraduate Researcher</span><span class="pf-org">Rice Integrated Systems and Electromagnetics (RISE) Lab</span></span>
+      <span class="pf-when-col"><span class="pf-when">Sep 2026 – Present</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Redesign power delivery hardware in KiCad for a mixed-signal ASIC-FPGA neural recording platform scaling from 500 to 1,000 channels.</li><li>Develop low-noise, multi-rail low-dropout (LDO) regulation circuitry and board-to-board interfaces for custom ASICs and a Lattice ECP5 FPGA.</li><li>Evaluate component selection, schematics, pin mappings, and inter-board connectivity to verify hardware compatibility prior to PCB fabrication.</li></ul><ul class="pf-tags" aria-label="Tools"><li>PCB Design</li><li>FPGA Hardware Integration</li><li>ASIC System Integration</li><li>KiCad</li><li>Schematic Capture</li><li>Power Delivery</li><li>LDO Voltage Regulation</li><li>Hardware Interface Design</li><li>Hardware Design Verification</li><li>Mixed-Signal Hardware</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-army-devcom-army-research-laboratory"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">Undergraduate Researcher</span><span class="pf-org">U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Operated and calibrated one of only three frequency-domain terahertz (THz) ellipsometers worldwide, conducting nondestructive characterization of advanced materials and metamaterials in collaboration with Duke University researchers.</li><li>Authored a technical standard operating procedure (SOP) covering instrument configuration, optical alignment, source power optimization, hardware troubleshooting, and WVASE data acquisition to standardize experimental workflows.</li><li>Processed Brewster-angle, ellipsometric (Ψ/Δ), Mueller matrix, and transmission measurements using Python analysis scripts and Matplotlib visualizations to characterize material optical properties.</li></ul><ul class="pf-tags" aria-label="Tools"><li>THz Ellipsometry</li><li>Test &amp; Measurement</li><li>Hardware Troubleshooting</li><li>Instrument Calibration</li><li>Data Acquisition</li><li>Optical Alignment</li><li>Nondestructive Materials Characterization</li><li>Spectroscopy</li><li>Python</li><li>Technical Documentation</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-space-force-space-systems-command-da"><summary>
+      <span class="pf-code"><b>—</b><span>Remote</span></span>
+      <span class="pf-what"><span class="pf-role">Machine Learning Researcher</span><span class="pf-org">U.S. Space Force - Space Systems Command (Data Mine of the Rockies)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Machine Learning</li><li>Python</li><li>PyTorch</li><li>Computer Vision</li><li>YOLOv8</li><li>Neural Networks</li><li>Multimodal Data Fusion</li><li>Anomaly Detection</li><li>Model Evaluation</li><li>High-Performance Computing</li></ul></div></details><details class="pf-leg" id="pf-e-university-of-arizona-keys-research-inte"><summary>
+      <span class="pf-code"><b>TUS</b><span>Tucson, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Optical Science Research Intern</span><span class="pf-org">University of Arizona - KEYS Research Internship</span></span>
+      <span class="pf-when-col"><span class="pf-when">May 2024 – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Semiconductor Fabrication</li><li>Nanofabrication</li><li>Semiconductor Characterization</li><li>Two-Dimensional Materials</li><li>Mechanical Exfoliation</li><li>Heterostructure Assembly</li><li>Photoluminescence Spectroscopy</li><li>Optical Microscopy</li><li>Python</li><li>Matplotlib</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-projects" aria-labelledby="pf-h-projects">
+      <div class="pf-section-head"><h2 id="pf-h-projects">Projects</h2></div>
+      <div class="pf-cards">
+    <article class="pf-card" id="pf-e-two-stage-active-filter">
+      <div class="pf-card-top"><h3>Two-Stage Active Filter</h3><span class="pf-when">Fall 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and prototyped a two-stage active band-pass filter using an MCP6002 dual operational amplifier, incorporating high-pass and low-pass filtering with an overall theoretical midband gain of 10.32 V/V.</li><li>Simulated the circuit in LTspice using AC sweep analysis from 1 Hz to 1 MHz to characterize frequency response, voltage gain, and cutoff frequencies.</li><li>Evaluated circuit performance through laboratory measurements and comparison with theoretical and simulated results, documenting the methodology and analysis in a LaTeX technical report.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Analog circuit design</li><li>Operational amplifiers</li><li>Active filters</li><li>Circuit analysis</li><li>LTspice</li><li>Frequency response analysis</li><li>Circuit prototyping</li><li>Oscilloscopes</li><li>Experimental testing</li><li>LaTeX</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-pwm-led-dimmer-pcb">
+      <div class="pf-card-top"><h3>PWM LED Dimmer PCB</h3><span class="pf-when">Fall 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and routed the PCB layout for a 555 timer-based PWM LED dimmer in KiCad with adjustable duty-cycle control and power-entry protection, then hand-soldered the components.</li><li>Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying the PCB schematic and layout.</li></ul><ul class="pf-tags" aria-label="Tools"><li>KiCad</li><li>PCB design</li><li>PCB layout</li><li>Schematic capture</li><li>Analog electronics</li><li>Pulse-width modulation (PWM)</li><li>Electrical rule checking (ERC)</li><li>Design rule checking (DRC)</li><li>Hand soldering</li><li>Hardware prototyping</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-embedded-game-controller">
+      <div class="pf-card-top"><h3>Embedded Game Controller</h3><span class="pf-when">Spring 2026</span></div>
+      
+      <ul class="pf-points"><li>Designed and breadboarded a game controller using a TI MSPM0 MCU, integrating an analog joystick, push buttons, and LEDs.</li><li>Programmed the MCU in C to read analog joystick position (ADC) and digital button states (GPIO), transmitting live input over structured UART messages to a Python-based keymapper for real-time gameplay control.</li><li>Used MCU interrupt functionality to wake the controller on button input and disable LEDs after 10 seconds of inactivity.</li><li>Built software-PWM lighting effects (brightness, blinking, RGB transitions) using duty-cycled delays to visualize joystick position.</li></ul><ul class="pf-tags" aria-label="Tools"><li>C</li><li>Python</li><li>Code Composer Studio</li><li>TI MSPM0 MCU</li><li>GPIO</li><li>Analog-to-digital conversion (ADC)</li><li>UART communication</li><li>Pulse-width modulation (PWM)</li><li>Interrupt handling</li><li>Hardware-software integration</li></ul>
+      
+      
+    </article>
+    <article class="pf-card" id="pf-e-interactive-3d-portfolio">
+      <div class="pf-card-top"><h3>Interactive 3D Portfolio</h3><span class="pf-when">2026</span></div>
+      <p>This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline.</p>
+      <ul class="pf-tags" aria-label="Tools"><li>TypeScript</li><li>Three.js</li><li>GLSL</li><li>WebGL2</li></ul>
+      
+      
+    </article></div>
+      
+    </section>
+    <section class="pf-section" id="pf-skills" aria-labelledby="pf-h-skills">
+      <div class="pf-section-head"><h2 id="pf-h-skills">Skills</h2></div>
+      <div class="pf-panel"><dl class="pf-skills"><div><dt>Hardware</dt><dd><ul class="pf-tags"><li>Digital Logic Design</li><li>KiCad</li><li>LTspice</li><li>PCB Layout</li><li>Schematic Capture</li><li>Soldering</li><li>Circuit Prototyping</li><li>Hardware Testing</li><li>Troubleshooting</li></ul></dd></div><div><dt>Programming &amp; Tools</dt><dd><ul class="pf-tags"><li>Python (Pandas, NumPy, Matplotlib, PyTorch)</li><li>C</li><li>C++</li><li>Git</li><li>GitHub</li><li>SolidWorks</li><li>Microsoft Excel</li><li>LaTeX</li><li>MATLAB</li></ul></dd></div><div><dt>Embedded Systems</dt><dd><ul class="pf-tags"><li>TI MSPM0 Microcontrollers (MCUs)</li><li>Code Composer Studio</li><li>GPIO</li><li>ADC</li><li>PWM</li><li>UART</li></ul></dd></div><div><dt>Test &amp; Instrumentation</dt><dd><ul class="pf-tags"><li>Oscilloscopes</li><li>Multimeters</li><li>Analog Discovery 3</li><li>THz Ellipsometry</li><li>Nondestructive Materials Characterization</li><li>Data Acquisition</li><li>Technical Documentation</li><li>Standard Operating Procedures (SOPs)</li></ul></dd></div><div><dt>Project Management</dt><dd><ul class="pf-tags"><li>Agile Methodologies</li><li>Scrum Sprints</li><li>Kanban Board</li><li>Microsoft Suite</li><li>Google Suite</li></ul></dd></div><div><dt>Languages</dt><dd><ul class="pf-tags"><li>English (Native)</li><li>Spanish (Professional Proficiency)</li></ul></dd></div></dl></div>
+      
+    </section>
+    <section class="pf-section" id="pf-education" aria-labelledby="pf-h-education">
+      <div class="pf-section-head"><h2 id="pf-h-education">Education</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-rice-university"><summary>
+      <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
+      <span class="pf-what"><span class="pf-role">B.S. Electrical and Computer Engineering</span><span class="pf-org">Rice University</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2025 – May 2029</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Minor in Data Science · Specialization: AI and Systems</li><li>Relevant coursework: Fundamentals of Electrical Engineering I; Physical Electronics I; Fundamentals of Computer Engineering; Computational Thinking (Python)</li><li>Spring 2027: Signals, Systems, and Transforms; Physical Electronics II; Analog Circuits</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-leadership" aria-labelledby="pf-h-leadership">
+      <div class="pf-section-head"><h2 id="pf-h-leadership">Leadership</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-mu-alpha-theta-saguaro-high-school"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Co-Founder and Co-President</span><span class="pf-org">Mu Alpha Theta - Saguaro High School</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2023 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Co-founded and grew a chapter of the National Mathematics Honor Society to 60+ members, establishing its organizational structure and coordinating its inaugural induction ceremony.</li><li>Directed chapter meetings, competitions, and volunteer initiatives, delegating responsibilities to officers and overseeing membership and community outreach.</li><li>Organized an annual Math Day at a local Title I elementary school, collaborating with educators and leading 20+ volunteers in facilitating original mathematics activities for students in grades K–5.</li><li>Provided personalized tutoring in mathematics and science, helping peers develop effective study strategies and achieve an average one-letter-grade improvement.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Organizational leadership and development</li><li>Project management</li><li>Volunteer management</li><li>Event planning</li><li>Community outreach</li></ul></div></details><details class="pf-leg" id="pf-e-scottsdale-math-and-science-academy-smsa"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Class President and STEM Club Vice President</span><span class="pf-org">Scottsdale Math and Science Academy (SMSA)</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2021 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Represented a junior cohort of approximately 80 students at officer meetings, advocating for student needs and collaborating with officers across grade levels.</li><li>Planned and coordinated community enrichment events, including Friendsgiving, STEM competitions, and activities engaging students and families.</li><li>Organized SAT/ACT preparation sessions and collaborative finals study sessions, providing academic resources to support student success.</li><li>Served as vice president of the STEM Club branch initiative, proposing and developing extracurricular activities to strengthen student engagement and promote STEM education.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Student leadership</li><li>Project coordination</li><li>Event management</li><li>Student advocacy</li><li>Community engagement</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-volunteering" aria-labelledby="pf-h-volunteering">
+      <div class="pf-section-head"><h2 id="pf-h-volunteering">Volunteering</h2></div>
+      <div class="pf-legs"><details class="pf-leg" id="pf-e-first-lego-league"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Robotics Mentor and Regional Qualifier Robot Design Judge</span><span class="pf-org">FIRST LEGO League</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2021 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Mentored three FIRST LEGO League robotics teams across local elementary and middle schools, contributing 100+ hours to accessible, hands-on STEM education.</li><li>Taught robot programming and engineering design principles, guiding students through hardware and software troubleshooting, testing, and design iteration.</li><li>Helped organize and operate annual regional FIRST LEGO League qualifiers hosted at Saguaro High School.</li><li>Served as an annually appointed Robot Design Judge, evaluating teams’ robot designs, programs, engineering documentation, and presentations using standardized judging rubrics and collaborating with fellow judges to determine awards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Youth mentorship</li><li>STEM education</li><li>Robotics</li><li>Engineering design</li><li>Technical evaluation</li></ul></div></details><details class="pf-leg" id="pf-e-scottsdale-city-court-scottsdale-spanish"><summary>
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Program Participant and Volunteer Tutor</span><span class="pf-org">Scottsdale City Court - Scottsdale Spanish Court Experience</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2024 – May 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Participated in the Scottsdale City Court&#39;s Spanish Court Experience, gaining familiarity with judicial operations, courtroom procedures, and legal terminology.</li><li>Observed live court proceedings, practiced Spanish-English legal interpretation through mock trials, and attended presentations and Q&amp;A sessions with court personnel and judicial officers.</li><li>Provided bilingual academic tutoring to Spanish-speaking students at Saguaro High School, adapting explanations to individual language and learning needs.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Spanish</li><li>Bilingual communication</li><li>Cross-cultural communication</li><li>Legal terminology</li><li>Peer tutoring</li></ul></div></details></div>
+      
+    </section>
+    <section class="pf-section" id="pf-resume" aria-labelledby="pf-h-resume">
+      <div class="pf-section-head"><h2 id="pf-h-resume">Résumé</h2></div>
+      <div class="pf-panel"><p>I&#39;m happy to share my résumé. Reach out and I&#39;ll send you a copy! :)</p><p><a class="pf-cta" href="mailto:bs163@rice.edu?subject=R%C3%A9sum%C3%A9%20request">Email me for a copy</a> <span class="pf-org pf-resume-mail">bs163@rice.edu</span></p></div>
+      
+    </section>
+    <section class="pf-section" id="pf-contact" aria-labelledby="pf-h-contact">
+      <div class="pf-section-head"><h2 id="pf-h-contact">Contact</h2></div>
+      <ul class="pf-panel pf-contact"><li><span>Email</span><a href="mailto:bs163@rice.edu" rel="noopener">bs163@rice.edu</a></li><li><span>LinkedIn</span><a href="https://www.linkedin.com/in/stevensonbrianj" rel="noopener">linkedin.com/in/stevensonbrianj</a></li><li><span>GitHub</span><a href="https://github.com/stevensonbrian" rel="noopener">github.com/stevensonbrian</a></li><li><span>Citizenship</span><p>U.S. Citizen</p></li></ul>
+      
+    </section>
+    <section class="pf-section" id="pf-funfacts" aria-labelledby="pf-h-funfacts">
+      <div class="pf-section-head"><h2 id="pf-h-funfacts">Fun Facts</h2></div>
+      <div class="pf-panel pf-facts"><ul class="pf-points"><li>I like to draw and paint; colored pencil and watercolor are my two favorite mediums. To see some of my work, open the sketchbook in the seatback pocket to your right in the cabin.</li><li>I enjoy going to the gym, running, and hiking!</li><li>Growing up, I spent most of my summers in the Philippines.</li><li>Thai is my favorite cuisine, especially my mother&#39;s chicken peanut curry, and I really like boba.</li><li>My favorite genre is indie folk, and I&#39;m a big fan of Noah Kahan!</li></ul></div>
+      
+    </section>
+      <footer class="pf-foot"><p>Brian Stevenson · Built with TypeScript, Three.js and GLSL.</p><p>Safe travels.</p><p class="pf-legal">© 2026 Brian Stevenson · <a href="../notes/">Privacy &amp; site notes</a></p></footer>
+    </div>
+</main>
+<script>
+/* a route stop or deep link opens the leg it points at */
+(function () { function open() { var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; }
+  addEventListener('hashchange', open); open();
+  document.querySelectorAll('.pf-map-scroll').forEach(function (m) { m.scrollLeft = m.scrollWidth; }); })();
+(function setupMotion(root, scroller) {
+	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+	root.classList.add("pf-motion");
+	const targets = root.querySelectorAll(".pf-pass, .pf-map, .pf-section-head, .pf-panel, .pf-leg, .pf-card");
+	const io = new IntersectionObserver((entries) => {
+		for (const en of entries) {
+			if (!en.isIntersecting) continue;
+			en.target.classList.add("in");
+			io.unobserve(en.target);
+		}
+	}, {
+		root: scroller,
+		rootMargin: "0px 0px -6% 0px",
+		threshold: .01
+	});
+	targets.forEach((el) => {
+		const sib = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+		el.style.setProperty("--rv-d", `${Math.min(sib, 6) * 60}ms`);
+		el.classList.add("rv");
+		io.observe(el);
+	});
+	root.querySelectorAll(".pf-stop").forEach((s, i) => s.style.setProperty("--i", String(i)));
+	const TRIP = 12e3, EASE = "cubic-bezier(.45, 0, .55, 1)";
+	const legs = [[.04, .24], [.32, .94]];
+	root.querySelectorAll(".pf-plane").forEach((el, i) => {
+		const [s, e] = legs[Math.min(i, legs.length - 1)];
+		const opts = {
+			duration: TRIP,
+			iterations: 1e400
+		};
+		el.animate([
+			{
+				left: "8%",
+				offset: 0
+			},
+			{
+				left: "8%",
+				offset: s,
+				easing: EASE
+			},
+			{
+				left: "92%",
+				offset: e
+			},
+			{
+				left: "92%",
+				offset: 1
+			}
+		], opts);
+		el.animate([
+			{
+				opacity: 0,
+				offset: 0
+			},
+			{
+				opacity: 0,
+				offset: s
+			},
+			{
+				opacity: 1,
+				offset: s + .025
+			},
+			{
+				opacity: 1,
+				offset: e - .025
+			},
+			{
+				opacity: 0,
+				offset: e
+			},
+			{
+				opacity: 0,
+				offset: 1
+			}
+		], opts);
+	});
+	requestAnimationFrame(() => {
+		const h = (scroller ? scroller.clientHeight : window.innerHeight) * .98;
+		targets.forEach((el) => {
+			const r = el.getBoundingClientRect();
+			if (r.top < h && r.bottom > 0) el.classList.add("in");
+		});
+	});
+})(document.getElementById('portfolio'), null);
+</script>
+</body>
+</html>
