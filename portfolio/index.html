@@ -466,10 +466,12 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 /* reading progress along the bottom of the sticky header */
 .pf-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 /* the section bar's highlight, gliding between tabs */
-.pf-side ol.has-pill { position: relative; }
-.pf-pill { position: absolute; left: 0; top: 0; border-radius: 99px; background: var(--blue-soft); pointer-events: none; opacity: 0;
+.pf-side ol.has-pill { position: relative; isolation: isolate; }
+/* Safari can lift a moving element above its neighbours mid-slide, so the pill also
+   blends like a tinted film: the text shows through it even then */
+.pf-pill { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 99px; background: var(--blue-soft); mix-blend-mode: multiply; pointer-events: none; opacity: 0;
   transition: transform .38s cubic-bezier(.3, .7, .2, 1), width .38s cubic-bezier(.3, .7, .2, 1), opacity .2s ease; }
-.pf-side ol.has-pill a { position: relative; z-index: 1; }
+.pf-side ol.has-pill a { position: relative; z-index: 1; transform: translateZ(0); }
 .pf-side ol.has-pill a[aria-current="true"] { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .pf-pill { transition: none; } }
 /* Share, beside the On time badge */
