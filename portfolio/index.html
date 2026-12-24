@@ -19,6 +19,10 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cstyle%3Epath%7Bfill:%23000%7D@media (prefers-color-scheme:dark)%7Bpath%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="apple-mobile-web-app-title" content="Brian Stevenson" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Brian Stevenson","url":"https://stevensonbrian.github.io/","affiliation":{"@type":"CollegeOrUniversity","name":"Rice University"},"sameAs":["https://www.linkedin.com/in/stevensonbrianj","https://github.com/stevensonbrian"]}</script>
 <style>/* Inter, self-hosted (public/fonts, SIL Open Font License; see LICENSE.txt). */
 @font-face { font-family: "Inter"; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
@@ -459,6 +463,31 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* reading progress along the bottom of the sticky header */
+.pf-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+/* the section bar's highlight, gliding between tabs */
+.pf-side ol.has-pill { position: relative; }
+.pf-pill { position: absolute; left: 0; top: 0; border-radius: 99px; background: var(--blue-soft); pointer-events: none; opacity: 0;
+  transition: transform .38s cubic-bezier(.3, .7, .2, 1), width .38s cubic-bezier(.3, .7, .2, 1), opacity .2s ease; }
+.pf-side ol.has-pill a { position: relative; z-index: 1; }
+.pf-side ol.has-pill a[aria-current="true"] { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .pf-pill { transition: none; } }
+/* Share, beside the On time badge */
+.pf-pass-actions { display: flex; align-items: center; gap: 8px; }
+.pf-share { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border: 0; border-radius: 999px; background: var(--bg);
+  color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.pf-share:hover { background: var(--rule); color: var(--ink); }
+.pf-share:focus-visible, .pf-skill:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* skills you can tap: they light up the stops and projects that used them */
+.pf-tags li.pf-skill-li { padding: 0; background: none; }
+.pf-skill { padding: 5px 11px; border: 0; border-radius: 99px; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue), transparent 72%); transition: background .15s, color .15s, box-shadow .15s, scale .12s ease; }
+.pf-skill:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue), transparent 35%); color: var(--ink); }
+.pf-skill-note { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+.pf-skill[aria-pressed="true"] { background: var(--blue); color: #fff; }
+.pf-tags li.pf-hit { background: var(--blue); color: #fff; }
+.pf-leg.pf-found, .pf-card.pf-found { box-shadow: 0 0 0 2px var(--blue), var(--shadow-lg); }
+@media (prefers-reduced-motion: no-preference) { .pf-skill:active, .pf-share:active { scale: .95; } }
 /* press feedback: controls give a little under your finger */
 @media (prefers-reduced-motion: no-preference) {
   .pf-back, .pf-side a, .pf-cta, .pf-copy, .pf-totop, .pf-expand, .pf-contact a { transition: scale .12s ease, color .15s, background .15s; }
@@ -497,7 +526,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
-@media print { .pf-totop-wrap, .pf-toast, .pf-copy, .pf-expand { display: none !important; } }
+@media print { .pf-totop-wrap, .pf-toast, .pf-copy, .pf-expand, .pf-share, .pf-progress { display: none !important; } }
 @media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
 
 /* ---------- framed over the laptop (the cabin running behind it)
@@ -1043,7 +1072,154 @@ body.pf-max .pf-frame { visibility: hidden; }
 		row.appendChild(b);
 		sync();
 	});
-})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all"});
+	const header = root.querySelector(".pf-top");
+	if (header) {
+		const bar = document.createElement("div");
+		bar.className = "pf-progress";
+		bar.setAttribute("aria-hidden", "true");
+		header.appendChild(bar);
+		let raf = 0;
+		const paint = () => {
+			raf = 0;
+			const max = (scroller ? scroller.scrollHeight : document.documentElement.scrollHeight) - viewH();
+			bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, Math.max(0, scrollTop() / max)) : 0) + ")";
+		};
+		(scroller || window).addEventListener("scroll", () => {
+			if (!raf) raf = requestAnimationFrame(paint);
+		}, { passive: true });
+		window.addEventListener("resize", paint);
+		paint();
+	}
+	const ol = side && side.querySelector("ol");
+	if (ol) {
+		const pill = document.createElement("li");
+		pill.className = "pf-pill";
+		pill.setAttribute("aria-hidden", "true");
+		ol.prepend(pill);
+		ol.classList.add("has-pill");
+		const place = () => {
+			const a = ol.querySelector("a[aria-current]");
+			if (!a) {
+				pill.style.opacity = "0";
+				return;
+			}
+			pill.style.opacity = "1";
+			pill.style.width = a.offsetWidth + "px";
+			pill.style.height = a.offsetHeight + "px";
+			pill.style.transform = "translate(" + a.offsetLeft + "px," + a.offsetTop + "px)";
+		};
+		new MutationObserver(place).observe(ol, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["aria-current"]
+		});
+		window.addEventListener("resize", place);
+		pill.style.transition = "none";
+		place();
+		requestAnimationFrame(() => {
+			pill.style.transition = "";
+		});
+	}
+	const passTop = root.querySelector(".pf-pass-top");
+	if (passTop) {
+		const url = location.origin + "/";
+		const share = document.createElement("button");
+		share.type = "button";
+		share.className = "pf-share";
+		share.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M8 10.5V2.2M5 5 8 2l3 3M4.5 7.5H4a1.5 1.5 0 0 0-1.5 1.5v4A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V9A1.5 1.5 0 0 0 12 7.5h-.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>" + T.share + "</span>";
+		const touch = window.matchMedia("(pointer: coarse)").matches;
+		const nav = navigator;
+		if (nav.share || navigator.clipboard && window.isSecureContext) {
+			share.addEventListener("click", () => {
+				if (nav.share && touch) {
+					nav.share({
+						title: T.share_title,
+						url
+					}).catch(() => void 0);
+					return;
+				}
+				if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => say(T.link_copied), () => void 0);
+			});
+			const right = document.createElement("div");
+			right.className = "pf-pass-actions";
+			const chip = passTop.querySelector(".pf-on-time");
+			if (chip) right.appendChild(chip);
+			right.appendChild(share);
+			passTop.appendChild(right);
+		}
+	}
+	const keys = (t) => {
+		const k = [];
+		const low = t.toLowerCase().replace(/\s+/g, " ").trim();
+		const base = low.replace(/\s*\(.*?\)\s*/g, " ").trim();
+		if (base) k.push(base);
+		const inner = /\((.*?)\)/.exec(low);
+		if (inner) inner[1].split(",").forEach((x) => {
+			const v = x.trim();
+			if (v) k.push(v);
+		});
+		return k;
+	};
+	const tagEls = Array.prototype.slice.call(root.querySelectorAll(".pf-leg .pf-tags li, .pf-card .pf-tags li"));
+	const tagKeys = tagEls.map((li) => keys(li.textContent || ""));
+	let active = null;
+	const clear = () => {
+		root.querySelectorAll(".pf-hit").forEach((e) => e.classList.remove("pf-hit"));
+		root.querySelectorAll(".pf-found").forEach((e) => e.classList.remove("pf-found"));
+		if (active) active.setAttribute("aria-pressed", "false");
+		active = null;
+	};
+	let made = 0;
+	root.querySelectorAll(".pf-skills .pf-tags li").forEach((li) => {
+		const name = (li.textContent || "").trim();
+		const mine = keys(name);
+		const hits = [];
+		tagKeys.forEach((k, i) => {
+			if (k.some((x) => mine.indexOf(x) >= 0)) hits.push(i);
+		});
+		if (!hits.length) return;
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "pf-skill";
+		b.textContent = name;
+		b.title = T.skill_hint;
+		b.setAttribute("aria-pressed", "false");
+		li.textContent = "";
+		li.classList.add("pf-skill-li");
+		li.appendChild(b);
+		made++;
+		b.addEventListener("click", () => {
+			const was = active === b;
+			clear();
+			if (was) return;
+			active = b;
+			b.setAttribute("aria-pressed", "true");
+			const holders = [];
+			hits.forEach((i) => {
+				const tag = tagEls[i];
+				tag.classList.add("pf-hit");
+				const h = tag.closest(".pf-leg, .pf-card");
+				if (h && holders.indexOf(h) < 0) holders.push(h);
+			});
+			holders.forEach((h) => {
+				h.classList.add("pf-found");
+				if (h instanceof HTMLDetailsElement) h.open = true;
+			});
+			say((holders.length === 1 ? T.skill_hit : T.skill_hits).replace("{skill}", name).replace("{n}", String(holders.length)));
+			if (holders[0]) holders[0].scrollIntoView({
+				behavior,
+				block: "center"
+			});
+		});
+	});
+	const panel = root.querySelector("#pf-skills .pf-panel");
+	if (made && panel && T.skill_note) {
+		const note = document.createElement("p");
+		note.className = "pf-skill-note";
+		note.textContent = T.skill_note;
+		panel.insertAdjacentElement("beforebegin", note);
+	}
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it."});
 </script>
 </body>
 </html>
