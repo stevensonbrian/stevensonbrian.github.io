@@ -217,7 +217,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-side a:hover { color: var(--ink); }
 .pf-side a[aria-current="true"] { color: var(--blue); background: var(--blue-soft); }
 
-.pf-wrap { max-width: 1040px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 48px) 96px; outline: none; }
+.pf-wrap { max-width: 1040px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 48px) 64px; outline: none; }
 .pf-label { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 /* hero: the boarding pass */
@@ -354,6 +354,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-foot p { margin: 0; font-size: 13px; color: var(--muted); }
 .pf-foot .pf-legal { flex-basis: 100%; font-size: 12px; }
 .pf-foot .pf-legal a { color: inherit; text-underline-offset: 2px; white-space: nowrap; }
+/* phones: less empty space around the footer (the page ends just under the small print) */
+@media (max-width: 860px) { .pf-wrap { padding-bottom: calc(32px + env(safe-area-inset-bottom)); } .pf-foot { margin-top: 44px; } }
 /* the Privacy & site notes page */
 .pf-notes { max-width: 720px; }
 .pf-notes h1 { font-size: 34px; letter-spacing: -.02em; margin: 28px 0 4px; }
