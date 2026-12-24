@@ -959,16 +959,48 @@ body.pf-max .pf-frame { visibility: hidden; }
 		edges();
 	}
 	let current = "";
-	const visible = /* @__PURE__ */ new Set();
-	const io = new IntersectionObserver((entries) => {
-		for (const en of entries) if (en.isIntersecting) visible.add(en.target.id);
-		else visible.delete(en.target.id);
-		let first = "";
-		links.forEach((_a, id) => {
-			if (!first && visible.has(id)) first = id;
+	const writeHash = () => {
+		if (root.hidden) return;
+		const want = current && scrollTop() > viewH() * .35 ? "#" + current.slice(3) : "";
+		if (location.hash === want) return;
+		try {
+			history.replaceState(history.state, "", location.pathname + location.search + want);
+		} catch {}
+	};
+	let hashRaf = 0;
+	(scroller || window).addEventListener("scroll", () => {
+		if (!hashRaf) hashRaf = requestAnimationFrame(() => {
+			hashRaf = 0;
+			writeHash();
 		});
-		if (!first || first === current) return;
+	}, { passive: true });
+	const jump = (first) => {
+		if (location.hash.length < 2) return;
+		const name = CSS.escape(decodeURIComponent(location.hash.slice(1)));
+		const short = root.querySelector("#pf-" + name);
+		const el = short && short.classList.contains("pf-section") ? short : first ? root.querySelector("#" + name) : null;
+		if (el) requestAnimationFrame(() => el.scrollIntoView());
+	};
+	const sections = Array.prototype.slice.call(root.querySelectorAll(".pf-section"));
+	const topBar = root.querySelector(".pf-top");
+	const headRoom = () => {
+		if (topBar && topBar.offsetHeight) (scroller || document.documentElement).style.scrollPaddingTop = Math.round((parseFloat(getComputedStyle(topBar).top) || 0) + topBar.offsetHeight + 12) + "px";
+	};
+	headRoom();
+	window.addEventListener("resize", headRoom);
+	const pick = () => {
+		if (root.hidden) return;
+		const vTop = scroller ? scroller.getBoundingClientRect().top : 0;
+		const probe = (topBar ? topBar.getBoundingClientRect().bottom : vTop) + 48;
+		const max = (scroller ? scroller.scrollHeight : document.documentElement.scrollHeight) - viewH();
+		let first = "";
+		for (const sec of sections) if (sec.getBoundingClientRect().top <= probe) first = sec.id;
+		if (max > 0 && scrollTop() >= max - 2) {
+			for (const sec of sections) if (sec.getBoundingClientRect().top < vTop + viewH() - 120) first = sec.id;
+		}
+		if (first === current) return;
 		current = first;
+		writeHash();
 		links.forEach((a, id) => {
 			if (id === first) a.setAttribute("aria-current", "true");
 			else a.removeAttribute("aria-current");
@@ -981,11 +1013,28 @@ body.pf-max .pf-frame { visibility: hidden; }
 				behavior
 			});
 		}
-	}, {
-		root: scroller,
-		rootMargin: "-15% 0px -55% 0px"
+	};
+	let pickRaf = 0;
+	const schedule = () => {
+		if (!pickRaf) pickRaf = requestAnimationFrame(() => {
+			pickRaf = 0;
+			pick();
+		});
+	};
+	(scroller || window).addEventListener("scroll", schedule, { passive: true });
+	window.addEventListener("resize", schedule);
+	new MutationObserver(() => {
+		headRoom();
+		schedule();
+	}).observe(root, {
+		attributes: true,
+		attributeFilter: ["hidden"]
 	});
-	root.querySelectorAll(".pf-section").forEach((s) => io.observe(s));
+	schedule();
+	if (!scroller) {
+		jump(true);
+		window.addEventListener("hashchange", () => jump());
+	}
 	const toast = document.createElement("div");
 	toast.className = "pf-toast";
 	toast.setAttribute("role", "status");
