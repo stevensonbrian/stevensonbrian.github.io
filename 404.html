@@ -223,6 +223,16 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 /* hero: the boarding pass */
 .pf-pass { position: relative; display: grid; grid-template-columns: 1fr 250px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-lg); overflow: hidden; }
 .pf-pass-main { padding: 34px 40px 32px; min-width: 0; }
+/* top line of the pass: PASSENGER and a flight-status badge */
+.pf-pass-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pf-on-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 9px; border-radius: 999px;
+  background: #e2f4e8; color: #0d6b35; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.pf-on-time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+/* flight details under the route */
+.pf-pass-info { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 20px;
+  margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
+.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; }
+@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -408,6 +418,43 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 }
 @media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-chev::before, .pf-leg { transition: none; transform: none !important; filter: none !important; } }
 
+/* ---------- small app-like touches (see polish.ts) */
+/* the section bar fades at an edge that has more tabs past it */
+.pf-side.fade-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.pf-side.fade-l { -webkit-mask: linear-gradient(90deg, transparent, #000 36px); mask: linear-gradient(90deg, transparent, #000 36px); }
+.pf-side.fade-l.fade-r { -webkit-mask: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* copy-email button */
+.pf-mail { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pf-copy { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; margin: -5px 0; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.pf-copy:hover { background: var(--rule); color: var(--ink); }
+.pf-copy:focus-visible, .pf-totop:focus-visible, .pf-expand:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* the "Email copied" message */
+.pf-toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 30; translate: -50% 12px; opacity: 0; pointer-events: none;
+  padding: 9px 16px; border-radius: 999px; background: #111827; color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+  transition: opacity .2s ease, translate .25s ease; }
+.pf-toast.show { opacity: 1; translate: -50% 0; }
+.portfolio.framed .pf-toast { position: sticky; left: auto; bottom: 20px; display: table; margin: 0 auto; translate: 0 12px; }
+.portfolio.framed .pf-toast.show { translate: 0 0; }
+/* back to top: sticks to the bottom-right of the page while you scroll */
+.pf-totop-wrap { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 20; display: flex; justify-content: flex-end;
+  padding-right: clamp(14px, 3vw, 28px); pointer-events: none; }
+.pf-totop { display: grid; place-items: center; width: 42px; height: 42px; translate: 0 -100%; padding: 0; border: 0; border-radius: 50%;
+  background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(15, 23, 41, .14); cursor: pointer;
+  opacity: 0; scale: .8; transition: opacity .2s ease, scale .2s ease; }
+.pf-totop-wrap.show .pf-totop { opacity: 1; scale: 1; pointer-events: auto; }
+/* expand / collapse every stop in a section */
+.pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* press feedback: controls give a little under your finger */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-back, .pf-side a, .pf-cta, .pf-copy, .pf-totop, .pf-expand, .pf-contact a { transition: scale .12s ease, color .15s, background .15s; }
+  .pf-back:active, .pf-side a:active, .pf-cta:active, .pf-copy:active, .pf-expand:active { scale: .95; }
+  .pf-totop-wrap.show .pf-totop:active { scale: .9; }
+  .pf-leg > summary { transition: scale .12s ease; }
+  .pf-leg > summary:active { scale: .992; }
+}
 @media print {
   html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
   #stage, #loading, .hud, #tooltip, #help, .pf-top, .pf-skip, .pf-note, .pf-pass-stub, .pf-map, .pf-chev { display: none !important; }
@@ -438,6 +485,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
+@media print { .pf-totop-wrap, .pf-toast, .pf-copy, .pf-expand { display: none !important; } }
 @media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
 
 /* ---------- framed over the laptop (the cabin running behind it)

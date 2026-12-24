@@ -235,6 +235,16 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 /* hero: the boarding pass */
 .pf-pass { position: relative; display: grid; grid-template-columns: 1fr 250px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-lg); overflow: hidden; }
 .pf-pass-main { padding: 34px 40px 32px; min-width: 0; }
+/* top line of the pass: PASSENGER and a flight-status badge */
+.pf-pass-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pf-on-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 9px; border-radius: 999px;
+  background: #e2f4e8; color: #0d6b35; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.pf-on-time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+/* flight details under the route */
+.pf-pass-info { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 20px;
+  margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
+.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; }
+@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -420,6 +430,43 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 }
 @media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-chev::before, .pf-leg { transition: none; transform: none !important; filter: none !important; } }
 
+/* ---------- small app-like touches (see polish.ts) */
+/* the section bar fades at an edge that has more tabs past it */
+.pf-side.fade-r { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
+.pf-side.fade-l { -webkit-mask: linear-gradient(90deg, transparent, #000 36px); mask: linear-gradient(90deg, transparent, #000 36px); }
+.pf-side.fade-l.fade-r { -webkit-mask: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* copy-email button */
+.pf-mail { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pf-copy { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; margin: -5px 0; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.pf-copy:hover { background: var(--rule); color: var(--ink); }
+.pf-copy:focus-visible, .pf-totop:focus-visible, .pf-expand:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* the "Email copied" message */
+.pf-toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); z-index: 30; translate: -50% 12px; opacity: 0; pointer-events: none;
+  padding: 9px 16px; border-radius: 999px; background: #111827; color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+  transition: opacity .2s ease, translate .25s ease; }
+.pf-toast.show { opacity: 1; translate: -50% 0; }
+.portfolio.framed .pf-toast { position: sticky; left: auto; bottom: 20px; display: table; margin: 0 auto; translate: 0 12px; }
+.portfolio.framed .pf-toast.show { translate: 0 0; }
+/* back to top: sticks to the bottom-right of the page while you scroll */
+.pf-totop-wrap { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 20; display: flex; justify-content: flex-end;
+  padding-right: clamp(14px, 3vw, 28px); pointer-events: none; }
+.pf-totop { display: grid; place-items: center; width: 42px; height: 42px; translate: 0 -100%; padding: 0; border: 0; border-radius: 50%;
+  background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(15, 23, 41, .14); cursor: pointer;
+  opacity: 0; scale: .8; transition: opacity .2s ease, scale .2s ease; }
+.pf-totop-wrap.show .pf-totop { opacity: 1; scale: 1; pointer-events: auto; }
+/* expand / collapse every stop in a section */
+.pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* press feedback: controls give a little under your finger */
+@media (prefers-reduced-motion: no-preference) {
+  .pf-back, .pf-side a, .pf-cta, .pf-copy, .pf-totop, .pf-expand, .pf-contact a { transition: scale .12s ease, color .15s, background .15s; }
+  .pf-back:active, .pf-side a:active, .pf-cta:active, .pf-copy:active, .pf-expand:active { scale: .95; }
+  .pf-totop-wrap.show .pf-totop:active { scale: .9; }
+  .pf-leg > summary { transition: scale .12s ease; }
+  .pf-leg > summary:active { scale: .992; }
+}
 @media print {
   html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
   #stage, #loading, .hud, #tooltip, #help, .pf-top, .pf-skip, .pf-note, .pf-pass-stub, .pf-map, .pf-chev { display: none !important; }
@@ -450,6 +497,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
+@media print { .pf-totop-wrap, .pf-toast, .pf-copy, .pf-expand { display: none !important; } }
 @media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
 
 /* ---------- framed over the laptop (the cabin running behind it)
@@ -562,7 +610,7 @@ body.pf-max .pf-frame { visibility: hidden; }
       <div class="pf-hero">
         <div class="pf-pass">
           <div class="pf-pass-main">
-            <p class="pf-label">Passenger</p>
+            <div class="pf-pass-top"><p class="pf-label">Passenger</p><span class="pf-on-time">On time</span></div>
             <h1 id="pf-name">Brian Stevenson</h1>
             <p class="pf-headline">Electrical &amp; Computer Engineering @ Rice University</p>
             <p class="pf-subheadline">Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company</p>
@@ -573,6 +621,7 @@ body.pf-max .pf-frame { visibility: hidden; }
               <div class="pf-route-line"><i class="pf-plane"></i></div>
               <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
             </div>
+            <dl class="pf-pass-info"><div><dt class="pf-label">Flight</dt><dd>2029</dd></div><div><dt class="pf-label">Boards</dt><dd>11:05 PM</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div><dt class="pf-label">Class</dt><dd>Premium Economy</dd></div></dl>
           </div>
           <div class="pf-pass-stub" aria-hidden="true">
             <div><span class="pf-label">Seat</span><b>10A</b></div>
@@ -859,6 +908,142 @@ body.pf-max .pf-frame { visibility: hidden; }
 		});
 	});
 })(document.getElementById('portfolio'), null);
+(function setupPolish(root, scroller, T) {
+	const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+	const scrollTop = () => scroller ? scroller.scrollTop : window.scrollY;
+	const viewH = () => scroller ? scroller.clientHeight : window.innerHeight;
+	document.addEventListener("touchstart", () => void 0, { passive: true });
+	const side = root.querySelector(".pf-side");
+	const links = /* @__PURE__ */ new Map();
+	root.querySelectorAll(".pf-side a[data-section]").forEach((a) => links.set("pf-" + a.dataset.section, a));
+	const edges = () => {
+		if (!side) return;
+		const scrollable = side.scrollWidth > side.clientWidth + 2;
+		side.classList.toggle("fade-l", scrollable && side.scrollLeft > 4);
+		side.classList.toggle("fade-r", scrollable && side.scrollLeft < side.scrollWidth - side.clientWidth - 4);
+	};
+	if (side) {
+		side.addEventListener("scroll", edges, { passive: true });
+		window.addEventListener("resize", edges);
+		edges();
+	}
+	let current = "";
+	const visible = /* @__PURE__ */ new Set();
+	const io = new IntersectionObserver((entries) => {
+		for (const en of entries) if (en.isIntersecting) visible.add(en.target.id);
+		else visible.delete(en.target.id);
+		let first = "";
+		links.forEach((_a, id) => {
+			if (!first && visible.has(id)) first = id;
+		});
+		if (!first || first === current) return;
+		current = first;
+		links.forEach((a, id) => {
+			if (id === first) a.setAttribute("aria-current", "true");
+			else a.removeAttribute("aria-current");
+		});
+		const a = links.get(first);
+		if (side && a && side.scrollWidth > side.clientWidth + 2) {
+			const target = a.offsetLeft - (side.clientWidth - a.offsetWidth) / 2;
+			side.scrollTo({
+				left: Math.max(0, target),
+				behavior
+			});
+		}
+	}, {
+		root: scroller,
+		rootMargin: "-15% 0px -55% 0px"
+	});
+	root.querySelectorAll(".pf-section").forEach((s) => io.observe(s));
+	const toast = document.createElement("div");
+	toast.className = "pf-toast";
+	toast.setAttribute("role", "status");
+	root.appendChild(toast);
+	let toastTimer = 0;
+	const say = (msg) => {
+		toast.textContent = msg;
+		toast.classList.add("show");
+		clearTimeout(toastTimer);
+		toastTimer = window.setTimeout(() => toast.classList.remove("show"), 1800);
+	};
+	if (navigator.clipboard && window.isSecureContext) root.querySelectorAll(".pf-contact a[href^=\"mailto:\"]").forEach((a) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "pf-copy";
+		b.setAttribute("aria-label", T.copy_email);
+		b.title = T.copy_email;
+		b.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" aria-hidden=\"true\"><rect x=\"5.5\" y=\"5.5\" width=\"8\" height=\"8.5\" rx=\"1.8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><path d=\"M3.5 10.5h-.2A1.8 1.8 0 0 1 1.5 8.7V3.3c0-1 .8-1.8 1.8-1.8h5.4c1 0 1.8.8 1.8 1.8v.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></svg>";
+		b.addEventListener("click", () => {
+			navigator.clipboard.writeText(a.textContent || a.href.replace(/^mailto:/, "")).then(() => say(T.copied), () => void 0);
+		});
+		const cell = document.createElement("div");
+		cell.className = "pf-mail";
+		a.insertAdjacentElement("beforebegin", cell);
+		cell.append(a, b);
+	});
+	const topWrap = document.createElement("div");
+	topWrap.className = "pf-totop-wrap";
+	const topBtn = document.createElement("button");
+	topBtn.type = "button";
+	topBtn.className = "pf-totop";
+	topBtn.setAttribute("aria-label", T.back_to_top);
+	topBtn.title = T.back_to_top;
+	topBtn.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M8 13V3.5M3.5 8 8 3.5 12.5 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+	topBtn.tabIndex = -1;
+	topBtn.addEventListener("click", () => {
+		(scroller || window).scrollTo({
+			top: 0,
+			behavior
+		});
+		const h = root.querySelector("#pf-name");
+		if (h) {
+			if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+			h.focus({ preventScroll: true });
+		}
+	});
+	topWrap.appendChild(topBtn);
+	root.appendChild(topWrap);
+	let shown = false;
+	const onScroll = () => {
+		const show = scrollTop() > viewH() * 1.6;
+		if (show === shown) return;
+		shown = show;
+		topWrap.classList.toggle("show", show);
+		topBtn.tabIndex = show ? 0 : -1;
+	};
+	(scroller || window).addEventListener("scroll", onScroll, { passive: true });
+	onScroll();
+	root.querySelectorAll(".pf-section").forEach((sec) => {
+		const legs = Array.prototype.slice.call(sec.querySelectorAll("details.pf-leg"));
+		const head = sec.querySelector(".pf-section-head");
+		if (legs.length < 2 || !head) return;
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = "pf-expand";
+		const sync = () => {
+			const all = legs.every((d) => d.open);
+			b.textContent = all ? T.collapse_all : T.expand_all;
+			b.setAttribute("aria-expanded", String(all));
+		};
+		b.addEventListener("click", () => {
+			const open = !legs.every((d) => d.open);
+			legs.forEach((d) => {
+				d.open = open;
+			});
+			sync();
+		});
+		legs.forEach((d) => d.addEventListener("toggle", sync));
+		const h2 = head.querySelector("h2");
+		const row = document.createElement("div");
+		row.className = "pf-head-row";
+		if (h2) {
+			head.insertBefore(row, h2);
+			row.appendChild(h2);
+		} else head.prepend(row);
+		row.appendChild(b);
+		sync();
+	});
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all"});
 </script>
 </body>
 </html>
