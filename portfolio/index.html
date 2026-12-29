@@ -20,6 +20,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cstyle%3Epath%7Bfill:%23000%7D@media (prefers-color-scheme:dark)%7Bpath%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.webmanifest" />
+<script data-goatcounter="https://stevensonbrian.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <meta name="apple-mobile-web-app-title" content="Brian Stevenson" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -245,10 +246,10 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   background: #e2f4e8; color: #0d6b35; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .pf-on-time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
 /* flight details under the route */
-.pf-pass-info { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 20px;
+.pf-pass-info { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 14px 20px;
   margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
-.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; }
-@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } }
+.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
+@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } .pf-pass-info > div:first-child { grid-column: span 2; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -279,11 +280,44 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-map-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 8px; }
 .pf-map-key .k-arr { background: var(--ink); } .pf-map-key .k-now { background: var(--now); } .pf-map-key .k-sch { border: 2px solid var(--ink); width: 7px; height: 7px; }
 /* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
-.pf-map-scroll { overflow-x: auto; scrollbar-width: thin; margin: 0 -8px; padding: 0 8px 6px;
-  -webkit-mask: linear-gradient(90deg, transparent 0, transparent 14px, #000 64px); mask: linear-gradient(90deg, transparent 0, transparent 14px, #000 64px); }
-/* narrow screens: a label cut off at the left edge fades out completely (more stops are a scroll away) */
-@media (max-width: 600px) { .pf-map-scroll { -webkit-mask: linear-gradient(90deg, transparent 0, transparent 30px, #000 120px); mask: linear-gradient(90deg, transparent 0, transparent 30px, #000 120px); } }
-.pf-map svg { display: block; width: 100%; min-width: 760px; height: auto; overflow: visible; }
+/* the route as a flight log: one bar per stop on a shared time axis */
+.pf-tl { --nw: 168px; --gap: 14px; }
+.pf-tl-chart { position: relative; margin-top: 14px; padding: 22px 0 24px; }
+.pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 6px; pointer-events: none; }
+.pf-tl-year, .pf-tl-today { position: absolute; top: 0; bottom: 0; left: var(--l); border-left: 1px solid var(--rule); }
+.pf-tl-year b, .pf-tl-today b { position: absolute; top: 0; left: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.pf-tl-today { border-left: 1.5px dashed var(--now); }
+.pf-tl-today b { color: var(--now); top: auto; bottom: 2px; left: auto; right: 5px; }
+.pf-tl-year.first { border-left-color: transparent; }
+.pf-tl-year.first b { left: 0; }
+.pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
+.pf-tl-group { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.pf-tl-group:first-child { margin-top: 4px; }
+.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 30px; padding: 0 6px 0 0;
+  border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
+.pf-tl-row:hover { background: var(--bg); }
+.pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
+.pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.pf-tl-track { position: relative; height: 12px; }
+.pf-tl-bar { position: absolute; top: 1px; height: 10px; left: var(--l); width: var(--w); min-width: 6px; border-radius: 4px; background: var(--ink); }
+.pf-st-now .pf-tl-bar { background: var(--now); }
+.pf-st-scheduled .pf-tl-bar { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--ink); background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(15, 23, 41, .12) 5px 7px); }
+.pf-tl-bar.more { border-radius: 4px 0 0 4px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
+/* the dates appear over a bar while you point at (or focus) its row */
+.pf-tl-bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 7px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0; transform: translateY(3px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.pf-tl-bar.tip-r::after { left: auto; right: 0; }
+.pf-tl-row:hover .pf-tl-bar::after, .pf-tl-row:focus-visible .pf-tl-bar::after { opacity: 1; transform: none; }
+.pf-tl-bar.more::after { right: 30px; }
+@media (hover: none) { .pf-tl-bar::after { display: none; } }
+@media (max-width: 600px) {
+  .pf-tl { --nw: 96px; --gap: 10px; }
+  .pf-tl-name { font-size: 12.5px; padding-left: 2px; }
+  .pf-tl-name small { display: none; }
+  .pf-tl-year b { font-size: 10.5px; left: 3px; }
+  .pf-tl-today b { font-size: 10.5px; }
+}
 .pf-path { fill: none; stroke: #9aa3b2; stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
 .pf-stop { cursor: pointer; text-decoration: none; }
 .pf-stop circle { fill: var(--ink); stroke: var(--card); stroke-width: 3; transition: r .15s; }
@@ -432,7 +466,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-panel { padding: 20px; }
   .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-chev::before, .pf-leg { transition: none; transform: none !important; filter: none !important; } }
+/* reduced motion: nothing slides or fades, but the arrow still points the right way */
+@media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-leg { transition: none; transform: none !important; filter: none !important; } .pf-chev::before { transition: none; } }
 
 /* ---------- small app-like touches (see polish.ts) */
 /* the section bar fades at an edge that has more tabs past it */
@@ -463,6 +498,37 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* what I'm looking for next, on the boarding pass */
+.pf-seeking { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--blue-soft); color: var(--ink-2); font-size: 14.5px; line-height: 1.5; max-width: 62ch; }
+/* "Poster" on a closed stop that has one */
+.pf-badge-poster { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
+/* projects: stops without a city code */
+.pf-proj summary, .pf-proj .pf-leg-head { grid-template-columns: minmax(0, 1fr) auto 22px; }
+.pf-proj .pf-leg-body { padding-left: 24px; }
+@media (max-width: 600px) {
+  .pf-proj summary, .pf-proj .pf-leg-head { grid-template-columns: minmax(0, 1fr) 22px; }
+  .pf-proj .pf-when-col { grid-column: 1; }
+  .pf-proj .pf-chev, .pf-proj .pf-chev-space { grid-column: 2; }
+  .pf-proj .pf-leg-body { padding-left: 16px; }
+  .pf-seeking { font-size: 14px; padding: 9px 12px; }
+}
+/* Education: labelled facts and courses by term */
+.pf-facts { display: grid; gap: 0; margin: 0 0 4px; }
+.pf-facts > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.pf-facts > div:last-child { border-bottom: 0; }
+.pf-facts dt { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.pf-facts dd { margin: 0; color: var(--ink-2); }
+.pf-courses { margin-top: 14px; }
+.pf-courses h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.pf-term + .pf-term { margin-top: 12px; }
+.pf-term-name { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--sched-soft); color: var(--sched); font-size: 11.5px; font-weight: 600; }
+.pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
+/* the Rice row of the route chart says when it lands */
+.pf-tl-land { position: absolute; right: 0; bottom: calc(100% + 1px); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--now); white-space: nowrap; }
+@media (max-width: 600px) { .pf-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+@media print { .pf-term li { border: 0; padding: 0 8px 0 0; } }
 /* a research poster inside its stop: a preview that opens the PDF */
 .pf-poster { margin: 14px 0 0; max-width: 420px; }
 .pf-poster img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 41, .06); }
@@ -524,13 +590,13 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 @media (prefers-reduced-motion: no-preference) {
   .pf-motion .rv { transition: opacity .7s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), transform .8s cubic-bezier(.2, .7, .2, 1) var(--rv-d, 0ms), translate .25s ease, box-shadow .25s ease; }
   .pf-motion .rv:not(.in) { opacity: 0; transform: translateY(16px); }
-  /* the route draws left to right, then each stop lands in order */
-  .pf-motion .pf-map .pf-path { clip-path: inset(0 100% 0 0); transition: clip-path 1.8s cubic-bezier(.45, .05, .25, 1) .25s; }
-  .pf-motion .pf-map.in .pf-path { clip-path: inset(0 0 0 0); }
-  .pf-motion .pf-stop { transform-box: fill-box; transform-origin: 50% 50%; }
-  .pf-motion .pf-map .pf-stop { opacity: 0; transform: translateY(6px); transition: opacity .45s ease calc(.35s + var(--i, 0) * .17s), transform .55s cubic-bezier(.2, .9, .3, 1.3) calc(.35s + var(--i, 0) * .17s); }
-  .pf-motion .pf-map.in .pf-stop { opacity: 1; transform: none; }
-  .pf-motion .pf-map.in .pf-pulse { transform-box: fill-box; transform-origin: 50% 50%; animation: pf-pulse 2.6s ease-out 2.4s infinite; }
+  /* the flight log: each bar flies out from its start, one row after another */
+  .pf-motion .pf-tl .pf-tl-bar { transform: scaleX(0); transform-origin: 0 50%; transition: transform .7s cubic-bezier(.3, .7, .2, 1) calc(.2s + var(--i, 0) * .07s); }
+  .pf-motion .pf-tl.in .pf-tl-bar { transform: none; }
+  .pf-motion .pf-tl .pf-tl-today { opacity: 0; transition: opacity .5s ease 1.2s; }
+  .pf-motion .pf-tl.in .pf-tl-today { opacity: 1; }
+  .pf-motion .pf-tl.in .pf-st-now .pf-tl-bar { animation: pf-glow 2.8s ease-out 2s infinite; }
+  @keyframes pf-glow { 0% { box-shadow: 0 0 0 0 rgba(242, 98, 46, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(242, 98, 46, 0); } }
   @keyframes pf-pulse { 0% { opacity: .55; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.3); } }
   /* gentle lift on hover */
   .pf-motion .pf-card.in:hover, .pf-motion .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
@@ -654,6 +720,7 @@ body.pf-max .pf-frame { visibility: hidden; }
             <h1 id="pf-name">Brian Stevenson</h1>
             <p class="pf-headline">Electrical &amp; Computer Engineering @ Rice University</p>
             <p class="pf-subheadline">Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company</p>
+            <p class="pf-seeking">Seeking 2027–2028 internship and co-op opportunities across electrical and computer engineering, with particular interests in digital hardware, FPGA/ASIC design, and embedded systems.</p>
             <div class="pf-route" role="img" aria-label="Phoenix to Manila via Los Angeles, seat 10A">
               <div><span class="pf-label">From</span><b>PHX</b><span>Phoenix</span></div>
               <div class="pf-route-line"><i class="pf-plane"></i></div>
@@ -661,71 +728,66 @@ body.pf-max .pf-frame { visibility: hidden; }
               <div class="pf-route-line"><i class="pf-plane"></i></div>
               <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
             </div>
-            <dl class="pf-pass-info"><div><dt class="pf-label">Flight</dt><dd>2029</dd></div><div><dt class="pf-label">Boards</dt><dd>5:05 PM</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div><dt class="pf-label">Class</dt><dd>Premium Economy</dd></div></dl>
+            <dl class="pf-pass-info"><div><dt class="pf-label">Date</dt><dd>05 MAY 2029</dd></div><div><dt class="pf-label">Flight</dt><dd>0x7ED</dd></div><div><dt class="pf-label">Boards</dt><dd class="pf-countdown" data-countdown="2029-05-05 17:05" data-time="5:05 PM">5:05 PM</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div><dt class="pf-label">Class</dt><dd>Premium Economy</dd></div></dl>
           </div>
           <div class="pf-pass-stub" aria-hidden="true">
             <div><span class="pf-label">Seat</span><b>10A</b></div>
-            <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Aug 2025 – May 2029</span></div>
+            <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Arrives 05 MAY 2029</span></div>
             <span class="pf-code2d"></span>
           </div>
         </div>
         
         
-    <figure class="pf-map">
+    <figure class="pf-map pf-tl">
       <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><i class="k-arr"></i>Departed <i class="k-now"></i>Now boarding <i class="k-sch"></i>Scheduled</span></figcaption>
-      <div class="pf-map-scroll"><svg viewBox="0 0 1000 200" style="min-width:1120px" role="group" aria-label="Every stop so far, in date order">
-        <path class="pf-path" d="M72,126 Q119.6,26 167.1,70 Q214.7,26 262.2,126 Q309.8,26 357.3,70 Q404.9,26 452.4,126 Q500.0,26 547.6,70 Q595.1,26 642.7,126 Q690.2,26 737.8,70 Q785.3,26 832.9,126 Q880.4,26 928.0,70"/>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024">
-        <circle cx="72.0" cy="126" r="6.5"/>
-        <text class="pf-stop-code" x="72.0" y="155">TUS</text>
-        <text class="pf-stop-org" x="72.0" y="171">UArizona KEYS · 2024</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025">
-        <circle cx="167.1" cy="70" r="6.5"/>
-        <text class="pf-stop-code" x="167.1" y="53">SCF</text>
-        <text class="pf-stop-org" x="167.1" y="37">Kohl’s · 2024</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025">
-        <circle cx="262.2" cy="126" r="6.5"/>
-        <text class="pf-stop-code" x="262.2" y="155">PHX</text>
-        <text class="pf-stop-org" x="262.2" y="171">Whole Foods · 2025</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025">
-        <circle cx="357.3" cy="70" r="6.5"/>
-        <text class="pf-stop-code" x="357.3" y="53">SCF</text>
-        <text class="pf-stop-org" x="357.3" y="37">BYLT · 2025</text>
-      </a>
-      <a class="pf-stop pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029">
-        <circle class="pf-pulse" cx="452.4" cy="126" r="8"/><circle cx="452.4" cy="126" r="8"/>
-        <text class="pf-stop-code" x="452.4" y="155">HOU</text>
-        <text class="pf-stop-org" x="452.4" y="171">Rice University · 2025</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026">
-        <circle cx="547.6" cy="70" r="6.5"/>
-        <text class="pf-stop-code" x="547.6" y="53">HOU</text>
-        <text class="pf-stop-org" x="547.6" y="37">Everitt Lab · 2026</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026">
-        <circle cx="642.7" cy="126" r="6.5"/>
-        <text class="pf-stop-code" x="642.7" y="155">—</text>
-        <text class="pf-stop-org" x="642.7" y="171">Data Mine · 2026</text>
-      </a>
-      <a class="pf-stop pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026">
-        <circle cx="737.8" cy="70" r="6.5"/>
-        <text class="pf-stop-code" x="737.8" y="53">SCF</text>
-        <text class="pf-stop-org" x="737.8" y="37">Nordstrom · 2026</text>
-      </a>
-      <a class="pf-stop pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present">
-        <circle class="pf-pulse" cx="832.9" cy="126" r="8"/><circle cx="832.9" cy="126" r="8"/>
-        <text class="pf-stop-code" x="832.9" y="155">HOU</text>
-        <text class="pf-stop-org" x="832.9" y="171">RISE Lab · 2026</text>
-      </a>
-      <a class="pf-stop pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027">
-        <circle cx="928.0" cy="70" r="6.5"/>
-        <text class="pf-stop-code" x="928.0" y="53">TBA</text>
-        <text class="pf-stop-org" x="928.0" y="37">Iridium · 2027</text>
-      </a>
-      </svg></div>
+      <div class="pf-tl-chart">
+        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year first" style="--l:0%"><b>2024</b></span><span class="pf-tl-year" style="--l:20.93%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%"><b>2026</b></span><span class="pf-tl-year" style="--l:76.74%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.59%"><b>Today</b></span></div>
+        <ol class="pf-tl-rows">
+        <li class="pf-tl-group" aria-hidden="true">Experience</li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025, Departed" style="--i:0">
+          <span class="pf-tl-name">Kohl’s<small>SCF</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:13.95%;--w:9.30%" data-tip="Stockroom Operations Associate · Oct 2024 – Jan 2025"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025, Departed" style="--i:1">
+          <span class="pf-tl-name">Whole Foods<small>PHX</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:20.93%;--w:16.28%" data-tip="In-Store Shopper · Jan 2025 – Jul 2025"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025, Departed" style="--i:2">
+          <span class="pf-tl-name">BYLT<small>SCF</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:30.23%;--w:9.30%" data-tip="Stock and Sales Associate · May 2025 – Aug 2025"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026, Departed" style="--i:3">
+          <span class="pf-tl-name">Nordstrom<small>SCF</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:58.14%;--w:9.30%" data-tip="Logistics Processor · May 2026 – Aug 2026"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027, Scheduled" style="--i:4">
+          <span class="pf-tl-name">Iridium<small>PHX</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:88.37%;--w:9.30%" data-tip="Software Engineer Intern (incoming) · Summer 2027"></span></span>
+        </a></li>
+        <li class="pf-tl-group" aria-hidden="true">Research</li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024, Departed" style="--i:5">
+          <span class="pf-tl-name">UArizona KEYS<small>TUS</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:2.33%;--w:6.98%" data-tip="Optical Science Research Intern · May 2024 – Jul 2024"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026, Departed" style="--i:6">
+          <span class="pf-tl-name">Everitt Lab<small>HOU</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Undergraduate Researcher · Jan 2026 – May 2026"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026, Departed" style="--i:7">
+          <span class="pf-tl-name">Data Mine</span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Machine Learning Researcher · Jan 2026 – May 2026"></span></span>
+        </a></li>
+        <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present, Now boarding" style="--i:8">
+          <span class="pf-tl-name">RISE Lab<small>HOU</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:67.44%;--w:9.30%" data-tip="Undergraduate Researcher · Sep 2026 – Present"></span></span>
+        </a></li>
+        <li class="pf-tl-group" aria-hidden="true">Education</li>
+        <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029, Now boarding" style="--i:9">
+          <span class="pf-tl-name">Rice University<small>HOU</small></span>
+          <span class="pf-tl-track"><span class="pf-tl-land">05 MAY 2029 →</span><span class="pf-tl-bar more" style="--l:37.21%;--w:62.79%" data-tip="B.S. Electrical and Computer Engineering · Aug 2025 – May 2029 · Arrives 05 MAY 2029"></span></span>
+        </a></li>
+        </ol>
+      </div>
     </figure>
       </div>
       
@@ -739,7 +801,7 @@ body.pf-max .pf-frame { visibility: hidden; }
     <section class="pf-section" id="pf-experience" aria-labelledby="pf-h-experience">
       <div class="pf-section-head"><h2 id="pf-h-experience">Experience</h2><p>Most recent first. Open a stop for details.</p></div>
       <div class="pf-legs"><details class="pf-leg" id="pf-e-iridium-a-rocket-lab-company"><summary>
-      <span class="pf-code"><b>TBA</b><span>Location TBA</span></span>
+      <span class="pf-code"><b>PHX</b><span>Phoenix Area, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Software Engineer Intern</span><span class="pf-org">Iridium, a Rocket Lab Company</span></span>
       <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg" id="pf-e-nordstrom"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
@@ -767,45 +829,25 @@ body.pf-max .pf-frame { visibility: hidden; }
       <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Operated and calibrated one of only three frequency-domain terahertz (THz) ellipsometers worldwide, conducting nondestructive characterization of advanced materials and metamaterials in collaboration with Duke University researchers.</li><li>Authored a technical standard operating procedure (SOP) covering instrument configuration, optical alignment, source power optimization, hardware troubleshooting, and WVASE data acquisition to standardize experimental workflows.</li><li>Processed Brewster-angle, ellipsometric (Ψ/Δ), Mueller matrix, and transmission measurements using Python analysis scripts and Matplotlib visualizations to characterize material optical properties.</li></ul><ul class="pf-tags" aria-label="Tools"><li>THz Ellipsometry</li><li>Test &amp; Measurement</li><li>Hardware Troubleshooting</li><li>Instrument Calibration</li><li>Data Acquisition</li><li>Optical Alignment</li><li>Nondestructive Materials Characterization</li><li>Spectroscopy</li><li>Python</li><li>Technical Documentation</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-space-force-space-systems-command-da"><summary>
       <span class="pf-code"><b>—</b><span>Remote</span></span>
       <span class="pf-what"><span class="pf-role">Machine Learning Researcher</span><span class="pf-org">U.S. Space Force - Space Systems Command (Data Mine of the Rockies)</span></span>
-      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><figure class="pf-poster"><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener"><img src="../posters/ussf-ssc-context-aware-anomaly-detection.jpg" alt="Research poster: Context-Aware Anomaly Detection" loading="lazy" decoding="async"></a>
+      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><figure class="pf-poster"><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener"><img src="../posters/ussf-ssc-context-aware-anomaly-detection.jpg" alt="Research poster: Context-Aware Anomaly Detection" loading="lazy" decoding="async"></a>
     <figcaption><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener">View poster (PDF)</a></figcaption></figure><ul class="pf-tags" aria-label="Tools"><li>Machine Learning</li><li>Python</li><li>PyTorch</li><li>Computer Vision</li><li>YOLOv8</li><li>Neural Networks</li><li>Multimodal Data Fusion</li><li>Anomaly Detection</li><li>Model Evaluation</li><li>High-Performance Computing</li></ul></div></details><details class="pf-leg" id="pf-e-university-of-arizona-keys-research-inte"><summary>
       <span class="pf-code"><b>TUS</b><span>Tucson, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Optical Science Research Intern</span><span class="pf-org">University of Arizona - KEYS Research Internship</span></span>
-      <span class="pf-when-col"><span class="pf-when">May 2024 – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><figure class="pf-poster"><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener"><img src="../posters/keys-moire-superlattices.jpg" alt="Research poster: Design, Fabrication, and Optical Characterization of Semiconductor Moiré Superlattices" loading="lazy" decoding="async"></a>
+      <span class="pf-when-col"><span class="pf-when">May 2024 – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><figure class="pf-poster"><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener"><img src="../posters/keys-moire-superlattices.jpg" alt="Research poster: Design, Fabrication, and Optical Characterization of Semiconductor Moiré Superlattices" loading="lazy" decoding="async"></a>
     <figcaption><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener">View poster (PDF)</a></figcaption></figure><ul class="pf-tags" aria-label="Tools"><li>Semiconductor Fabrication</li><li>Nanofabrication</li><li>Semiconductor Characterization</li><li>Two-Dimensional Materials</li><li>Mechanical Exfoliation</li><li>Heterostructure Assembly</li><li>Photoluminescence Spectroscopy</li><li>Optical Microscopy</li><li>Python</li><li>Matplotlib</li></ul></div></details></div>
       
     </section>
     <section class="pf-section" id="pf-projects" aria-labelledby="pf-h-projects">
       <div class="pf-section-head"><h2 id="pf-h-projects">Projects</h2></div>
-      <div class="pf-cards">
-    <article class="pf-card" id="pf-e-two-stage-active-filter">
-      <div class="pf-card-top"><h3>Two-Stage Active Filter</h3><span class="pf-when">Fall 2026</span></div>
-      
-      <ul class="pf-points"><li>Designed and prototyped a two-stage active band-pass filter using an MCP6002 dual operational amplifier, incorporating high-pass and low-pass filtering with an overall theoretical midband gain of 10.32 V/V.</li><li>Simulated the circuit in LTspice using AC sweep analysis from 1 Hz to 1 MHz to characterize frequency response, voltage gain, and cutoff frequencies.</li><li>Evaluated circuit performance through laboratory measurements and comparison with theoretical and simulated results, documenting the methodology and analysis in a LaTeX technical report.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Analog circuit design</li><li>Operational amplifiers</li><li>Active filters</li><li>Circuit analysis</li><li>LTspice</li><li>Frequency response analysis</li><li>Circuit prototyping</li><li>Oscilloscopes</li><li>Experimental testing</li><li>LaTeX</li></ul>
-      
-      
-    </article>
-    <article class="pf-card" id="pf-e-pwm-led-dimmer-pcb">
-      <div class="pf-card-top"><h3>PWM LED Dimmer PCB</h3><span class="pf-when">Fall 2026</span></div>
-      
-      <ul class="pf-points"><li>Designed and routed the PCB layout for a 555 timer-based PWM LED dimmer in KiCad with adjustable duty-cycle control and power-entry protection, then hand-soldered the components.</li><li>Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying the PCB schematic and layout.</li></ul><ul class="pf-tags" aria-label="Tools"><li>KiCad</li><li>PCB design</li><li>PCB layout</li><li>Schematic capture</li><li>Analog electronics</li><li>Pulse-width modulation (PWM)</li><li>Electrical rule checking (ERC)</li><li>Design rule checking (DRC)</li><li>Hand soldering</li><li>Hardware prototyping</li></ul>
-      
-      
-    </article>
-    <article class="pf-card" id="pf-e-embedded-game-controller">
-      <div class="pf-card-top"><h3>Embedded Game Controller</h3><span class="pf-when">Spring 2026</span></div>
-      
-      <ul class="pf-points"><li>Designed and breadboarded a game controller using a TI MSPM0 MCU, integrating an analog joystick, push buttons, and LEDs.</li><li>Programmed the MCU in C to read analog joystick position (ADC) and digital button states (GPIO), transmitting live input over structured UART messages to a Python-based keymapper for real-time gameplay control.</li><li>Used MCU interrupt functionality to wake the controller on button input and disable LEDs after 10 seconds of inactivity.</li><li>Built software-PWM lighting effects (brightness, blinking, RGB transitions) using duty-cycled delays to visualize joystick position.</li></ul><ul class="pf-tags" aria-label="Tools"><li>C</li><li>Python</li><li>Code Composer Studio</li><li>TI MSPM0 MCU</li><li>GPIO</li><li>Analog-to-digital conversion (ADC)</li><li>UART communication</li><li>Pulse-width modulation (PWM)</li><li>Interrupt handling</li><li>Hardware-software integration</li></ul>
-      
-      
-    </article>
-    <article class="pf-card" id="pf-e-interactive-3d-portfolio">
-      <div class="pf-card-top"><h3>Interactive 3D Portfolio</h3><span class="pf-when">2026</span></div>
-      <p>This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline.</p>
-      <ul class="pf-tags" aria-label="Tools"><li>TypeScript</li><li>Three.js</li><li>GLSL</li><li>WebGL2</li></ul>
-      
-      
-    </article></div>
+      <div class="pf-legs"><details class="pf-leg pf-proj" id="pf-e-two-stage-active-filter"><summary>
+      <span class="pf-what"><span class="pf-role">Two-Stage Active Filter</span><span class="pf-org">Analog circuit design · Operational amplifiers · Active filters</span></span>
+      <span class="pf-when-col"><span class="pf-when">Fall 2026</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Designed and prototyped a two-stage active band-pass filter using an MCP6002 dual operational amplifier, incorporating high-pass and low-pass filtering with an overall theoretical midband gain of 10.32 V/V.</li><li>Simulated the circuit in LTspice using AC sweep analysis from 1 Hz to 1 MHz to characterize frequency response, voltage gain, and cutoff frequencies.</li><li>Evaluated circuit performance through laboratory measurements and comparison with theoretical and simulated results, documenting the methodology and analysis in a LaTeX technical report.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Analog circuit design</li><li>Operational amplifiers</li><li>Active filters</li><li>Circuit analysis</li><li>LTspice</li><li>Frequency response analysis</li><li>Circuit prototyping</li><li>Oscilloscopes</li><li>Experimental testing</li><li>LaTeX</li></ul></div></details><details class="pf-leg pf-proj" id="pf-e-pwm-led-dimmer-pcb"><summary>
+      <span class="pf-what"><span class="pf-role">PWM LED Dimmer PCB</span><span class="pf-org">KiCad · PCB design · PCB layout</span></span>
+      <span class="pf-when-col"><span class="pf-when">Fall 2026</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Designed and routed the PCB layout for a 555 timer-based PWM LED dimmer in KiCad with adjustable duty-cycle control and power-entry protection, then hand-soldered the components.</li><li>Completed KiCad electrical and design rule checks (ERC/DRC) with zero violations, verifying the PCB schematic and layout.</li></ul><ul class="pf-tags" aria-label="Tools"><li>KiCad</li><li>PCB design</li><li>PCB layout</li><li>Schematic capture</li><li>Analog electronics</li><li>Pulse-width modulation (PWM)</li><li>Electrical rule checking (ERC)</li><li>Design rule checking (DRC)</li><li>Hand soldering</li><li>Hardware prototyping</li></ul></div></details><details class="pf-leg pf-proj" id="pf-e-embedded-game-controller"><summary>
+      <span class="pf-what"><span class="pf-role">Embedded Game Controller</span><span class="pf-org">C · Python · Code Composer Studio</span></span>
+      <span class="pf-when-col"><span class="pf-when">Spring 2026</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Designed and breadboarded a game controller using a TI MSPM0 MCU, integrating an analog joystick, push buttons, and LEDs.</li><li>Programmed the MCU in C to read analog joystick position (ADC) and digital button states (GPIO), transmitting live input over structured UART messages to a Python-based keymapper for real-time gameplay control.</li><li>Used MCU interrupt functionality to wake the controller on button input and disable LEDs after 10 seconds of inactivity.</li><li>Built software-PWM lighting effects (brightness, blinking, RGB transitions) using duty-cycled delays to visualize joystick position.</li></ul><ul class="pf-tags" aria-label="Tools"><li>C</li><li>Python</li><li>Code Composer Studio</li><li>TI MSPM0 MCU</li><li>GPIO</li><li>Analog-to-digital conversion (ADC)</li><li>UART communication</li><li>Pulse-width modulation (PWM)</li><li>Interrupt handling</li><li>Hardware-software integration</li></ul></div></details><details class="pf-leg pf-proj" id="pf-e-interactive-3d-portfolio"><summary>
+      <span class="pf-what"><span class="pf-role">Interactive 3D Portfolio</span><span class="pf-org">TypeScript · Three.js · GLSL</span></span>
+      <span class="pf-when-col"><span class="pf-when">2026</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><p>This site: a real-time 3D Boeing 787-9 premium-economy cabin modeled in meters and rendered through a custom low-resolution pixel-art pipeline.</p><ul class="pf-tags" aria-label="Tools"><li>TypeScript</li><li>Three.js</li><li>GLSL</li><li>WebGL2</li></ul></div></details></div>
       
     </section>
     <section class="pf-section" id="pf-skills" aria-labelledby="pf-h-skills">
@@ -818,7 +860,13 @@ body.pf-max .pf-frame { visibility: hidden; }
       <div class="pf-legs"><details class="pf-leg" id="pf-e-rice-university"><summary>
       <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
       <span class="pf-what"><span class="pf-role">B.S. Electrical and Computer Engineering</span><span class="pf-org">Rice University</span></span>
-      <span class="pf-when-col"><span class="pf-when">Aug 2025 – May 2029</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Minor in Data Science · Specialization: AI and Systems</li><li>Relevant coursework: Fundamentals of Electrical Engineering I; Physical Electronics I; Fundamentals of Computer Engineering; Computational Thinking (Python)</li><li>Spring 2027: Signals, Systems, and Transforms; Physical Electronics II; Analog Circuits</li></ul></div></details></div>
+      <span class="pf-when-col"><span class="pf-when">Aug 2025 – May 2029</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><dl class="pf-facts"><div><dt>Minor</dt><dd>Data Science</dd></div><div><dt>Specialization</dt><dd>AI and Systems</dd></div><div><dt>Expected graduation</dt><dd>May 5, 2029</dd></div></dl><div class="pf-courses"><h4>Relevant coursework</h4>
+    <div class="pf-term"><p class="pf-term-name">Completed</p>
+      <ul><li>Fundamentals of Electrical Engineering I</li><li>Physical Electronics I</li><li>Fundamentals of Computer Engineering</li><li>Computational Thinking (Python)</li></ul></div>
+    <div class="pf-term"><p class="pf-term-name">Spring 2027 <span>Next term</span></p>
+      <ul><li>Signals, Systems, and Transforms</li><li>Physical Electronics II</li><li>Analog Circuits</li></ul></div>
+    <div class="pf-term"><p class="pf-term-name">Fall 2027 <span>Planned</span></p>
+      <ul><li>Digital Logic Design</li><li>Random Signals</li></ul></div></div></div></details></div>
       
     </section>
     <section class="pf-section" id="pf-leadership" aria-labelledby="pf-h-leadership">
@@ -864,8 +912,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 <script>
 /* a route stop or deep link opens the leg it points at */
 (function () { function open() { var d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d && d.tagName === 'DETAILS') d.open = true; }
-  addEventListener('hashchange', open); open();
-  document.querySelectorAll('.pf-map-scroll').forEach(function (m) { m.scrollLeft = m.scrollWidth; }); })();
+  addEventListener('hashchange', open); open(); })();
 (function setupMotion(root, scroller) {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
 	root.classList.add("pf-motion");
@@ -887,7 +934,6 @@ body.pf-max .pf-frame { visibility: hidden; }
 		el.classList.add("rv");
 		io.observe(el);
 	});
-	root.querySelectorAll(".pf-stop").forEach((s, i) => s.style.setProperty("--i", String(i)));
 	const TRIP = 12e3, EASE = "cubic-bezier(.45, 0, .55, 1)";
 	const legs = [[.04, .24], [.32, .94]];
 	root.querySelectorAll(".pf-plane").forEach((el, i) => {
@@ -1046,6 +1092,11 @@ body.pf-max .pf-frame { visibility: hidden; }
 		jump(true);
 		window.addEventListener("hashchange", () => jump());
 	}
+	root.addEventListener("click", (ev) => {
+		const link = ev.target.closest("a[href^=\"#pf-e-\"]");
+		const target = link && root.querySelector(link.getAttribute("href"));
+		if (target instanceof HTMLDetailsElement) target.open = true;
+	});
 	const toast = document.createElement("div");
 	toast.className = "pf-toast";
 	toast.setAttribute("role", "status");
@@ -1281,7 +1332,33 @@ body.pf-max .pf-frame { visibility: hidden; }
 		note.textContent = T.skill_note;
 		panel.insertAdjacentElement("beforebegin", note);
 	}
-})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it."});
+	const cd = root.querySelector(".pf-countdown");
+	const m = cd?.dataset.countdown?.match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/);
+	if (cd && m) {
+		const time = cd.dataset.time ?? "";
+		const tick = () => {
+			let parts;
+			try {
+				parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {
+					timeZone: "America/Chicago",
+					year: "numeric",
+					month: "2-digit",
+					day: "2-digit",
+					hour: "2-digit",
+					minute: "2-digit",
+					hourCycle: "h23"
+				}).formatToParts(/* @__PURE__ */ new Date()).map((x) => [x.type, x.value]));
+			} catch {
+				return;
+			}
+			const days = Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(+parts.year, +parts.month - 1, +parts.day)) / 864e5);
+			const late = days < 0 || days === 0 && `${parts.hour}:${parts.minute}` >= `${m[4]}:${m[5]}`;
+			cd.textContent = late ? T.countdown_done : days === 0 ? T.countdown_today.replace("{time}", time) : days === 1 ? T.countdown_day : T.countdown_days.replace("{n}", days.toLocaleString("en-US"));
+		};
+		tick();
+		setInterval(tick, 6e4);
+	}
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"in {n} days","countdown_day":"tomorrow","countdown_today":"Today, {time}","countdown_done":"Boarded"});
 </script>
 </body>
 </html>
