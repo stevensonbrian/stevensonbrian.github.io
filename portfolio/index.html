@@ -265,14 +265,14 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-pass-stub::before { top: -12px; } .pf-pass-stub::after { bottom: -12px; }
 .pf-pass-stub .pf-label { color: rgba(255, 255, 255, .74); }
 .pf-pass-stub b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 4px; }
-/* flight details: Flight and Group side by side, longer ones on their own line */
-.pf-pass-info { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 14px 16px; margin: 0; }
-.pf-pass-info .wide, .pf-pass-info .full { grid-column: 1 / -1; }
+/* flight details: the arrival (with its countdown) on the blue side, the rest in a row under the route */
+.pf-pass-info { margin: 0; }
+.pf-pass-row { display: flex; flex-wrap: wrap; gap: 14px 44px; margin-top: 22px; padding-top: 18px; border-top: 1px solid #e6e9ee; }
 .pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
-.pf-pass-info dd.up { color: #ffdc93; }
+.pf-pass-info dd.up { color: #8a5a00; }
 .pf-pass-info dd.pf-stub-sub { font-size: 12.5px; font-weight: 400; color: rgba(255, 255, 255, .8); margin-top: 2px; }
 /* the square code: 8 x 8 bits, bright = 1, dim = 0 (see stub_code in site.yaml) */
-.pf-code2d { display: block; width: 85px; height: 85px; }
+.pf-code2d { display: block; width: 104px; height: 104px; }
 .pf-code2d rect { fill: rgba(255, 255, 255, .2); }
 .pf-code2d rect.on { fill: rgba(255, 255, 255, .95); }
 
@@ -502,7 +502,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 @media (max-width: 860px) {
   .pf-pass { grid-template-columns: 1fr; }
   .pf-pass-stub { flex-flow: row wrap; align-items: flex-start; padding: 22px 40px 24px; }
-  .pf-pass-info { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: flex-start; }
+  .pf-pass-stub .pf-pass-info { order: 3; flex: 1 0 100%; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
   .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
   .pf-pass-stub b { font-size: 34px; }
@@ -514,7 +514,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-route { gap: 10px; } .pf-route b { font-size: 26px; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
   .pf-pass-stub { padding-inline: 22px; }
-  .pf-pass-info .full { flex-basis: 100%; }
+  .pf-pass-row { justify-content: space-between; gap: 14px 16px; }
   .pf-map { padding: 16px 14px 6px; }
   .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
   .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
@@ -557,32 +557,48 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(15, 23, 41, .14); cursor: pointer;
   opacity: 0; scale: .8; transition: opacity .2s ease, scale .2s ease; }
 .pf-totop-wrap.show .pf-totop { opacity: 1; scale: 1; pointer-events: auto; }
-/* what I'm looking for: a card that slides in at the left and shrinks to a small tab */
+/* what I'm looking for: a card, a tab with one line, or (phones) just an arrow on the edge */
 .has-seek .pf-seeking { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-.pf-seek-wrap { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 21; padding: 0 clamp(14px, 3vw, 28px); pointer-events: none; }
-.pf-seek { position: absolute; bottom: 0; left: clamp(14px, 3vw, 28px); right: clamp(14px, 3vw, 28px); }
-.pf-seek-card, .pf-seek-tab { position: absolute; left: 0; bottom: 0; box-sizing: border-box; border: 0; background: #131a2e; color: #fff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 34px -8px rgba(15, 23, 41, .45); visibility: hidden; opacity: 0; transform-origin: 0 100%; transition: opacity .22s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
+.pf-seek-wrap { --side: clamp(14px, 3vw, 28px); position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 21; padding: 0 var(--side); pointer-events: none; }
+.pf-seek { position: absolute; bottom: 0; left: var(--side); right: var(--side); }
+.pf-seek-card, .pf-seek-tab { position: absolute; left: 0; bottom: 0; box-sizing: border-box; background: #131a2e; color: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 34px -8px rgba(15, 23, 41, .45); visibility: hidden; opacity: 0; transform-origin: 0 100%;
+  transition: opacity .22s ease, transform .3s cubic-bezier(.2, .8, .2, 1), translate .25s cubic-bezier(.2, .8, .2, 1), left .28s cubic-bezier(.2, .8, .2, 1), border-radius .28s ease, visibility 0s .3s; }
+.pf-seek .drag { transition: none; }
 .pf-seek-card { width: min(320px, 100%); padding: 16px 48px 17px 18px; border-radius: 16px; transform: translateX(-28px); }
 .pf-seek.min .pf-seek-card { transform: scale(.7, .4); }
 .pf-seek-card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
 .pf-seek-card b { font-weight: 600; color: #fff; }
-.pf-seek-min { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
-.pf-seek-min:hover { background: rgba(255, 255, 255, .16); }
-.pf-seek-tab { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 17px 0 13px; border-radius: 99px; font: 600 13.5px/1 var(--font); white-space: nowrap; cursor: pointer; transform: scale(.9); }
+.pf-seek button { border: 0; background: none; color: #fff; cursor: pointer; }
+.pf-seek-min { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; }
+.pf-seek .pf-seek-min:hover { background: rgba(255, 255, 255, .16); }
+.pf-seek-tab { display: flex; height: 42px; border-radius: 99px; transform: scale(.9); }
+.pf-seek-tuck { position: relative; display: grid; place-items: center; flex: none; width: 36px; padding: 0; }
+.pf-seek-tuck svg { transition: transform .28s ease; }
+.pf-seek-text { padding: 0; overflow: hidden; max-width: 260px; font: 600 13.5px/1 var(--font); white-space: nowrap; transition: max-width .28s cubic-bezier(.2, .8, .2, 1), opacity .2s ease, visibility 0s; }
+.pf-seek-text span { padding: 0 17px 0 2px; }
+.pf-seek-text svg { display: none; }
 .pf-seek-tab:hover { background: #26304d; }
-.pf-seek.open .pf-seek-card, .pf-seek.min .pf-seek-tab { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
-.pf-seek-min:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.pf-seek-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.pf-seek.open .pf-seek-card, .pf-seek:is(.min, .mini) .pf-seek-tab { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+.pf-seek-min:focus-visible, .pf-seek-tuck:focus-visible, .pf-seek-text:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 99px; }
+@media (max-width: 899px) {
+  .pf-seek.mini .pf-seek-tab { left: calc(-1 * var(--side)); border-radius: 0 14px 14px 0; }
+  .pf-seek.mini .pf-seek-tuck { width: 28px; }
+  .pf-seek.mini .pf-seek-tuck::after { content: ""; position: absolute; inset: -4px -16px -4px 0; } /* a finger-sized target */
+  .pf-seek.mini .pf-seek-tuck svg { transform: rotate(180deg); }
+  .pf-seek.mini .pf-seek-text { max-width: 0; opacity: 0; visibility: hidden; transition-delay: 0s, 0s, .28s; }
+}
 /* with room beside the page's cards, the tab stands on the window's left edge, clear of the text */
 @media (min-width: 900px) {
-  .pf-seek-tab { left: calc(-1 * clamp(14px, 3vw, 28px)); width: 32px; height: auto; padding: 13px 0 15px; writing-mode: vertical-rl; border-radius: 0 12px 12px 0; transform: translateX(-32px); }
-  .pf-seek-tab span { transform: rotate(180deg); }
-  .pf-seek-tab svg { flex: none; transform: rotate(90deg); }
+  .pf-seek-tab { left: calc(-1 * var(--side)); height: auto; border-radius: 0 12px 12px 0; transform: translateX(-32px); }
+  .pf-seek-tuck { display: none; }
+  .pf-seek-text { display: inline-flex; align-items: center; gap: 7px; width: 32px; max-width: none; padding: 13px 0 15px; writing-mode: vertical-rl; }
+  .pf-seek-text span { padding: 0; transform: rotate(180deg); }
+  .pf-seek-text svg { display: block; flex: none; transform: rotate(180deg); }
 }
 /* the last lines of the page stay clear of the tab */
 @media (max-width: 899px) { .has-seek .pf-wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
-@media (prefers-reduced-motion: reduce) { .pf-seek-card, .pf-seek-tab { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-seek-card, .pf-seek-tab, .pf-seek-text, .pf-seek-tuck svg { transition: none !important; } }
 @media print { .pf-seek-wrap { display: none; } .has-seek .pf-seeking { position: static; width: auto; height: auto; margin-top: 10px; clip-path: none; } }
 /* expand / collapse every stop in a section */
 .pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -672,7 +688,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 }
 @media print {
   html, body { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; }
-  #stage, #loading, .hud, #tooltip, #help, .pf-top, .pf-skip, .pf-note, .pf-pass-stub, .pf-map, .pf-chev { display: none !important; }
+  #stage, #loading, .hud, #tooltip, #help, .pf-top, .pf-skip, .pf-note, .pf-pass-stub, .pf-pass-row, .pf-map, .pf-chev { display: none !important; }
   .portfolio { position: static !important; opacity: 1 !important; background: none !important; color: #000 !important; overflow: visible !important; }
   .pf-wrap { padding: 0; max-width: none; }
   .pf-pass, .pf-leg, .pf-panel, .pf-card { box-shadow: none !important; border: 1px solid #ddd; }
@@ -810,13 +826,17 @@ body.pf-max .pf-frame { visibility: hidden; }
   .pf-top { background: #eef0f3; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pf-explore { padding: 12px 18px; }
   .pf-back { padding: 10px 14px; }
-  .pf-quick a { padding: 12px 18px 12px 15px; }
+  /* compact to look at, but still finger-sized to tap */
+  .pf-quick a { position: relative; gap: 6px; padding: 8px 14px 8px 12px; font-size: 13.5px; }
+  .pf-quick a svg { width: 14px; height: 14px; }
+  .pf-quick a::after { content: ""; position: absolute; inset: -6px -4px; border-radius: 99px; }
   .mac-light { position: relative; }
   .mac-light::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 }
 /* small phones: the boarding-pass route stays inside the card */
 @media (max-width: 400px) {
   .pf-pass-main { padding: 22px 18px 20px; } .pf-pass-stub { padding-inline: 18px; }
+  .pf-pass-row { gap: 12px 10px; } .pf-pass-row dd { font-size: 14px; }
   .pf-route { gap: 6px; } .pf-route b { font-size: 22px; }
   .pf-route span:not(.pf-label) { font-size: 12px; }
   .pf-route-line { min-width: 14px; }
@@ -851,10 +871,11 @@ body.pf-max .pf-frame { visibility: hidden; }
               <div class="pf-route-line"><i class="pf-plane"></i></div>
               <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
             </div>
+            <dl class="pf-pass-info pf-pass-row"><div><dt class="pf-label">Flight</dt><dd>0x7ED</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div><dt class="pf-label">Class</dt><dd class="pf-upgrade" data-upgrade="First Class" data-needs="laptop ife window shade sky reading_light sound tray passport ticket notebook safety_card sketchbook guidebook meal boba carry_on aisle walk">Premium Economy</dd></div></dl>
           </div>
           <div class="pf-pass-stub">
             <div><span class="pf-label">Seat</span><b>10A</b></div>
-            <dl class="pf-pass-info"><div><dt class="pf-label">Flight</dt><dd>0x7ED</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div class="wide"><dt class="pf-label">Class</dt><dd class="pf-upgrade" data-upgrade="First Class" data-needs="laptop ife window shade sky reading_light sound tray passport ticket notebook safety_card sketchbook guidebook meal boba carry_on aisle walk">Premium Economy</dd></div><div class="full"><dt class="pf-label">Arrives</dt><dd>05 MAY 2029</dd><dd class="pf-stub-sub pf-countdown" data-countdown="2029-05-05 17:05" data-time="5:05 PM">Lands 5:05 PM</dd></div></dl>
+            <dl class="pf-pass-info"><div><dt class="pf-label">Arrives</dt><dd>05 MAY 2029</dd><dd class="pf-stub-sub pf-countdown" data-countdown="2029-05-05 17:05" data-time="5:05 PM">Lands 5:05 PM</dd></div></dl>
             <svg class="pf-code2d" viewBox="0 0 85 85" aria-hidden="true"><rect x="0" y="0" width="8" height="8" rx="2"/><rect class="on" x="11" y="0" width="8" height="8" rx="2"/><rect x="22" y="0" width="8" height="8" rx="2"/><rect x="33" y="0" width="8" height="8" rx="2"/><rect class="on" x="44" y="0" width="8" height="8" rx="2"/><rect x="55" y="0" width="8" height="8" rx="2"/><rect x="66" y="0" width="8" height="8" rx="2"/><rect x="77" y="0" width="8" height="8" rx="2"/><rect x="0" y="11" width="8" height="8" rx="2"/><rect class="on" x="11" y="11" width="8" height="8" rx="2"/><rect x="22" y="11" width="8" height="8" rx="2"/><rect x="33" y="11" width="8" height="8" rx="2"/><rect class="on" x="44" y="11" width="8" height="8" rx="2"/><rect x="55" y="11" width="8" height="8" rx="2"/><rect x="66" y="11" width="8" height="8" rx="2"/><rect class="on" x="77" y="11" width="8" height="8" rx="2"/><rect x="0" y="22" width="8" height="8" rx="2"/><rect class="on" x="11" y="22" width="8" height="8" rx="2"/><rect x="22" y="22" width="8" height="8" rx="2"/><rect class="on" x="33" y="22" width="8" height="8" rx="2"/><rect x="44" y="22" width="8" height="8" rx="2"/><rect x="55" y="22" width="8" height="8" rx="2"/><rect class="on" x="66" y="22" width="8" height="8" rx="2"/><rect x="77" y="22" width="8" height="8" rx="2"/><rect x="0" y="33" width="8" height="8" rx="2"/><rect class="on" x="11" y="33" width="8" height="8" rx="2"/><rect x="22" y="33" width="8" height="8" rx="2"/><rect x="33" y="33" width="8" height="8" rx="2"/><rect x="44" y="33" width="8" height="8" rx="2"/><rect class="on" x="55" y="33" width="8" height="8" rx="2"/><rect x="66" y="33" width="8" height="8" rx="2"/><rect class="on" x="77" y="33" width="8" height="8" rx="2"/><rect x="0" y="44" width="8" height="8" rx="2"/><rect x="11" y="44" width="8" height="8" rx="2"/><rect class="on" x="22" y="44" width="8" height="8" rx="2"/><rect x="33" y="44" width="8" height="8" rx="2"/><rect x="44" y="44" width="8" height="8" rx="2"/><rect x="55" y="44" width="8" height="8" rx="2"/><rect x="66" y="44" width="8" height="8" rx="2"/><rect x="77" y="44" width="8" height="8" rx="2"/><rect x="0" y="55" width="8" height="8" rx="2"/><rect class="on" x="11" y="55" width="8" height="8" rx="2"/><rect x="22" y="55" width="8" height="8" rx="2"/><rect x="33" y="55" width="8" height="8" rx="2"/><rect class="on" x="44" y="55" width="8" height="8" rx="2"/><rect class="on" x="55" y="55" width="8" height="8" rx="2"/><rect x="66" y="55" width="8" height="8" rx="2"/><rect class="on" x="77" y="55" width="8" height="8" rx="2"/><rect x="0" y="66" width="8" height="8" rx="2"/><rect class="on" x="11" y="66" width="8" height="8" rx="2"/><rect x="22" y="66" width="8" height="8" rx="2"/><rect x="33" y="66" width="8" height="8" rx="2"/><rect x="44" y="66" width="8" height="8" rx="2"/><rect class="on" x="55" y="66" width="8" height="8" rx="2"/><rect x="66" y="66" width="8" height="8" rx="2"/><rect class="on" x="77" y="66" width="8" height="8" rx="2"/><rect x="0" y="77" width="8" height="8" rx="2"/><rect x="11" y="77" width="8" height="8" rx="2"/><rect class="on" x="22" y="77" width="8" height="8" rx="2"/><rect x="33" y="77" width="8" height="8" rx="2"/><rect x="44" y="77" width="8" height="8" rx="2"/><rect x="55" y="77" width="8" height="8" rx="2"/><rect x="66" y="77" width="8" height="8" rx="2"/><rect class="on" x="77" y="77" width="8" height="8" rx="2"/></svg>
           </div>
         </div>
@@ -1268,30 +1289,89 @@ body.pf-max .pf-frame { visibility: hidden; }
 		root.classList.add("has-seek");
 		const wrap = document.createElement("div");
 		wrap.className = "pf-seek-wrap";
-		wrap.innerHTML = "<div class=\"pf-seek\" role=\"region\"><div class=\"pf-seek-card\"><p></p><button type=\"button\" class=\"pf-seek-min\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M3.5 8h9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></button></div><button type=\"button\" class=\"pf-seek-tab\"><svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M3.5 10 8 5.5l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span></span></button></div>";
-		const box = wrap.firstElementChild;
-		const min = wrap.querySelector(".pf-seek-min"), tab = wrap.querySelector(".pf-seek-tab");
+		const chev = "<svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M10 3.5 5.5 8l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+		wrap.innerHTML = "<div class=\"pf-seek\" role=\"region\"><div class=\"pf-seek-card\"><p></p><button type=\"button\" class=\"pf-seek-min\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M3.5 8h9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></button></div><div class=\"pf-seek-tab\"><button type=\"button\" class=\"pf-seek-tuck\">" + chev + "</button><button type=\"button\" class=\"pf-seek-text\" aria-expanded=\"false\">" + chev + "<span></span></button></div></div>";
+		const get = (c) => wrap.querySelector("." + c);
+		const box = get("pf-seek"), card = get("pf-seek-card"), tab = get("pf-seek-tab"), min = get("pf-seek-min"), tuck = get("pf-seek-tuck"), text = get("pf-seek-text");
 		box.setAttribute("aria-label", T.seek_label);
 		wrap.querySelector("p").innerHTML = seeking.innerHTML;
-		wrap.querySelector(".pf-seek-tab span").textContent = T.seek_tab;
+		text.querySelector("span").textContent = T.seek_tab;
 		min.setAttribute("aria-label", T.seek_minimize);
 		min.title = T.seek_minimize;
-		tab.setAttribute("aria-expanded", "false");
 		root.appendChild(wrap);
-		const show = (open) => {
-			box.classList.toggle("open", open);
-			box.classList.toggle("min", !open);
-		};
-		show(false);
+		const sizes = [
+			"mini",
+			"min",
+			"open"
+		];
+		let size = 1;
 		let touched = false;
+		const go = (n) => {
+			size = Math.max(0, Math.min(2, n));
+			sizes.forEach((c, i) => box.classList.toggle(c, i === size));
+			tuck.setAttribute("aria-label", size ? T.seek_tuck : T.seek_tab);
+		};
+		go(1);
 		min.addEventListener("click", () => {
-			show(false);
-			tab.focus({ preventScroll: true });
-		});
-		tab.addEventListener("click", () => {
 			touched = true;
-			show(true);
+			go(1);
+			text.focus({ preventScroll: true });
+		});
+		text.addEventListener("click", () => {
+			touched = true;
+			go(2);
 			min.focus({ preventScroll: true });
+		});
+		tuck.addEventListener("click", () => {
+			touched = true;
+			go(size ? 0 : 1);
+		});
+		[card, tab].forEach((el) => {
+			let x0 = 0, y0 = 0, dx = 0, id = -1;
+			const end = (ev) => {
+				if (ev.pointerId !== id) return;
+				id = -1;
+				el.classList.remove("drag");
+				el.style.translate = "";
+				setTimeout(() => {
+					dx = 0;
+				}, 60);
+				if (ev.type === "pointerup" && Math.abs(dx) > 28) {
+					touched = true;
+					go(size + (dx > 0 ? 1 : -1));
+				}
+			};
+			el.addEventListener("pointerdown", (ev) => {
+				if (ev.pointerType === "mouse" || id >= 0 || window.matchMedia("(min-width: 900px)").matches) return;
+				id = ev.pointerId;
+				x0 = ev.clientX;
+				y0 = ev.clientY;
+				dx = 0;
+				touched = true;
+			});
+			el.addEventListener("pointermove", (ev) => {
+				if (ev.pointerId !== id) return;
+				const x = ev.clientX - x0;
+				if (!el.classList.contains("drag")) {
+					if (Math.abs(x) < 8 || Math.abs(x) < Math.abs(ev.clientY - y0)) return;
+					el.classList.add("drag");
+					try {
+						el.setPointerCapture(id);
+					} catch {}
+				}
+				dx = x;
+				const stuck = dx > 0 && size === 2 || dx < 0 && size === 0;
+				el.style.translate = (stuck ? dx * .12 : Math.max(-90, Math.min(60, dx * .7))) + "px";
+			});
+			el.addEventListener("pointerup", end);
+			el.addEventListener("pointercancel", end);
+			el.addEventListener("click", (ev) => {
+				if (Math.abs(dx) > 8) {
+					ev.stopPropagation();
+					ev.preventDefault();
+				}
+				dx = 0;
+			}, true);
 		});
 		const loading = document.getElementById("loading");
 		const start = () => {
@@ -1299,8 +1379,8 @@ body.pf-max .pf-frame { visibility: hidden; }
 			seen.disconnect();
 			setTimeout(() => {
 				if (touched) return;
-				const focused = document.activeElement === tab;
-				show(true);
+				const focused = tab.contains(document.activeElement);
+				go(2);
 				if (focused) min.focus({ preventScroll: true });
 			}, 4e3);
 		};
@@ -1592,7 +1672,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 		tick();
 		setInterval(tick, 6e4);
 	}
-})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"Lands in {n} days","countdown_day":"Lands tomorrow","countdown_today":"Lands today, {time}","countdown_done":"Landed","seek_tab":"Seeking internships & co-ops","seek_label":"What I'm looking for","seek_minimize":"Minimize"});
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"Lands in {n} days","countdown_day":"Lands tomorrow","countdown_today":"Lands today, {time}","countdown_done":"Landed","seek_tab":"Seeking internships & co-ops","seek_label":"What I'm looking for","seek_minimize":"Minimize","seek_tuck":"Tuck away"});
 (function setupLeave(T) {
 	if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
 	const box = document.createElement("dialog");
