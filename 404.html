@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>This page isn&#39;t on the flight plan – Brian Stevenson</title>
+<title>Flight 0x194 isn&#39;t on the flight plan – Brian Stevenson</title>
 <meta name="robots" content="noindex" />
 <meta name="theme-color" content="#eef0f3" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 3 18 18'%3E%3Cstyle%3Epath%7Bfill:%23000%7D@media (prefers-color-scheme:dark)%7Bpath%7Bfill:%23fff%7D%7D%3C/style%3E%3Cpath d='M7 5h2v14H7zM9 5h6v2H9zM9 11h6v2H9zM9 17h6v2H9zM15 7h2v4h-2zM15 13h2v4h-2z'/%3E%3C/svg%3E" />
@@ -82,8 +82,8 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 @media (max-width: 900px) { .hud-top .hint-tip { top: calc(max(18px, env(safe-area-inset-top)) + 46px); font-size: 11px; letter-spacing: .07em; white-space: normal; text-align: center; width: max-content; max-width: 82vw; height: auto; line-height: 1.5; } }
 .hint-tip.swap { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hint-tip { transition: none; } }
-.status { margin: 0; min-height: 1em; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
-.status.show { opacity: .9; }
+.status { margin: 0; min-height: 1em; padding: 7px 14px; border-radius: 12px; background: rgba(7, 11, 24, .78); line-height: 1.5; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--amber-2); opacity: 0; transition: opacity .5s ease; white-space: nowrap; }
+.status.show { opacity: 1; }
 .pill { border: 1px solid var(--line); background: rgba(7, 11, 24, .45); border-radius: 999px; padding: 6px 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; }
 .pill:hover, .pill:focus-visible { border-color: var(--amber); color: var(--ink); outline: none; }
 
@@ -170,7 +170,7 @@ body.idle .hud-bottom .hint > span:first-child { opacity: 0; }
 .found-list li.done .found-mark { color: var(--amber-2); }
 .found-actions { display: flex; justify-content: space-between; gap: 16px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-@media (max-width: 600px) { .status { white-space: normal; text-align: center; max-width: calc(100vw - 40px); } }
+@media (max-width: 1100px) { .status { white-space: normal; text-align: center; width: max-content; max-width: min(calc(100vw - 32px), 560px); letter-spacing: .1em; } }
 
 /* ---------- the cabin page: a long press (phones) or a drag shouldn't select the HUD's labels
    or the hidden hint text over the 3D view. Reading surfaces (the portfolio, the item cards and
@@ -237,6 +237,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-pass-info { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 14px 20px;
   margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
 .pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
+.pf-pass-info dd.up { color: #8a5a00; }
 @media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } .pf-pass-info > div:first-child { grid-column: span 2; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
@@ -258,8 +259,10 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-pass-stub b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 4px; }
 .pf-pass-stub b.pf-gate { font-size: 16px; letter-spacing: -.005em; line-height: 1.25; }
 .pf-stub-sub { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 2px; }
-.pf-code2d { width: 84px; height: 84px; border-radius: 8px; opacity: .92;
-  background: conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 14px 14px, linear-gradient(transparent, transparent); }
+/* the square code: 8 x 8 bits, bright = 1, dim = 0 (see stub_code in site.yaml) */
+.pf-code2d { display: grid; grid-template-columns: repeat(8, 8px); grid-auto-rows: 8px; gap: 3px; }
+.pf-code2d i { border-radius: 2px; background: rgba(255, 255, 255, .2); }
+.pf-code2d i.on { background: rgba(255, 255, 255, .95); }
 
 /* route map: every stop in date order on one dotted flight path */
 .pf-map { margin: 22px 0 0; padding: 20px 24px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
@@ -437,7 +440,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
   .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
   .pf-pass-stub b { font-size: 34px; }
-  .pf-code2d { width: 64px; height: 64px; background-size: 11px 11px; }
+  .pf-code2d { grid-template-columns: repeat(8, 6px); grid-auto-rows: 6px; gap: 2px; }
 }
 @media (max-width: 640px) {
   .pf-top-name { display: none; }
@@ -693,8 +696,8 @@ body.pf-max .pf-frame { visibility: hidden; }
 <body class="pf-page">
 <main class="portfolio pf-notes-page" id="portfolio">
 <div class="pf-wrap pf-notes">
-<h1>This page isn&#39;t on the flight plan</h1>
-<p>The address may be mistyped, or the page has moved.</p>
+<h1>Flight 0x194 isn&#39;t on the flight plan</h1>
+<p>This page doesn&#39;t exist (error 404). The address may be mistyped, or the page has moved.</p>
 <p><a href="/portfolio/">Go to the portfolio</a> · <a href="/">Enter the cabin</a></p>
 </div>
 </main>
