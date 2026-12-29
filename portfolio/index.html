@@ -213,7 +213,8 @@ body:has(#stage) .portfolio, body:has(#stage) .card-body, body:has(#stage) .shee
 /* a little zoomed out on larger screens */
 @media (min-width: 861px) { .portfolio > .pf-top, .portfolio > .pf-wrap { zoom: .92; } }
 .pf-page .portfolio { position: static; overflow: visible; min-height: 100vh; }
-html.pf-html { overflow: auto !important; height: auto !important; }
+/* the page's own grey past its end too (a phone's bounce, the strip behind its toolbar), not the cabin's night */
+html.pf-html { overflow: auto !important; height: auto !important; background: #eef0f3; }
 .pf-page { overflow: visible !important; height: auto !important; background: #eef0f3 !important; }
 .portfolio ::selection { background: rgba(53, 64, 196, .16); }
 
@@ -258,8 +259,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-route > div:not(.pf-route-line) { display: flex; flex-direction: column; gap: 3px; }
 .pf-route b { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .pf-route span:not(.pf-label) { font-size: 13px; color: var(--muted); }
-.pf-route-line { flex: 1; min-width: 30px; height: 2px; margin-top: 12px; position: relative;
-  background: repeating-linear-gradient(90deg, #c9ced8 0 6px, transparent 6px 12px); }
+.pf-route-line { flex: 1; min-width: 30px; height: 2px; margin-top: 0; position: relative;
+  background: linear-gradient(90deg, transparent 25%, #c9ced8 25% 75%, transparent 75%) 0 0 / 12px 2px round; } /* whole dashes only */
 /* the little plane on the route: a transparent silhouette, so the dashes show around it */
 .pf-plane { position: absolute; left: 50%; top: -8px; width: 18px; height: 18px; transform: translateX(-50%); background: var(--blue);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(90 12 12)' d='M12 1.2c.75 0 1.25.95 1.25 2.1v5.5l8.6 4.55v1.6l-8.6-2.5v5.6l3.1 2.2v1.35l-3.7-1.05L12 22.6l-.65-2.05-3.7 1.05v-1.35l3.1-2.2v-5.6l-8.6 2.5v-1.6l8.6-4.55V3.3c0-1.15.5-2.1 1.25-2.1z'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -272,16 +273,16 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-pass-stub b.pf-gate { font-size: 16px; letter-spacing: -.005em; line-height: 1.25; }
 .pf-stub-sub { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 2px; }
 /* the square code: 8 x 8 bits, bright = 1, dim = 0 (see stub_code in site.yaml) */
-.pf-code2d { display: grid; grid-template-columns: repeat(8, 8px); grid-auto-rows: 8px; gap: 3px; }
-.pf-code2d i { border-radius: 2px; background: rgba(255, 255, 255, .2); }
-.pf-code2d i.on { background: rgba(255, 255, 255, .95); }
+.pf-code2d { display: block; width: 85px; height: 85px; }
+.pf-code2d rect { fill: rgba(255, 255, 255, .2); }
+.pf-code2d rect.on { fill: rgba(255, 255, 255, .95); }
 
 /* route map: every stop in date order on one dotted flight path */
 .pf-map { margin: 22px 0 0; padding: 20px 24px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
 .pf-map figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
-.pf-map-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 8px; }
-.pf-map-key .k-arr { background: var(--ink); } .pf-map-key .k-now { background: var(--now); } .pf-map-key .k-sch { border: 2px solid var(--ink); width: 7px; height: 7px; }
+.pf-map-key svg { flex: none; width: 10px; height: 10px; margin-left: 8px; }
+.pf-map-key .k-arr { fill: var(--ink); } .pf-map-key .k-now { fill: var(--now); } .pf-map-key .k-sch { fill: none; stroke: var(--ink); stroke-width: 1.3; }
 /* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
 /* the route as a flight log: one bar per stop on a shared time axis */
 .pf-tl { --nw: 168px; --gap: 14px; }
@@ -292,7 +293,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 /* drawn as a tile, not a dashed border: borders come out uneven from one device to the next.
    It starts below the year labels, so it never runs through one */
 .pf-tl-today { top: 20px; width: 2px; margin-left: -1px; border: 0; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
-.pf-tl-today b { color: var(--now); top: auto; bottom: 2px; left: auto; right: 5px; }
+.pf-tl-today b { color: #b8411a; top: auto; bottom: 2px; left: auto; right: 5px; }
+.pf-tl-year { bottom: 22px; } /* clear of the word Today, which moves along underneath */
 .pf-tl-year.first, .pf-tl-year.no-line { border-left-color: transparent; }
 .pf-tl-year.first b { left: 0; }
 .pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
@@ -308,7 +310,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-tl-track { position: relative; height: 14px; }
 .pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; background: var(--ink); }
 .pf-st-now .pf-tl-bar { background: var(--now); }
-.pf-st-scheduled .pf-tl-bar { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); }
+/* everything still to come has the same outline (chart, cards, courses): a real border, as an
+   inset shadow comes out thicker on some sides than others */
+.pf-st-scheduled .pf-tl-bar { box-sizing: border-box; background: var(--card); border: 1.5px solid var(--ink); }
 .pf-tl-bar.more { border-radius: 4px 0 0 4px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
 /* the dates appear over a bar while you point at (or focus) its row */
 .pf-tl-bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 7px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
@@ -374,7 +378,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-when { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pf-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
 .pf-status.pf-st-now { background: var(--now-soft); color: #b8411a; }
-.pf-status.pf-st-scheduled { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pf-status.pf-st-scheduled { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); padding-block: 1.5px; }
 .pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
 .pf-chev::before { transition: transform .2s, top .2s; }
 .pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
@@ -463,7 +467,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
   .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
   .pf-pass-stub b { font-size: 34px; }
-  .pf-code2d { grid-template-columns: repeat(8, 6px); grid-auto-rows: 6px; gap: 2px; }
+  .pf-code2d { width: 62px; height: 62px; }
 }
 @media (max-width: 640px) {
   .pf-top-name { display: none; }
@@ -478,7 +482,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   /* under the chevron too, so the dates and labels fit on one line */
   .pf-when-col { grid-column: 2 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; text-align: left; flex-wrap: wrap; }
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
-  .pf-status, .pf-when-col .pf-badge-poster { padding: 3px 7px; }
+  .pf-status, .pf-when-col .pf-badge-poster { padding-inline: 7px; }
   .pf-when-col .pf-badge-poster { gap: 4px; }
   .pf-leg-body { padding: 12px 16px 16px; }
   .pf-panel { padding: 20px; }
@@ -540,11 +544,13 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-courses h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-term + .pf-term { margin-top: 12px; }
 .pf-term-name { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.25px var(--ink); font-size: 11.5px; font-weight: 600; }
+.pf-term-name span { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); font-size: 11.5px; font-weight: 600; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
-/* the Rice row of the route chart says when it lands */
-.pf-tl-land { position: absolute; right: 0; padding-left: 4px; background: var(--card); bottom: calc(100% + 1px); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--now); white-space: nowrap; }
+/* the Rice row of the route chart says when it lands: under the name, clear of the chart's lines */
+.pf-tl-land { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: #b8411a; }
+.pf-tl-row:has(.pf-tl-land) { padding-block: 5px; }
+@media (max-width: 600px) { .pf-tl-land { font-size: 10.5px; } }
 @media (max-width: 600px) { .pf-factlist > div { grid-template-columns: 1fr; gap: 2px; } }
 @media print { .pf-term li { border: 0; padding: 0 8px 0 0; } }
 /* a research poster inside its stop: a preview that opens the PDF */
@@ -575,9 +581,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-share:focus-visible, .pf-skill:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* skills you can tap: they light up the stops and projects that used them */
 .pf-tags li.pf-skill-li { padding: 0; background: none; }
-.pf-skill { padding: 5px 11px; border: 0; border-radius: 99px; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue), transparent 72%); transition: background .15s, color .15s, box-shadow .15s, scale .12s ease; }
-.pf-skill:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue), transparent 35%); color: var(--ink); }
+.pf-skill { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--blue), var(--bg) 72%); border-radius: 99px; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s, scale .12s ease; }
+.pf-skill:hover { border-color: color-mix(in srgb, var(--blue), var(--bg) 35%); color: var(--ink); }
 .pf-skill-note { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
 .pf-skill[aria-pressed="true"] { background: var(--blue); color: #fff; }
 .pf-tags li.pf-hit { background: var(--blue); color: #fff; }
@@ -634,6 +640,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   border-radius: 11px; scroll-padding-top: 136px;
   box-shadow: 0 0 0 .5px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06), 0 2px 6px rgba(0, 0, 0, .18), 0 24px 60px -14px rgba(0, 0, 0, .32);
   transition: inset .45s cubic-bezier(.3, 0, .2, 1), border-radius .45s ease; }
+/* a hair under opaque: Chrome leaves out whatever an opaque window hides, and with the cabin's
+   big pixels it left out too much, which showed as a dark strip under the window */
+.portfolio.framed.open { opacity: .999; }
 /* green button: the window fills the whole screen (back to the cabin from its title bar) */
 body.pf-max .portfolio.framed { --fx: 0px; --ft: 0px; --fb: 0px; border-radius: 0; box-shadow: none; }
 body.pf-max .pf-frame { visibility: hidden; }
@@ -751,13 +760,13 @@ body.pf-max .pf-frame { visibility: hidden; }
           <div class="pf-pass-stub" aria-hidden="true">
             <div><span class="pf-label">Seat</span><b>10A</b></div>
             <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Arrives 05 MAY 2029</span></div>
-            <span class="pf-code2d"><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i></span>
+            <svg class="pf-code2d" viewBox="0 0 85 85" aria-hidden="true"><rect x="0" y="0" width="8" height="8" rx="2"/><rect class="on" x="11" y="0" width="8" height="8" rx="2"/><rect x="22" y="0" width="8" height="8" rx="2"/><rect x="33" y="0" width="8" height="8" rx="2"/><rect class="on" x="44" y="0" width="8" height="8" rx="2"/><rect x="55" y="0" width="8" height="8" rx="2"/><rect x="66" y="0" width="8" height="8" rx="2"/><rect x="77" y="0" width="8" height="8" rx="2"/><rect x="0" y="11" width="8" height="8" rx="2"/><rect class="on" x="11" y="11" width="8" height="8" rx="2"/><rect x="22" y="11" width="8" height="8" rx="2"/><rect x="33" y="11" width="8" height="8" rx="2"/><rect class="on" x="44" y="11" width="8" height="8" rx="2"/><rect x="55" y="11" width="8" height="8" rx="2"/><rect x="66" y="11" width="8" height="8" rx="2"/><rect class="on" x="77" y="11" width="8" height="8" rx="2"/><rect x="0" y="22" width="8" height="8" rx="2"/><rect class="on" x="11" y="22" width="8" height="8" rx="2"/><rect x="22" y="22" width="8" height="8" rx="2"/><rect class="on" x="33" y="22" width="8" height="8" rx="2"/><rect x="44" y="22" width="8" height="8" rx="2"/><rect x="55" y="22" width="8" height="8" rx="2"/><rect class="on" x="66" y="22" width="8" height="8" rx="2"/><rect x="77" y="22" width="8" height="8" rx="2"/><rect x="0" y="33" width="8" height="8" rx="2"/><rect class="on" x="11" y="33" width="8" height="8" rx="2"/><rect x="22" y="33" width="8" height="8" rx="2"/><rect x="33" y="33" width="8" height="8" rx="2"/><rect x="44" y="33" width="8" height="8" rx="2"/><rect class="on" x="55" y="33" width="8" height="8" rx="2"/><rect x="66" y="33" width="8" height="8" rx="2"/><rect class="on" x="77" y="33" width="8" height="8" rx="2"/><rect x="0" y="44" width="8" height="8" rx="2"/><rect x="11" y="44" width="8" height="8" rx="2"/><rect class="on" x="22" y="44" width="8" height="8" rx="2"/><rect x="33" y="44" width="8" height="8" rx="2"/><rect x="44" y="44" width="8" height="8" rx="2"/><rect x="55" y="44" width="8" height="8" rx="2"/><rect x="66" y="44" width="8" height="8" rx="2"/><rect x="77" y="44" width="8" height="8" rx="2"/><rect x="0" y="55" width="8" height="8" rx="2"/><rect class="on" x="11" y="55" width="8" height="8" rx="2"/><rect x="22" y="55" width="8" height="8" rx="2"/><rect x="33" y="55" width="8" height="8" rx="2"/><rect class="on" x="44" y="55" width="8" height="8" rx="2"/><rect class="on" x="55" y="55" width="8" height="8" rx="2"/><rect x="66" y="55" width="8" height="8" rx="2"/><rect class="on" x="77" y="55" width="8" height="8" rx="2"/><rect x="0" y="66" width="8" height="8" rx="2"/><rect class="on" x="11" y="66" width="8" height="8" rx="2"/><rect x="22" y="66" width="8" height="8" rx="2"/><rect x="33" y="66" width="8" height="8" rx="2"/><rect x="44" y="66" width="8" height="8" rx="2"/><rect class="on" x="55" y="66" width="8" height="8" rx="2"/><rect x="66" y="66" width="8" height="8" rx="2"/><rect class="on" x="77" y="66" width="8" height="8" rx="2"/><rect x="0" y="77" width="8" height="8" rx="2"/><rect x="11" y="77" width="8" height="8" rx="2"/><rect class="on" x="22" y="77" width="8" height="8" rx="2"/><rect x="33" y="77" width="8" height="8" rx="2"/><rect x="44" y="77" width="8" height="8" rx="2"/><rect x="55" y="77" width="8" height="8" rx="2"/><rect x="66" y="77" width="8" height="8" rx="2"/><rect class="on" x="77" y="77" width="8" height="8" rx="2"/></svg>
           </div>
         </div>
         
         
     <figure class="pf-map pf-tl">
-      <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><i class="k-arr"></i>Departed <i class="k-now"></i>Now boarding <i class="k-sch"></i>Scheduled</span></figcaption>
+      <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><svg class="k-arr" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>Departed <svg class="k-now" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>Now boarding <svg class="k-sch" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Scheduled</span></figcaption>
       <div class="pf-tl-chart">
         <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year first" style="--l:0%"><b>2024</b></span><span class="pf-tl-year" style="--l:20.93%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%"><b>2026</b></span><span class="pf-tl-year no-line" style="--l:76.74%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.59%"><b>Today</b></span></div>
         <ol class="pf-tl-rows">
@@ -801,8 +810,8 @@ body.pf-max .pf-frame { visibility: hidden; }
         </a></li>
         <li class="pf-tl-group" aria-hidden="true">Education</li>
         <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029, Now boarding" style="--i:9">
-          <span class="pf-tl-name">Rice University<small>HOU</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-land">05 MAY 2029 →</span><span class="pf-tl-bar more" style="--l:37.21%;--w:62.79%" data-tip="B.S. Electrical and Computer Engineering · Aug 2025 – May 2029 · Arrives 05 MAY 2029"></span></span>
+          <span class="pf-tl-name">Rice University<small>HOU</small><span class="pf-tl-land">Arrives 05 MAY 2029</span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar more" style="--l:37.21%;--w:62.79%" data-tip="B.S. Electrical and Computer Engineering · Aug 2025 – May 2029 · Arrives 05 MAY 2029"></span></span>
         </a></li>
         </ol>
       </div>
