@@ -211,7 +211,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 
 /* top bar: back control and name on the left, sections on the right */
 .pf-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-  padding: 14px clamp(16px, 4vw, 48px); background: rgba(238, 240, 243, .86); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  padding: 14px clamp(16px, 4vw, 48px); background: rgba(238, 240, 243, .86); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); /* this order: the other way round the build drops the standard one */
   border-bottom: 1px solid rgba(15, 23, 41, .06); }
 .pf-top-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .pf-back { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--rule); background: var(--card);
@@ -234,12 +234,6 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-on-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 9px; border-radius: 999px;
   background: #e2f4e8; color: #0d6b35; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .pf-on-time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
-/* flight details under the route */
-.pf-pass-info { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 14px 20px;
-  margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
-.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
-.pf-pass-info dd.up { color: #8a5a00; }
-@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } .pf-pass-info > div:first-child { grid-column: span 2; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -258,8 +252,12 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-pass-stub::before { top: -12px; } .pf-pass-stub::after { bottom: -12px; }
 .pf-pass-stub .pf-label { color: rgba(255, 255, 255, .74); }
 .pf-pass-stub b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 4px; }
-.pf-pass-stub b.pf-gate { font-size: 16px; letter-spacing: -.005em; line-height: 1.25; }
-.pf-stub-sub { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 2px; }
+/* flight details: Flight and Group side by side, longer ones on their own line */
+.pf-pass-info { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 14px 16px; margin: 0; }
+.pf-pass-info .wide, .pf-pass-info .full { grid-column: 1 / -1; }
+.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
+.pf-pass-info dd.up { color: #ffdc93; }
+.pf-pass-info dd.pf-stub-sub { font-size: 12.5px; font-weight: 400; color: rgba(255, 255, 255, .8); margin-top: 2px; }
 /* the square code: 8 x 8 bits, bright = 1, dim = 0 (see stub_code in site.yaml) */
 .pf-code2d { display: block; width: 85px; height: 85px; }
 .pf-code2d rect { fill: rgba(255, 255, 255, .2); }
@@ -271,54 +269,86 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .pf-map-key svg { flex: none; width: 10px; height: 10px; margin-left: 8px; }
 .pf-map-key .k-arr { fill: var(--ink); } .pf-map-key .k-now { fill: var(--now); } .pf-map-key .k-sch { fill: none; stroke: var(--ink); stroke-width: 1.3; }
-/* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
 /* the route as a flight log: one bar per stop on a shared time axis */
 .pf-tl { --nw: 168px; --gap: 14px; }
-.pf-tl-chart { position: relative; margin-top: 14px; padding: 22px 0 24px; }
-.pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 6px; pointer-events: none; }
-.pf-tl-year, .pf-tl-today { position: absolute; top: 0; bottom: 0; left: var(--l); border-left: 1px solid var(--rule); }
-.pf-tl-year b, .pf-tl-today b { position: absolute; top: 0; left: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.pf-tl-box { container-type: inline-size; margin-top: 14px; }
+.pf-tl-chart { position: relative; padding: 24px 0 24px; }
+.pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 0; pointer-events: none; }
+/* the years: soft blocks rather than lines, so no line runs behind a name or a date */
+.pf-tl-year { position: absolute; top: 0; bottom: 22px; left: var(--l); width: var(--w); border-radius: 8px; }
+.pf-tl-year.odd { background: #f3f4f8; }
+.pf-tl-year b, .pf-tl-today b { position: absolute; top: 4px; left: 7px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
 /* drawn as a tile, not a dashed border: borders come out uneven from one device to the next.
    It starts below the year labels, so it never runs through one */
-.pf-tl-today { top: 20px; width: 2px; margin-left: -1px; border: 0; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
+.pf-tl-today { position: absolute; top: 24px; bottom: 0; left: var(--l); width: 2px; margin-left: -1px; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
 .pf-tl-today b { color: #b8411a; top: auto; bottom: 2px; left: auto; right: 5px; }
-.pf-tl-year { bottom: 22px; } /* clear of the word Today, which moves along underneath */
-.pf-tl-year.first, .pf-tl-year.no-line { border-left-color: transparent; }
-.pf-tl-year.first b { left: 0; }
-.pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
-.pf-tl-group { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.pf-tl-group:first-child { margin-top: 4px; }
-.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 30px; padding: 0 6px 0 0;
+.pf-tl-rows, .pf-tl-rows ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.pf-tl-head { display: block; padding: 10px 0 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.pf-tl-group:first-child .pf-tl-head { padding-top: 4px; }
+/* work, research and school: a thin line and some air between them */
+.pf-tl-group + .pf-tl-group { margin-top: 10px; border-top: 1px solid #d9dce5; }
+.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 38px;
   border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
 /* see-through, so the Today line shows under it (on phones it stays on after a tap) */
 .pf-tl-row:hover { background: rgba(15, 23, 41, .055); }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
-.pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.pf-tl-name { white-space: nowrap; padding-left: 6px; line-height: 1.25; }
+.pf-tl-when { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--muted); }
+/* Rice says when it lands */
+.pf-tl-when.pf-tl-land { font-weight: 600; color: #b8411a; }
 .pf-tl-track { position: relative; height: 14px; }
-.pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; background: var(--ink); }
-.pf-st-now .pf-tl-bar { background: var(--now); }
+.pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; --bar: var(--ink); background: var(--bar); }
+.pf-st-now .pf-tl-bar { --bar: var(--now); }
 /* everything still to come has the same outline (chart, cards, courses): a real border, as an
    inset shadow comes out thicker on some sides than others */
 .pf-st-scheduled .pf-tl-bar { box-sizing: border-box; background: var(--card); border: 1.5px solid var(--ink); }
-.pf-tl-bar.more { border-radius: 4px 0 0 4px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
-/* the dates appear over a bar while you point at (or focus) its row */
-.pf-tl-bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 7px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
-  background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0; transform: translateY(3px); transition: opacity .15s, transform .15s; pointer-events: none; }
-.pf-tl-bar.tip-r::after { left: auto; right: 0; }
-.pf-tl-row:hover .pf-tl-bar::after, .pf-tl-row:focus-visible .pf-tl-bar::after { opacity: 1; transform: none; }
-.pf-tl-bar.more::after { right: 30px; }
-@media (hover: none) { .pf-tl-bar::after { display: none; } }
+/* the fade is in the colour, not a mask: a mask would hide the bar's hover note too */
+.pf-tl-bar.more { border-radius: 4px 0 0 4px; background: linear-gradient(90deg, var(--bar) calc(100% - 26px), transparent); }
+/* the job title appears under a bar while you point at (or focus) it */
+.pf-tl-bar[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0; transform: translateY(-3px); transition: opacity .15s, transform .15s; pointer-events: none; }
+/* began before the chart does: fades in from its left edge */
+.pf-tl-bar.before { border-radius: 0 4px 4px 0; background: linear-gradient(90deg, transparent, var(--bar) 26px); }
+.pf-tl-bar.tip-r[data-tip]::after { left: auto; right: 0; }
+.pf-tl-row:is(:hover, :focus-visible) .pf-tl-bar[data-tip]::after { opacity: 1; transform: none; }
+@media (hover: none) { .pf-tl-bar[data-tip]::after { display: none; } }
 @media (max-width: 600px) {
-  .pf-tl { --nw: 120px; --gap: 6px; }
+  .pf-tl { --nw: 122px; --gap: 6px; }
   /* the time axis is short here: slimmer bars, so a summer still reads as a bar and not a dot */
   .pf-tl-track, .pf-tl-bar { height: 11px; }
   .pf-tl-bar { min-width: 6px; border-radius: 3px; }
   .pf-tl-bar.more { border-radius: 3px 0 0 3px; }
+  .pf-tl-bar.before { border-radius: 0 3px 3px 0; }
   .pf-tl-name { font-size: 12.5px; padding-left: 2px; }
-  .pf-tl-name small { display: none; }
-  .pf-tl-year b { font-size: 10.5px; left: 3px; }
+  .pf-tl-when { font-size: 10.5px; }
+  .pf-tl-year { border-radius: 6px; }
+  .pf-tl-year b { font-size: 10.5px; left: 4px; }
+  .pf-tl-year.slim b { display: none; }
   .pf-tl-today b { font-size: 10.5px; }
+}
+/* room for shared rows: stops sit side by side unless their dates overlap, each named above its bar */
+@container (max-width: 814px) { .pf-tl-bar[data-tip]::after { display: none; } }
+@container (min-width: 815px) {
+  .pf-tl-grid { left: 0; }
+  .pf-tl-year:first-child b { left: 0; }
+  .pf-tl-head { padding: 12px 0 6px; }
+  .pf-tl-group + .pf-tl-group { margin-top: 16px; }
+  .pf-tl-rows ol { height: calc(var(--lanes) * 60px - 6px); }
+  .pf-tl-rows ol > li { position: absolute; top: calc(var(--lane) * 60px); left: 0; right: 0; height: 49px; pointer-events: none; }
+  .pf-tl-rows ol > li:is(:hover, :focus-within) { z-index: 2; }
+  /* only the name and the bar take the pointer: the rest of the row belongs to its neighbours */
+  .pf-tl-row { display: block; height: 100%; min-height: 0; }
+  .pf-tl-row:hover { background: none; }
+  .pf-tl-name, .pf-tl-bar { pointer-events: auto; }
+  .pf-tl-name { position: absolute; top: 0; height: 35px; padding: 0; border-radius: 4px; transition: color .15s; }
+  .pf-tl-name.left { left: var(--x); margin-left: var(--o); }
+  .pf-tl-name.right { right: var(--x); margin-right: var(--o); text-align: right; }
+  .pf-tl-row:is(:hover, :focus-visible) .pf-tl-name { color: var(--blue); }
+  .portfolio .pf-tl-rows .pf-tl-row:focus-visible { outline: none; }
+  .pf-tl-row:focus-visible .pf-tl-name { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pf-tl-track { position: absolute; top: 35px; left: 0; right: 0; }
+  /* back to back: a sliver of space between the two bars */
+  .pf-tl-bar.meets { width: calc(var(--w) - 2px); }
 }
 .pf-path { fill: none; stroke: #9aa3b2; stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
 .pf-stop { cursor: pointer; text-decoration: none; }
@@ -348,6 +378,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-leg { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s; }
 .pf-leg[open] { box-shadow: var(--shadow-lg); }
 /* you got here from the route chart: an outline that holds a moment, then fades */
+.pf-leg-plain:focus { outline: none; }
 .pf-leg.pf-landed { animation: pf-landed 2.2s ease-out; }
 @keyframes pf-landed { 0%, 50% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue), transparent 40%), var(--shadow-lg); } 100% { box-shadow: 0 0 0 2.5px transparent, var(--shadow-lg); } }
 .pf-leg summary, .pf-leg-head { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 22px; gap: 20px; align-items: center; padding: 18px 24px; list-style: none; }
@@ -370,8 +401,14 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
 .pf-chev::before { transition: transform .2s, top .2s; }
 .pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
-.pf-leg[open] .pf-chev::before { top: 9px; transform: rotate(-135deg); }
+.pf-leg[open] > summary .pf-chev::before { top: 9px; transform: rotate(-135deg); }
 .pf-leg-body { padding: 0 24px 20px calc(24px + 118px + 20px); border-top: 1px solid var(--rule); margin: 0; padding-top: 14px; }
+/* a folded group of jobs: one card, with its jobs as a list inside */
+.pf-fold-body { border-top: 1px solid var(--rule); }
+.pf-fold-body .pf-leg { border-radius: 0; box-shadow: none; background: none; }
+.pf-fold-body .pf-leg + .pf-leg { border-top: 1px solid var(--rule); }
+.pf-fold-body .pf-leg:last-child, .pf-fold-body .pf-leg:last-child > summary { border-radius: 0 0 16px 16px; }
+.pf-fold-body .pf-leg > summary:focus-visible { outline-offset: -3px; }
 .pf-points { margin: 0; padding-left: 18px; }
 .pf-points li { margin: 3px 0; }
 .pf-points li::marker { color: #9aa3b2; }
@@ -451,7 +488,8 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 }
 @media (max-width: 860px) {
   .pf-pass { grid-template-columns: 1fr; }
-  .pf-pass-stub { flex-direction: row; align-items: center; padding: 20px 24px; }
+  .pf-pass-stub { flex-flow: row wrap; align-items: flex-start; padding: 22px 40px 24px; }
+  .pf-pass-info { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: flex-start; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
   .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
   .pf-pass-stub b { font-size: 34px; }
@@ -462,11 +500,13 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-pass-main { padding: 26px 22px 24px; }
   .pf-route { gap: 10px; margin-top: 22px; } .pf-route b { font-size: 26px; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
-  .pf-pass-stub > div:nth-child(2) { display: none; }
+  .pf-pass-stub { padding-inline: 22px; }
+  .pf-pass-info .full { flex-basis: 100%; }
   .pf-map { padding: 16px 14px 6px; }
   .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
   .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
   .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .pf-fold > summary .pf-code span { position: static; width: auto; height: auto; clip-path: none; }
   /* under the chevron too, so the dates and labels fit on one line */
   .pf-when-col { grid-column: 2 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; text-align: left; flex-wrap: wrap; }
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
@@ -509,7 +549,16 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* what I'm looking for next, on the boarding pass */
-.pf-seeking { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--blue-soft); color: var(--ink-2); font-size: 14.5px; line-height: 1.5; max-width: 62ch; }
+.pf-seeking { margin: 16px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; max-width: 54ch; text-wrap: pretty; }
+.pf-seeking b { font-weight: 600; color: var(--ink); }
+.pf-nb { white-space: nowrap; }
+/* Email and LinkedIn, right under what I'm looking for */
+.pf-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.pf-quick a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px 8px 13px; border: 1px solid var(--blue); border-radius: 99px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .15s, color .15s, scale .12s ease; }
+.pf-quick a:first-child { background: var(--blue); color: #fff; }
+.pf-quick a:hover { background: var(--blue-soft); }
+.pf-quick a:first-child:hover { background: #1e40af; }
+.pf-quick a:active { scale: .95; }
 /* "Poster" on a closed stop that has one */
 .pf-badge-poster { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
 /* projects: stops without a city code */
@@ -520,7 +569,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-proj .pf-when-col { grid-column: 1 / -1; }
   .pf-proj .pf-chev, .pf-proj .pf-chev-space { grid-column: 2; }
   .pf-proj .pf-leg-body { padding-left: 16px; }
-  .pf-seeking { font-size: 14px; padding: 9px 12px; }
+  .pf-seeking { font-size: 15px; }
 }
 /* Education: labelled facts and courses by term */
 .pf-factlist { display: grid; gap: 0; margin: 0 0 4px; }
@@ -535,10 +584,6 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-term-name span { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); font-size: 11.5px; font-weight: 600; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
-/* the Rice row of the route chart says when it lands: under the name, clear of the chart's lines */
-.pf-tl-land { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: #b8411a; }
-.pf-tl-row:has(.pf-tl-land) { padding-block: 5px; }
-@media (max-width: 600px) { .pf-tl-land { font-size: 10.5px; } }
 @media (max-width: 600px) { .pf-factlist > div { grid-template-columns: 1fr; gap: 2px; } }
 @media print { .pf-term li { border: 0; padding: 0 8px 0 0; } }
 /* a research poster inside its stop: a preview that opens the PDF */
@@ -563,9 +608,9 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 @media (prefers-reduced-motion: reduce) { .pf-pill { transition: none; } }
 /* Share, beside the On time badge */
 .pf-pass-actions { display: flex; align-items: center; gap: 8px; }
-.pf-share { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border: 0; border-radius: 999px; background: var(--bg);
-  color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
-.pf-share:hover { background: var(--rule); color: var(--ink); }
+.pf-share { position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin: -3px -7px -3px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.pf-share::after { content: ""; position: absolute; inset: -8px; } /* a finger-sized target */
+.pf-share:hover { background: var(--bg); color: var(--ink); }
 .pf-share:focus-visible, .pf-skill:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* skills you can tap: they light up the stops and projects that used them */
 .pf-tags li.pf-skill-li { padding: 0; background: none; }
@@ -607,11 +652,11 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-motion .pf-tl.in .pf-tl-bar { transform: none; }
   .pf-motion .pf-tl .pf-tl-today { opacity: 0; transition: opacity .5s ease 1.2s; }
   .pf-motion .pf-tl.in .pf-tl-today { opacity: 1; }
-  .pf-motion .pf-tl.in .pf-st-now .pf-tl-bar { animation: pf-glow 2.8s ease-out 2s infinite; }
+  .pf-motion .pf-tl.in .pf-st-now .pf-tl-bar:not(.more, .before) { animation: pf-glow 2.8s ease-out 2s infinite; }
   @keyframes pf-glow { 0% { box-shadow: 0 0 0 0 rgba(242, 98, 46, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(242, 98, 46, 0); } }
   @keyframes pf-pulse { 0% { opacity: .55; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.3); } }
   /* gentle lift on hover */
-  .pf-motion .pf-card.in:hover, .pf-motion .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
+  .pf-motion .pf-card.in:hover, .pf-motion .pf-legs > .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
   .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
@@ -701,15 +746,16 @@ body.pf-max .pf-frame { visibility: hidden; }
 
 /* ---------- phones and tablets: finger-sized targets */
 @media (pointer: coarse) {
-  .pf-top { background: #eef0f3; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pf-top { background: #eef0f3; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pf-explore { padding: 12px 18px; }
   .pf-back { padding: 10px 14px; }
+  .pf-quick a { padding: 12px 18px 12px 15px; }
   .mac-light { position: relative; }
   .mac-light::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 }
 /* small phones: the boarding-pass route stays inside the card */
 @media (max-width: 400px) {
-  .pf-pass-main { padding: 22px 18px 20px; }
+  .pf-pass-main { padding: 22px 18px 20px; } .pf-pass-stub { padding-inline: 18px; }
   .pf-route { gap: 6px; } .pf-route b { font-size: 22px; }
   .pf-route span:not(.pf-label) { font-size: 12px; }
   .pf-route-line { min-width: 14px; }

@@ -223,7 +223,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 
 /* top bar: back control and name on the left, sections on the right */
 .pf-top { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 20px;
-  padding: 14px clamp(16px, 4vw, 48px); background: rgba(238, 240, 243, .86); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  padding: 14px clamp(16px, 4vw, 48px); background: rgba(238, 240, 243, .86); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); /* this order: the other way round the build drops the standard one */
   border-bottom: 1px solid rgba(15, 23, 41, .06); }
 .pf-top-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
 .pf-back { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--rule); background: var(--card);
@@ -246,12 +246,6 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-on-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 9px; border-radius: 999px;
   background: #e2f4e8; color: #0d6b35; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
 .pf-on-time::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
-/* flight details under the route */
-.pf-pass-info { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 14px 20px;
-  margin: 24px 0 0; padding-top: 18px; border-top: 1.5px dashed #dfe3ea; }
-.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--ink, #111827); white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
-.pf-pass-info dd.up { color: #8a5a00; }
-@media (max-width: 520px) { .pf-pass-info { grid-template-columns: 1fr 1fr; justify-content: stretch; } .pf-pass-info dd { font-size: 14px; } .pf-pass-info > div:first-child { grid-column: span 2; } }
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
@@ -270,8 +264,12 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-pass-stub::before { top: -12px; } .pf-pass-stub::after { bottom: -12px; }
 .pf-pass-stub .pf-label { color: rgba(255, 255, 255, .74); }
 .pf-pass-stub b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; margin-top: 4px; }
-.pf-pass-stub b.pf-gate { font-size: 16px; letter-spacing: -.005em; line-height: 1.25; }
-.pf-stub-sub { display: block; font-size: 12.5px; color: rgba(255, 255, 255, .78); margin-top: 2px; }
+/* flight details: Flight and Group side by side, longer ones on their own line */
+.pf-pass-info { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 14px 16px; margin: 0; }
+.pf-pass-info .wide, .pf-pass-info .full { grid-column: 1 / -1; }
+.pf-pass-info dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; font-feature-settings: 'zero', 'tnum'; }
+.pf-pass-info dd.up { color: #ffdc93; }
+.pf-pass-info dd.pf-stub-sub { font-size: 12.5px; font-weight: 400; color: rgba(255, 255, 255, .8); margin-top: 2px; }
 /* the square code: 8 x 8 bits, bright = 1, dim = 0 (see stub_code in site.yaml) */
 .pf-code2d { display: block; width: 85px; height: 85px; }
 .pf-code2d rect { fill: rgba(255, 255, 255, .2); }
@@ -283,54 +281,86 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .pf-map-key svg { flex: none; width: 10px; height: 10px; margin-left: 8px; }
 .pf-map-key .k-arr { fill: var(--ink); } .pf-map-key .k-now { fill: var(--now); } .pf-map-key .k-sch { fill: none; stroke: var(--ink); stroke-width: 1.3; }
-/* the route is wider than the card: it opens at the latest stop (scrolled right) and scrolls left into the past */
 /* the route as a flight log: one bar per stop on a shared time axis */
 .pf-tl { --nw: 168px; --gap: 14px; }
-.pf-tl-chart { position: relative; margin-top: 14px; padding: 22px 0 24px; }
-.pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 6px; pointer-events: none; }
-.pf-tl-year, .pf-tl-today { position: absolute; top: 0; bottom: 0; left: var(--l); border-left: 1px solid var(--rule); }
-.pf-tl-year b, .pf-tl-today b { position: absolute; top: 0; left: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+.pf-tl-box { container-type: inline-size; margin-top: 14px; }
+.pf-tl-chart { position: relative; padding: 24px 0 24px; }
+.pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 0; pointer-events: none; }
+/* the years: soft blocks rather than lines, so no line runs behind a name or a date */
+.pf-tl-year { position: absolute; top: 0; bottom: 22px; left: var(--l); width: var(--w); border-radius: 8px; }
+.pf-tl-year.odd { background: #f3f4f8; }
+.pf-tl-year b, .pf-tl-today b { position: absolute; top: 4px; left: 7px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
 /* drawn as a tile, not a dashed border: borders come out uneven from one device to the next.
    It starts below the year labels, so it never runs through one */
-.pf-tl-today { top: 20px; width: 2px; margin-left: -1px; border: 0; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
+.pf-tl-today { position: absolute; top: 24px; bottom: 0; left: var(--l); width: 2px; margin-left: -1px; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
 .pf-tl-today b { color: #b8411a; top: auto; bottom: 2px; left: auto; right: 5px; }
-.pf-tl-year { bottom: 22px; } /* clear of the word Today, which moves along underneath */
-.pf-tl-year.first, .pf-tl-year.no-line { border-left-color: transparent; }
-.pf-tl-year.first b { left: 0; }
-.pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
-.pf-tl-group { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.pf-tl-group:first-child { margin-top: 4px; }
-.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 30px; padding: 0 6px 0 0;
+.pf-tl-rows, .pf-tl-rows ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.pf-tl-head { display: block; padding: 10px 0 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.pf-tl-group:first-child .pf-tl-head { padding-top: 4px; }
+/* work, research and school: a thin line and some air between them */
+.pf-tl-group + .pf-tl-group { margin-top: 10px; border-top: 1px solid #d9dce5; }
+.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 38px;
   border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
 /* see-through, so the Today line shows under it (on phones it stays on after a tap) */
 .pf-tl-row:hover { background: rgba(15, 23, 41, .055); }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
-.pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.pf-tl-name { white-space: nowrap; padding-left: 6px; line-height: 1.25; }
+.pf-tl-when { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--muted); }
+/* Rice says when it lands */
+.pf-tl-when.pf-tl-land { font-weight: 600; color: #b8411a; }
 .pf-tl-track { position: relative; height: 14px; }
-.pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; background: var(--ink); }
-.pf-st-now .pf-tl-bar { background: var(--now); }
+.pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; --bar: var(--ink); background: var(--bar); }
+.pf-st-now .pf-tl-bar { --bar: var(--now); }
 /* everything still to come has the same outline (chart, cards, courses): a real border, as an
    inset shadow comes out thicker on some sides than others */
 .pf-st-scheduled .pf-tl-bar { box-sizing: border-box; background: var(--card); border: 1.5px solid var(--ink); }
-.pf-tl-bar.more { border-radius: 4px 0 0 4px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
-/* the dates appear over a bar while you point at (or focus) its row */
-.pf-tl-bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 7px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
-  background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0; transform: translateY(3px); transition: opacity .15s, transform .15s; pointer-events: none; }
-.pf-tl-bar.tip-r::after { left: auto; right: 0; }
-.pf-tl-row:hover .pf-tl-bar::after, .pf-tl-row:focus-visible .pf-tl-bar::after { opacity: 1; transform: none; }
-.pf-tl-bar.more::after { right: 30px; }
-@media (hover: none) { .pf-tl-bar::after { display: none; } }
+/* the fade is in the colour, not a mask: a mask would hide the bar's hover note too */
+.pf-tl-bar.more { border-radius: 4px 0 0 4px; background: linear-gradient(90deg, var(--bar) calc(100% - 26px), transparent); }
+/* the job title appears under a bar while you point at (or focus) it */
+.pf-tl-bar[data-tip]::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
+  background: var(--ink); color: #fff; font-size: 12px; font-weight: 500; line-height: 1.3; opacity: 0; transform: translateY(-3px); transition: opacity .15s, transform .15s; pointer-events: none; }
+/* began before the chart does: fades in from its left edge */
+.pf-tl-bar.before { border-radius: 0 4px 4px 0; background: linear-gradient(90deg, transparent, var(--bar) 26px); }
+.pf-tl-bar.tip-r[data-tip]::after { left: auto; right: 0; }
+.pf-tl-row:is(:hover, :focus-visible) .pf-tl-bar[data-tip]::after { opacity: 1; transform: none; }
+@media (hover: none) { .pf-tl-bar[data-tip]::after { display: none; } }
 @media (max-width: 600px) {
-  .pf-tl { --nw: 120px; --gap: 6px; }
+  .pf-tl { --nw: 122px; --gap: 6px; }
   /* the time axis is short here: slimmer bars, so a summer still reads as a bar and not a dot */
   .pf-tl-track, .pf-tl-bar { height: 11px; }
   .pf-tl-bar { min-width: 6px; border-radius: 3px; }
   .pf-tl-bar.more { border-radius: 3px 0 0 3px; }
+  .pf-tl-bar.before { border-radius: 0 3px 3px 0; }
   .pf-tl-name { font-size: 12.5px; padding-left: 2px; }
-  .pf-tl-name small { display: none; }
-  .pf-tl-year b { font-size: 10.5px; left: 3px; }
+  .pf-tl-when { font-size: 10.5px; }
+  .pf-tl-year { border-radius: 6px; }
+  .pf-tl-year b { font-size: 10.5px; left: 4px; }
+  .pf-tl-year.slim b { display: none; }
   .pf-tl-today b { font-size: 10.5px; }
+}
+/* room for shared rows: stops sit side by side unless their dates overlap, each named above its bar */
+@container (max-width: 814px) { .pf-tl-bar[data-tip]::after { display: none; } }
+@container (min-width: 815px) {
+  .pf-tl-grid { left: 0; }
+  .pf-tl-year:first-child b { left: 0; }
+  .pf-tl-head { padding: 12px 0 6px; }
+  .pf-tl-group + .pf-tl-group { margin-top: 16px; }
+  .pf-tl-rows ol { height: calc(var(--lanes) * 60px - 6px); }
+  .pf-tl-rows ol > li { position: absolute; top: calc(var(--lane) * 60px); left: 0; right: 0; height: 49px; pointer-events: none; }
+  .pf-tl-rows ol > li:is(:hover, :focus-within) { z-index: 2; }
+  /* only the name and the bar take the pointer: the rest of the row belongs to its neighbours */
+  .pf-tl-row { display: block; height: 100%; min-height: 0; }
+  .pf-tl-row:hover { background: none; }
+  .pf-tl-name, .pf-tl-bar { pointer-events: auto; }
+  .pf-tl-name { position: absolute; top: 0; height: 35px; padding: 0; border-radius: 4px; transition: color .15s; }
+  .pf-tl-name.left { left: var(--x); margin-left: var(--o); }
+  .pf-tl-name.right { right: var(--x); margin-right: var(--o); text-align: right; }
+  .pf-tl-row:is(:hover, :focus-visible) .pf-tl-name { color: var(--blue); }
+  .portfolio .pf-tl-rows .pf-tl-row:focus-visible { outline: none; }
+  .pf-tl-row:focus-visible .pf-tl-name { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pf-tl-track { position: absolute; top: 35px; left: 0; right: 0; }
+  /* back to back: a sliver of space between the two bars */
+  .pf-tl-bar.meets { width: calc(var(--w) - 2px); }
 }
 .pf-path { fill: none; stroke: #9aa3b2; stroke-width: 1.6; stroke-dasharray: 1.5 6; stroke-linecap: round; }
 .pf-stop { cursor: pointer; text-decoration: none; }
@@ -360,6 +390,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-leg { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s; }
 .pf-leg[open] { box-shadow: var(--shadow-lg); }
 /* you got here from the route chart: an outline that holds a moment, then fades */
+.pf-leg-plain:focus { outline: none; }
 .pf-leg.pf-landed { animation: pf-landed 2.2s ease-out; }
 @keyframes pf-landed { 0%, 50% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue), transparent 40%), var(--shadow-lg); } 100% { box-shadow: 0 0 0 2.5px transparent, var(--shadow-lg); } }
 .pf-leg summary, .pf-leg-head { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 22px; gap: 20px; align-items: center; padding: 18px 24px; list-style: none; }
@@ -382,8 +413,14 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
 .pf-chev::before { transition: transform .2s, top .2s; }
 .pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
-.pf-leg[open] .pf-chev::before { top: 9px; transform: rotate(-135deg); }
+.pf-leg[open] > summary .pf-chev::before { top: 9px; transform: rotate(-135deg); }
 .pf-leg-body { padding: 0 24px 20px calc(24px + 118px + 20px); border-top: 1px solid var(--rule); margin: 0; padding-top: 14px; }
+/* a folded group of jobs: one card, with its jobs as a list inside */
+.pf-fold-body { border-top: 1px solid var(--rule); }
+.pf-fold-body .pf-leg { border-radius: 0; box-shadow: none; background: none; }
+.pf-fold-body .pf-leg + .pf-leg { border-top: 1px solid var(--rule); }
+.pf-fold-body .pf-leg:last-child, .pf-fold-body .pf-leg:last-child > summary { border-radius: 0 0 16px 16px; }
+.pf-fold-body .pf-leg > summary:focus-visible { outline-offset: -3px; }
 .pf-points { margin: 0; padding-left: 18px; }
 .pf-points li { margin: 3px 0; }
 .pf-points li::marker { color: #9aa3b2; }
@@ -463,7 +500,8 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 }
 @media (max-width: 860px) {
   .pf-pass { grid-template-columns: 1fr; }
-  .pf-pass-stub { flex-direction: row; align-items: center; padding: 20px 24px; }
+  .pf-pass-stub { flex-flow: row wrap; align-items: flex-start; padding: 22px 40px 24px; }
+  .pf-pass-info { order: 3; flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 14px 32px; justify-content: flex-start; }
   .pf-pass-stub::before, .pf-pass-stub::after { top: -12px; bottom: auto; }
   .pf-pass-stub::before { left: -12px; } .pf-pass-stub::after { left: auto; right: -12px; }
   .pf-pass-stub b { font-size: 34px; }
@@ -474,11 +512,13 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-pass-main { padding: 26px 22px 24px; }
   .pf-route { gap: 10px; margin-top: 22px; } .pf-route b { font-size: 26px; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
-  .pf-pass-stub > div:nth-child(2) { display: none; }
+  .pf-pass-stub { padding-inline: 22px; }
+  .pf-pass-info .full { flex-basis: 100%; }
   .pf-map { padding: 16px 14px 6px; }
   .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
   .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
   .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .pf-fold > summary .pf-code span { position: static; width: auto; height: auto; clip-path: none; }
   /* under the chevron too, so the dates and labels fit on one line */
   .pf-when-col { grid-column: 2 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; text-align: left; flex-wrap: wrap; }
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
@@ -521,7 +561,16 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* what I'm looking for next, on the boarding pass */
-.pf-seeking { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--blue-soft); color: var(--ink-2); font-size: 14.5px; line-height: 1.5; max-width: 62ch; }
+.pf-seeking { margin: 16px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; max-width: 54ch; text-wrap: pretty; }
+.pf-seeking b { font-weight: 600; color: var(--ink); }
+.pf-nb { white-space: nowrap; }
+/* Email and LinkedIn, right under what I'm looking for */
+.pf-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.pf-quick a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px 8px 13px; border: 1px solid var(--blue); border-radius: 99px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .15s, color .15s, scale .12s ease; }
+.pf-quick a:first-child { background: var(--blue); color: #fff; }
+.pf-quick a:hover { background: var(--blue-soft); }
+.pf-quick a:first-child:hover { background: #1e40af; }
+.pf-quick a:active { scale: .95; }
 /* "Poster" on a closed stop that has one */
 .pf-badge-poster { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--blue-soft); color: var(--blue); white-space: nowrap; }
 /* projects: stops without a city code */
@@ -532,7 +581,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-proj .pf-when-col { grid-column: 1 / -1; }
   .pf-proj .pf-chev, .pf-proj .pf-chev-space { grid-column: 2; }
   .pf-proj .pf-leg-body { padding-left: 16px; }
-  .pf-seeking { font-size: 14px; padding: 9px 12px; }
+  .pf-seeking { font-size: 15px; }
 }
 /* Education: labelled facts and courses by term */
 .pf-factlist { display: grid; gap: 0; margin: 0 0 4px; }
@@ -547,10 +596,6 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-term-name span { margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); font-size: 11.5px; font-weight: 600; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
-/* the Rice row of the route chart says when it lands: under the name, clear of the chart's lines */
-.pf-tl-land { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 600; line-height: 1.25; color: #b8411a; }
-.pf-tl-row:has(.pf-tl-land) { padding-block: 5px; }
-@media (max-width: 600px) { .pf-tl-land { font-size: 10.5px; } }
 @media (max-width: 600px) { .pf-factlist > div { grid-template-columns: 1fr; gap: 2px; } }
 @media print { .pf-term li { border: 0; padding: 0 8px 0 0; } }
 /* a research poster inside its stop: a preview that opens the PDF */
@@ -575,9 +620,9 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 @media (prefers-reduced-motion: reduce) { .pf-pill { transition: none; } }
 /* Share, beside the On time badge */
 .pf-pass-actions { display: flex; align-items: center; gap: 8px; }
-.pf-share { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 9px; border: 0; border-radius: 999px; background: var(--bg);
-  color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
-.pf-share:hover { background: var(--rule); color: var(--ink); }
+.pf-share { position: relative; display: grid; place-items: center; width: 28px; height: 28px; margin: -3px -7px -3px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+.pf-share::after { content: ""; position: absolute; inset: -8px; } /* a finger-sized target */
+.pf-share:hover { background: var(--bg); color: var(--ink); }
 .pf-share:focus-visible, .pf-skill:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 /* skills you can tap: they light up the stops and projects that used them */
 .pf-tags li.pf-skill-li { padding: 0; background: none; }
@@ -619,11 +664,11 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-motion .pf-tl.in .pf-tl-bar { transform: none; }
   .pf-motion .pf-tl .pf-tl-today { opacity: 0; transition: opacity .5s ease 1.2s; }
   .pf-motion .pf-tl.in .pf-tl-today { opacity: 1; }
-  .pf-motion .pf-tl.in .pf-st-now .pf-tl-bar { animation: pf-glow 2.8s ease-out 2s infinite; }
+  .pf-motion .pf-tl.in .pf-st-now .pf-tl-bar:not(.more, .before) { animation: pf-glow 2.8s ease-out 2s infinite; }
   @keyframes pf-glow { 0% { box-shadow: 0 0 0 0 rgba(242, 98, 46, .45); } 70%, 100% { box-shadow: 0 0 0 7px rgba(242, 98, 46, 0); } }
   @keyframes pf-pulse { 0% { opacity: .55; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(2.3); } }
   /* gentle lift on hover */
-  .pf-motion .pf-card.in:hover, .pf-motion .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
+  .pf-motion .pf-card.in:hover, .pf-motion .pf-legs > .pf-leg.in:not([open]):hover { translate: 0 -2px; box-shadow: var(--shadow-lg); }
   .pf-motion .pf-leg[open] .pf-leg-body { animation: pf-open .35s ease both; }
   @keyframes pf-open { from { opacity: 0; transform: translateY(-4px); } }
 }
@@ -713,15 +758,16 @@ body.pf-max .pf-frame { visibility: hidden; }
 
 /* ---------- phones and tablets: finger-sized targets */
 @media (pointer: coarse) {
-  .pf-top { background: #eef0f3; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .pf-top { background: #eef0f3; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pf-explore { padding: 12px 18px; }
   .pf-back { padding: 10px 14px; }
+  .pf-quick a { padding: 12px 18px 12px 15px; }
   .mac-light { position: relative; }
   .mac-light::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; }
 }
 /* small phones: the boarding-pass route stays inside the card */
 @media (max-width: 400px) {
-  .pf-pass-main { padding: 22px 18px 20px; }
+  .pf-pass-main { padding: 22px 18px 20px; } .pf-pass-stub { padding-inline: 18px; }
   .pf-route { gap: 6px; } .pf-route b { font-size: 22px; }
   .pf-route span:not(.pf-label) { font-size: 12px; }
   .pf-route-line { min-width: 14px; }
@@ -747,7 +793,8 @@ body.pf-max .pf-frame { visibility: hidden; }
             <h1 id="pf-name">Brian Stevenson</h1>
             <p class="pf-headline">Electrical &amp; Computer Engineering @ Rice University</p>
             <p class="pf-subheadline">Incoming Software Engineer Intern @ Iridium, a Rocket Lab Company</p>
-            <p class="pf-seeking">Seeking 2027–2028 internship and co-op opportunities across electrical and computer engineering, with particular interests in digital hardware, FPGA/ASIC design, and embedded systems.</p>
+            <p class="pf-seeking"><b>Seeking 2027–2028 internships and <span class="pf-nb">co-ops</span></b> in digital hardware, FPGA/ASIC design and embedded systems.</p>
+            <p class="pf-quick"><a href="mailto:bs163@rice.edu" rel="noopener" title="bs163@rice.edu"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.75"/><path d="m2.5 4.75 5.5 4 5.5-4"/></svg>Email</a><a href="https://www.linkedin.com/in/stevensonbrianj" rel="noopener" title="linkedin.com/in/stevensonbrianj"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5H4A1.5 1.5 0 0 0 2.5 5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.2 2.8 7.5 8.5"/></svg>LinkedIn</a></p>
             <div class="pf-route" role="img" aria-label="Phoenix to Manila via Los Angeles, seat 10A">
               <div><span class="pf-label">From</span><b>PHX</b><span>Phoenix</span></div>
               <div class="pf-route-line"><i class="pf-plane"></i></div>
@@ -755,11 +802,10 @@ body.pf-max .pf-frame { visibility: hidden; }
               <div class="pf-route-line"><i class="pf-plane"></i></div>
               <div><span class="pf-label">To</span><b>MNL</b><span>Manila</span></div>
             </div>
-            <dl class="pf-pass-info"><div><dt class="pf-label">Arrives</dt><dd>05 MAY 2029</dd></div><div><dt class="pf-label">Flight</dt><dd>0x7ED</dd></div><div><dt class="pf-label">Lands</dt><dd class="pf-countdown" data-countdown="2029-05-05 17:05" data-time="5:05 PM">5:05 PM</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div><dt class="pf-label">Class</dt><dd class="pf-upgrade" data-upgrade="First Class" data-needs="laptop ife window shade sky reading_light sound tray passport ticket notebook safety_card sketchbook guidebook meal boba carry_on aisle walk">Premium Economy</dd></div></dl>
           </div>
-          <div class="pf-pass-stub" aria-hidden="true">
+          <div class="pf-pass-stub">
             <div><span class="pf-label">Seat</span><b>10A</b></div>
-            <div><span class="pf-label">Gate</span><b class="pf-gate">Rice University</b><span class="pf-stub-sub">Arrives 05 MAY 2029</span></div>
+            <dl class="pf-pass-info"><div><dt class="pf-label">Flight</dt><dd>0x7ED</dd></div><div><dt class="pf-label">Group</dt><dd>2</dd></div><div class="wide"><dt class="pf-label">Class</dt><dd class="pf-upgrade" data-upgrade="First Class" data-needs="laptop ife window shade sky reading_light sound tray passport ticket notebook safety_card sketchbook guidebook meal boba carry_on aisle walk">Premium Economy</dd></div><div class="full"><dt class="pf-label">Arrives</dt><dd>05 MAY 2029</dd><dd class="pf-stub-sub pf-countdown" data-countdown="2029-05-05 17:05" data-time="5:05 PM">Lands 5:05 PM</dd></div></dl>
             <svg class="pf-code2d" viewBox="0 0 85 85" aria-hidden="true"><rect x="0" y="0" width="8" height="8" rx="2"/><rect class="on" x="11" y="0" width="8" height="8" rx="2"/><rect x="22" y="0" width="8" height="8" rx="2"/><rect x="33" y="0" width="8" height="8" rx="2"/><rect class="on" x="44" y="0" width="8" height="8" rx="2"/><rect x="55" y="0" width="8" height="8" rx="2"/><rect x="66" y="0" width="8" height="8" rx="2"/><rect x="77" y="0" width="8" height="8" rx="2"/><rect x="0" y="11" width="8" height="8" rx="2"/><rect class="on" x="11" y="11" width="8" height="8" rx="2"/><rect x="22" y="11" width="8" height="8" rx="2"/><rect x="33" y="11" width="8" height="8" rx="2"/><rect class="on" x="44" y="11" width="8" height="8" rx="2"/><rect x="55" y="11" width="8" height="8" rx="2"/><rect x="66" y="11" width="8" height="8" rx="2"/><rect class="on" x="77" y="11" width="8" height="8" rx="2"/><rect x="0" y="22" width="8" height="8" rx="2"/><rect class="on" x="11" y="22" width="8" height="8" rx="2"/><rect x="22" y="22" width="8" height="8" rx="2"/><rect class="on" x="33" y="22" width="8" height="8" rx="2"/><rect x="44" y="22" width="8" height="8" rx="2"/><rect x="55" y="22" width="8" height="8" rx="2"/><rect class="on" x="66" y="22" width="8" height="8" rx="2"/><rect x="77" y="22" width="8" height="8" rx="2"/><rect x="0" y="33" width="8" height="8" rx="2"/><rect class="on" x="11" y="33" width="8" height="8" rx="2"/><rect x="22" y="33" width="8" height="8" rx="2"/><rect x="33" y="33" width="8" height="8" rx="2"/><rect x="44" y="33" width="8" height="8" rx="2"/><rect class="on" x="55" y="33" width="8" height="8" rx="2"/><rect x="66" y="33" width="8" height="8" rx="2"/><rect class="on" x="77" y="33" width="8" height="8" rx="2"/><rect x="0" y="44" width="8" height="8" rx="2"/><rect x="11" y="44" width="8" height="8" rx="2"/><rect class="on" x="22" y="44" width="8" height="8" rx="2"/><rect x="33" y="44" width="8" height="8" rx="2"/><rect x="44" y="44" width="8" height="8" rx="2"/><rect x="55" y="44" width="8" height="8" rx="2"/><rect x="66" y="44" width="8" height="8" rx="2"/><rect x="77" y="44" width="8" height="8" rx="2"/><rect x="0" y="55" width="8" height="8" rx="2"/><rect class="on" x="11" y="55" width="8" height="8" rx="2"/><rect x="22" y="55" width="8" height="8" rx="2"/><rect x="33" y="55" width="8" height="8" rx="2"/><rect class="on" x="44" y="55" width="8" height="8" rx="2"/><rect class="on" x="55" y="55" width="8" height="8" rx="2"/><rect x="66" y="55" width="8" height="8" rx="2"/><rect class="on" x="77" y="55" width="8" height="8" rx="2"/><rect x="0" y="66" width="8" height="8" rx="2"/><rect class="on" x="11" y="66" width="8" height="8" rx="2"/><rect x="22" y="66" width="8" height="8" rx="2"/><rect x="33" y="66" width="8" height="8" rx="2"/><rect x="44" y="66" width="8" height="8" rx="2"/><rect class="on" x="55" y="66" width="8" height="8" rx="2"/><rect x="66" y="66" width="8" height="8" rx="2"/><rect class="on" x="77" y="66" width="8" height="8" rx="2"/><rect x="0" y="77" width="8" height="8" rx="2"/><rect x="11" y="77" width="8" height="8" rx="2"/><rect class="on" x="22" y="77" width="8" height="8" rx="2"/><rect x="33" y="77" width="8" height="8" rx="2"/><rect x="44" y="77" width="8" height="8" rx="2"/><rect x="55" y="77" width="8" height="8" rx="2"/><rect x="66" y="77" width="8" height="8" rx="2"/><rect class="on" x="77" y="77" width="8" height="8" rx="2"/></svg>
           </div>
         </div>
@@ -767,54 +813,61 @@ body.pf-max .pf-frame { visibility: hidden; }
         
     <figure class="pf-map pf-tl">
       <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><svg class="k-arr" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>Landed <svg class="k-now" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>In flight <svg class="k-sch" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Scheduled</span></figcaption>
-      <div class="pf-tl-chart">
-        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year first" style="--l:0%"><b>2024</b></span><span class="pf-tl-year" style="--l:20.93%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%"><b>2026</b></span><span class="pf-tl-year no-line" style="--l:76.74%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.59%"><b>Today</b></span></div>
+      <div class="pf-tl-box"><div class="pf-tl-chart">
+        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year" style="--l:0.00%;--w:20.93%"><b>2024</b></span><span class="pf-tl-year odd" style="--l:20.93%;--w:27.91%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%;--w:27.91%"><b>2026</b></span><span class="pf-tl-year odd" style="--l:76.74%;--w:23.26%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.52%"><b>Today</b></span></div>
         <ol class="pf-tl-rows">
-        <li class="pf-tl-group" aria-hidden="true">Experience</li>
-        <li><a class="pf-tl-row pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027, Scheduled" style="--i:0">
-          <span class="pf-tl-name">Iridium<small>PHX</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:88.37%;--w:9.30%" data-tip="Software Engineer Intern (incoming) · Summer 2027"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026, Landed" style="--i:1">
-          <span class="pf-tl-name">Nordstrom<small>SCF</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:58.14%;--w:9.30%" data-tip="Logistics Processor · May – Aug 2026"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025, Landed" style="--i:2">
-          <span class="pf-tl-name">BYLT<small>SCF</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:30.23%;--w:9.30%" data-tip="Stock and Sales Associate · May – Aug 2025"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025, Landed" style="--i:3">
-          <span class="pf-tl-name">Whole Foods<small>PHX</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:20.93%;--w:16.28%" data-tip="In-Store Shopper · Jan – Jul 2025"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025, Landed" style="--i:4">
-          <span class="pf-tl-name">Kohl’s<small>SCF</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:13.95%;--w:9.30%" data-tip="Stockroom Operations Associate · Oct 2024 – Jan 2025"></span></span>
-        </a></li>
-        <li class="pf-tl-group" aria-hidden="true">Research</li>
-        <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present, In flight" style="--i:5">
-          <span class="pf-tl-name">RISE Lab<small>HOU</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:67.44%;--w:9.30%" data-tip="Undergraduate Researcher · Sep 2026 – Present"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026, Landed" style="--i:6">
-          <span class="pf-tl-name">Army Research Lab<small>HOU</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Undergraduate Researcher · Jan – May 2026"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026, Landed" style="--i:7">
-          <span class="pf-tl-name">Space Force</span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Machine Learning Researcher · Jan – May 2026"></span></span>
-        </a></li>
-        <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024, Landed" style="--i:8">
-          <span class="pf-tl-name">UArizona KEYS<small>TUS</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:2.33%;--w:6.98%" data-tip="Optical Science Research Intern · May – Jul 2024"></span></span>
-        </a></li>
-        <li class="pf-tl-group" aria-hidden="true">Education</li>
-        <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029, In flight" style="--i:9">
-          <span class="pf-tl-name">Rice University<small>HOU</small><span class="pf-tl-land">Arrives 05 MAY 2029</span></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar more" style="--l:37.21%;--w:62.79%" data-tip="B.S. Electrical and Computer Engineering · Aug 2025 – May 2029 · Arrives 05 MAY 2029"></span></span>
-        </a></li>
+        <li class="pf-tl-group"><span class="pf-tl-head" aria-hidden="true">Experience</span><ol style="--lanes:2">
+          <li style="--lane:0"><a class="pf-tl-row pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027, Scheduled" style="--i:0">
+            <span class="pf-tl-name left" style="--x:88.37%;--o:0px">Iridium<span class="pf-tl-when">Summer 2027</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:88.37%;--w:6.98%" data-tip="Software Engineer Intern"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026, Landed" style="--i:1">
+            <span class="pf-tl-name left" style="--x:58.14%;--o:0px">Nordstrom<span class="pf-tl-when">05/2026 – 08/2026</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:58.14%;--w:6.98%" data-tip="Logistics Processor"></span></span>
+          </a></li>
+          <li style="--lane:1"><a class="pf-tl-row pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025, Landed" style="--i:2">
+            <span class="pf-tl-name left" style="--x:30.23%;--o:0px">BYLT<span class="pf-tl-when">05/2025 – 08/2025</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:30.23%;--w:6.98%" data-tip="Stock and Sales Associate"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025, Landed" style="--i:3">
+            <span class="pf-tl-name left" style="--x:20.93%;--o:0px">Whole Foods<span class="pf-tl-when">01/2025 – 07/2025</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:20.93%;--w:13.95%" data-tip="In-Store Shopper"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025, Landed" style="--i:4">
+            <span class="pf-tl-name right" style="--x:79.07%;--o:8px">Kohl’s<span class="pf-tl-when">10/2024 – 01/2025</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar meets" style="--l:13.95%;--w:6.98%" data-tip="Stockroom Operations Associate"></span></span>
+          </a></li>
+        </ol></li>
+        <li class="pf-tl-group"><span class="pf-tl-head" aria-hidden="true">Research</span><ol style="--lanes:2">
+          <li style="--lane:0"><a class="pf-tl-row pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present, In flight" style="--i:5">
+            <span class="pf-tl-name right" style="--x:23.48%;--o:8px">RISE Lab<span class="pf-tl-when">Since 09/2026</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:67.44%;--w:9.08%" data-tip="Undergraduate Researcher"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026, Landed" style="--i:6">
+            <span class="pf-tl-name left" style="--x:48.84%;--o:0px">Army Research Lab<span class="pf-tl-when">01/2026 – 05/2026</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:9.30%" data-tip="Undergraduate Researcher"></span></span>
+          </a></li>
+          <li style="--lane:1"><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026, Landed" style="--i:7">
+            <span class="pf-tl-name left" style="--x:48.84%;--o:0px">Space Force<span class="pf-tl-when">01/2026 – 05/2026</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:9.30%" data-tip="Machine Learning Researcher"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024, Landed" style="--i:8">
+            <span class="pf-tl-name left" style="--x:2.33%;--o:0px">UArizona KEYS<span class="pf-tl-when">05/2024 – 07/2024</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:2.33%;--w:4.65%" data-tip="Optical Science Research Intern"></span></span>
+          </a></li>
+        </ol></li>
+        <li class="pf-tl-group"><span class="pf-tl-head" aria-hidden="true">Education</span><ol style="--lanes:1">
+          <li style="--lane:0"><a class="pf-tl-row pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029, In flight" style="--i:9">
+            <span class="pf-tl-name left" style="--x:37.21%;--o:0px">Rice University<span class="pf-tl-when pf-tl-land">Arrives 05/05/2029</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar more" style="--l:37.21%;--w:62.79%" data-tip="B.S. Electrical and Computer Engineering"></span></span>
+          </a></li>
+          <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-saguaro-high-school" aria-label="Saguaro High School, Aug 2021 – May 2025, Landed" style="--i:10">
+            <span class="pf-tl-name left" style="--x:0.00%;--o:0px">Saguaro High<span class="pf-tl-when">08/2021 – 05/2025</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar before" style="--l:0.00%;--w:30.23%"></span></span>
+          </a></li>
+        </ol></li>
         </ol>
-      </div>
+      </div></div>
     </figure>
       </div>
       
@@ -822,7 +875,7 @@ body.pf-max .pf-frame { visibility: hidden; }
       <div class="pf-section-head"><h2 id="pf-h-about">About</h2></div>
       <div class="pf-panel pf-about"><p>I&#39;m studying Electrical and Computer Engineering at Rice University, with a specialization in AI and Systems and a minor in Data Science.</p><p>My research experience spans power delivery hardware design for an ASIC-FPGA neural recording platform, terahertz ellipsometry for nondestructive materials characterization, multimodal machine learning for video anomaly detection, and 2D semiconductor fabrication.</p><p>I&#39;ll be joining Iridium, a Rocket Lab Company, as a Software Engineer Intern for summer 2027.</p>
       <h3 class="pf-sub">Interests</h3>
-      <ul class="pf-tags"><li>Hardware engineering</li><li>Digital hardware design</li><li>FPGA development and RTL design</li><li>ASIC and integrated circuit design</li><li>Computer architecture</li><li>Embedded systems and firmware</li><li>Hardware-software integration</li><li>Software engineering</li><li>Systems engineering</li><li>High-performance computing</li><li>Networking and communications systems</li><li>Satellite and wireless communications</li><li>Aerospace and space technology</li><li>Artificial intelligence and machine learning</li><li>Technical program management</li></ul></div>
+      <ul class="pf-tags"><li>Hardware engineering</li><li>Digital hardware design</li><li>FPGA development and RTL design</li><li>ASIC and integrated circuit design</li><li>Computer architecture</li><li>Embedded systems and firmware</li><li>Hardware-software integration</li><li>Software engineering</li><li>Systems engineering</li><li>Satellite and wireless communications</li><li>Aerospace and space technology</li><li>Technical program management</li></ul></div>
       
     </section>
     <section class="pf-section" id="pf-experience" aria-labelledby="pf-h-experience">
@@ -830,7 +883,11 @@ body.pf-max .pf-frame { visibility: hidden; }
       <div class="pf-legs"><details class="pf-leg" id="pf-e-iridium-a-rocket-lab-company"><summary>
       <span class="pf-code"><b>PHX</b><span>Phoenix Area, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Software Engineer Intern</span><span class="pf-org">Iridium, a Rocket Lab Company</span></span>
-      <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg" id="pf-e-nordstrom"><summary>
+      <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg pf-fold"><summary>
+      <span class="pf-code"><b>4</b><span>jobs</span></span>
+      <span class="pf-what"><span class="pf-role">Retail &amp; Operations</span><span class="pf-org">Nordstrom&nbsp;· BYLT&nbsp;· Whole&nbsp;Foods&nbsp;· Kohl’s</span></span>
+      <span class="pf-when-col"><span class="pf-when">2024 – 2026</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev" aria-hidden="true"></span></summary>
+      <div class="pf-fold-body"><details class="pf-leg" id="pf-e-nordstrom"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Logistics Processor</span><span class="pf-org">Nordstrom</span></span>
       <span class="pf-when-col"><span class="pf-when">May – Aug 2026</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.</li><li>Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.</li><li>Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.</li><li>Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Supply chain operations</li><li>Logistics</li><li>Inventory management systems</li><li>Inventory control</li><li>Order fulfillment</li><li>Quality control</li><li>Key performance indicators (KPIs)</li></ul></div></details><details class="pf-leg" id="pf-e-bylt-premium-basics"><summary>
@@ -842,7 +899,7 @@ body.pf-max .pf-frame { visibility: hidden; }
       <span class="pf-when-col"><span class="pf-when">Jan – Jul 2025</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.</li><li>Monitored personal performance metrics and adjusted shopping methods to improve efficiency.</li><li>Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.</li><li>Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>E-commerce fulfillment</li><li>Performance monitoring</li><li>Continuous improvement</li><li>Quality control</li><li>Inventory rotation (FIFO)</li><li>Procedural compliance</li><li>Customer service</li></ul></div></details><details class="pf-leg" id="pf-e-kohl-s"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Stockroom Operations Associate</span><span class="pf-org">Kohl’s</span></span>
-      <span class="pf-when-col"><span class="pf-when">Oct 2024 – Jan 2025</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).</li><li>Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.</li><li>Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.</li><li>Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Logistics</li><li>Reverse logistics</li><li>Inventory management systems</li><li>Order fulfillment</li><li>Problem-solving</li><li>Task prioritization</li><li>Customer service</li></ul></div></details></div>
+      <span class="pf-when-col"><span class="pf-when">Oct 2024 – Jan 2025</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).</li><li>Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.</li><li>Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.</li><li>Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Logistics</li><li>Reverse logistics</li><li>Inventory management systems</li><li>Order fulfillment</li><li>Problem-solving</li><li>Task prioritization</li><li>Customer service</li></ul></div></details></div></details></div>
       
     </section>
     <section class="pf-section" id="pf-research" aria-labelledby="pf-h-research">
@@ -893,7 +950,10 @@ body.pf-max .pf-frame { visibility: hidden; }
     <div class="pf-term"><p class="pf-term-name">Spring 2027 <span>Next term</span></p>
       <ul><li>Signals, Systems, and Transforms</li><li>Physical Electronics II</li><li>Analog Circuits</li></ul></div>
     <div class="pf-term"><p class="pf-term-name">Fall 2027 <span>Planned</span></p>
-      <ul><li>Digital Logic Design</li><li>Random Signals</li></ul></div></div></div></details></div>
+      <ul><li>Digital Logic Design</li><li>Random Signals</li></ul></div></div></div></details><div class="pf-leg pf-leg-plain" id="pf-e-saguaro-high-school"><div class="pf-leg-head">
+      <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
+      <span class="pf-what"><span class="pf-role">Saguaro High School</span></span>
+      <span class="pf-when-col"><span class="pf-when">Aug 2021 – May 2025</span><span class="pf-status pf-st-arrived">Landed</span></span><span class="pf-chev-space" aria-hidden="true"></span></div></div></div>
       
     </section>
     <section class="pf-section" id="pf-leadership" aria-labelledby="pf-h-leadership">
@@ -943,7 +1003,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 (function setupMotion(root, scroller) {
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
 	root.classList.add("pf-motion");
-	const targets = root.querySelectorAll(".pf-pass, .pf-map, .pf-section-head, .pf-panel, .pf-leg, .pf-card");
+	const targets = root.querySelectorAll(".pf-pass, .pf-map, .pf-section-head, .pf-panel, .pf-legs > .pf-leg, .pf-card");
 	const io = new IntersectionObserver((entries) => {
 		for (const en of entries) {
 			if (!en.isIntersecting) continue;
@@ -1058,12 +1118,22 @@ body.pf-max .pf-frame { visibility: hidden; }
 			writeHash();
 		});
 	}, { passive: true });
+	const unfold = (el) => {
+		for (let d = el.parentElement?.closest("details"); d; d = d.parentElement?.closest("details")) {
+			d.style.transition = "none";
+			d.classList.add("in");
+			d.open = true;
+		}
+	};
 	const jump = (first) => {
 		if (location.hash.length < 2) return;
 		const name = CSS.escape(decodeURIComponent(location.hash.slice(1)));
 		const short = root.querySelector("#pf-" + name);
 		const el = short && short.classList.contains("pf-section") ? short : first ? root.querySelector("#" + name) : null;
-		if (el) requestAnimationFrame(() => el.scrollIntoView());
+		if (el) {
+			unfold(el);
+			requestAnimationFrame(() => el.scrollIntoView());
+		}
 	};
 	const sections = Array.prototype.slice.call(root.querySelectorAll(".pf-section"));
 	const topBar = root.querySelector(".pf-top");
@@ -1125,6 +1195,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 		const target = link && root.querySelector(link.getAttribute("href"));
 		if (!link || !target) return;
 		ev.preventDefault();
+		unfold(target);
 		if (target instanceof HTMLDetailsElement) target.open = true;
 		try {
 			history.pushState(history.state, "", link.href);
@@ -1133,7 +1204,9 @@ body.pf-max .pf-frame { visibility: hidden; }
 		target.classList.add("in");
 		target.scrollIntoView();
 		target.style.transition = "";
-		target.querySelector("summary")?.focus({ preventScroll: true });
+		const spot = target.querySelector("summary") ?? target;
+		if (spot === target) target.tabIndex = -1;
+		spot.focus({ preventScroll: true });
 		target.classList.remove("pf-landed");
 		target.offsetWidth;
 		target.classList.add("pf-landed");
@@ -1283,7 +1356,9 @@ body.pf-max .pf-frame { visibility: hidden; }
 		const share = document.createElement("button");
 		share.type = "button";
 		share.className = "pf-share";
-		share.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M8 10.5V2.2M5 5 8 2l3 3M4.5 7.5H4a1.5 1.5 0 0 0-1.5 1.5v4A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V9A1.5 1.5 0 0 0 12 7.5h-.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span>" + T.share + "</span>";
+		share.innerHTML = "<svg viewBox=\"0 0 16 16\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M8 10.5V2.2M5 5 8 2l3 3M4.5 7.5H4a1.5 1.5 0 0 0-1.5 1.5v4A1.5 1.5 0 0 0 4 14.5h8a1.5 1.5 0 0 0 1.5-1.5V9A1.5 1.5 0 0 0 12 7.5h-.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>";
+		share.title = T.share;
+		share.setAttribute("aria-label", T.share);
 		const touch = window.matchMedia("(pointer: coarse)").matches;
 		const nav = navigator;
 		if (nav.share || navigator.clipboard && window.isSecureContext) {
@@ -1360,6 +1435,7 @@ body.pf-max .pf-frame { visibility: hidden; }
 			});
 			holders.forEach((h) => {
 				h.classList.add("pf-found");
+				unfold(h);
 				if (h instanceof HTMLDetailsElement) h.open = true;
 			});
 			say((holders.length === 1 ? T.skill_hit : T.skill_hits).replace("{skill}", name).replace("{n}", String(holders.length)));
@@ -1415,8 +1491,8 @@ body.pf-max .pf-frame { visibility: hidden; }
 		tick();
 		setInterval(tick, 6e4);
 	}
-})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"in {n} days","countdown_day":"tomorrow","countdown_today":"Today, {time}","countdown_done":"Landed"});
-console.log("┌─────────────────────────────┐\n│ PASSENGER   Brian Stevenson │\n│ ROUTE       PHX → LAX → MNL │\n│ ARRIVES     05 MAY 2029     │\n│ FLIGHT      0x7ED           │\n│ SEAT        10A             │\n│ EMAIL       bs163@rice.edu  │\n└─────────────────────────────┘\nYou found the cockpit. Thanks for looking under the hood!\nP.S. The square code on my boarding pass isn't random.");
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"Lands in {n} days","countdown_day":"Lands tomorrow","countdown_today":"Lands today, {time}","countdown_done":"Landed"});
+console.log("┌─────────────────────────────┐\n│ PASSENGER   Brian Stevenson │\n│ ROUTE       PHX → LAX → MNL │\n│ FLIGHT      0x7ED           │\n│ GROUP       2               │\n│ ARRIVES     05 MAY 2029     │\n│ SEAT        10A             │\n│ EMAIL       bs163@rice.edu  │\n└─────────────────────────────┘\nYou found the cockpit. Thanks for looking under the hood!\nP.S. The square code on my boarding pass isn't random.");
 </script>
 </body>
 </html>
