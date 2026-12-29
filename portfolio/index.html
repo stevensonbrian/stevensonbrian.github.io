@@ -240,7 +240,8 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 
 /* hero: the boarding pass */
 .pf-pass { position: relative; display: grid; grid-template-columns: 1fr 250px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-lg); overflow: hidden; }
-.pf-pass-main { padding: 34px 40px 32px; min-width: 0; }
+.pf-pass-main { display: flex; flex-direction: column; align-items: stretch; padding: 34px 40px 32px; min-width: 0; }
+.pf-pass-main > .pf-quick { margin-bottom: 28px; }
 /* top line of the pass: PASSENGER and a flight-status badge */
 .pf-pass-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pf-on-time { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 9px; border-radius: 999px;
@@ -249,7 +250,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-hero h1 { font-size: clamp(38px, 6vw, 58px); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; margin: 8px 0 8px; color: var(--ink); }
 .pf-headline { margin: 0; color: var(--ink-2); font-size: 17px; }
 .pf-subheadline { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
-.pf-route { display: flex; align-items: center; gap: 20px; margin-top: 30px; }
+.pf-route { display: flex; align-items: center; gap: 20px; margin-top: auto; }
 .pf-route > div:not(.pf-route-line) { display: flex; flex-direction: column; gap: 3px; }
 .pf-route b { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 .pf-route span:not(.pf-label) { font-size: 13px; color: var(--muted); }
@@ -510,7 +511,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 @media (max-width: 640px) {
   .pf-top-name { display: none; }
   .pf-pass-main { padding: 26px 22px 24px; }
-  .pf-route { gap: 10px; margin-top: 22px; } .pf-route b { font-size: 26px; }
+  .pf-route { gap: 10px; } .pf-route b { font-size: 26px; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
   .pf-pass-stub { padding-inline: 22px; }
   .pf-pass-info .full { flex-basis: 100%; }
@@ -556,6 +557,33 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--rule), 0 6px 18px rgba(15, 23, 41, .14); cursor: pointer;
   opacity: 0; scale: .8; transition: opacity .2s ease, scale .2s ease; }
 .pf-totop-wrap.show .pf-totop { opacity: 1; scale: 1; pointer-events: auto; }
+/* what I'm looking for: a card that slides in at the left and shrinks to a small tab */
+.has-seek .pf-seeking { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.pf-seek-wrap { position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 21; padding: 0 clamp(14px, 3vw, 28px); pointer-events: none; }
+.pf-seek { position: absolute; bottom: 0; left: clamp(14px, 3vw, 28px); right: clamp(14px, 3vw, 28px); }
+.pf-seek-card, .pf-seek-tab { position: absolute; left: 0; bottom: 0; box-sizing: border-box; border: 0; background: #131a2e; color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 34px -8px rgba(15, 23, 41, .45); visibility: hidden; opacity: 0; transform-origin: 0 100%; transition: opacity .22s ease, transform .3s cubic-bezier(.2, .8, .2, 1), visibility 0s .3s; }
+.pf-seek-card { width: min(320px, 100%); padding: 16px 48px 17px 18px; border-radius: 16px; transform: translateX(-28px); }
+.pf-seek.min .pf-seek-card { transform: scale(.7, .4); }
+.pf-seek-card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
+.pf-seek-card b { font-weight: 600; color: #fff; }
+.pf-seek-min { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.pf-seek-min:hover { background: rgba(255, 255, 255, .16); }
+.pf-seek-tab { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 17px 0 13px; border-radius: 99px; font: 600 13.5px/1 var(--font); white-space: nowrap; cursor: pointer; transform: scale(.9); }
+.pf-seek-tab:hover { background: #26304d; }
+.pf-seek.open .pf-seek-card, .pf-seek.min .pf-seek-tab { visibility: visible; opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+.pf-seek-min:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.pf-seek-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* with room beside the page's cards, the tab stands on the window's left edge, clear of the text */
+@media (min-width: 900px) {
+  .pf-seek-tab { left: calc(-1 * clamp(14px, 3vw, 28px)); width: 32px; height: auto; padding: 13px 0 15px; writing-mode: vertical-rl; border-radius: 0 12px 12px 0; transform: translateX(-32px); }
+  .pf-seek-tab span { transform: rotate(180deg); }
+  .pf-seek-tab svg { flex: none; transform: rotate(90deg); }
+}
+/* the last lines of the page stay clear of the tab */
+@media (max-width: 899px) { .has-seek .pf-wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion: reduce) { .pf-seek-card, .pf-seek-tab { transition: none; } }
+@media print { .pf-seek-wrap { display: none; } .has-seek .pf-seeking { position: static; width: auto; height: auto; margin-top: 10px; clip-path: none; } }
 /* expand / collapse every stop in a section */
 .pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
@@ -565,7 +593,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-seeking b { font-weight: 600; color: var(--ink); }
 .pf-nb { white-space: nowrap; }
 /* Email and LinkedIn, right under what I'm looking for */
-.pf-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.pf-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; }
 .pf-quick a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px 8px 13px; border: 1px solid var(--blue); border-radius: 99px; color: var(--blue); font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; transition: background .15s, color .15s, scale .12s ease; }
 .pf-quick a:first-child { background: var(--blue); color: #fff; }
 .pf-quick a:hover { background: var(--blue-soft); }
@@ -674,6 +702,27 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 }
 @media print { .pf-totop-wrap, .pf-toast, .pf-copy, .pf-expand, .pf-share, .pf-progress { display: none !important; } }
 @media print { .pf-motion .rv { opacity: 1 !important; transform: none !important; } .pf-motion .pf-path { clip-path: none !important; } .pf-motion .pf-stop { opacity: 1 !important; } }
+
+/* ---------- the question before a link leaves the site (leave.ts) */
+.leave { width: min(400px, calc(100vw - 40px)); box-sizing: border-box; margin: auto; padding: 24px; border: 0; border-radius: 18px; background: #fff; color: #0f1729;
+  font-family: var(--font); font-feature-settings: "cv11", "ss01"; box-shadow: 0 24px 60px -12px rgba(7, 11, 24, .5); }
+.leave::backdrop { background: rgba(7, 11, 24, .5); }
+.leave h2 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
+.leave p { margin: 0; font-size: 15px; line-height: 1.5; color: #3b4456; overflow-wrap: anywhere; }
+.leave-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.leave-row > * { flex: 1 1 auto; box-sizing: border-box; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border: 1px solid #d5d9e2; border-radius: 99px;
+  background: #fff; color: #0f1729; font: 600 14px/1.2 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.leave-row > [hidden] { display: none; }
+.leave-row > :hover { background: #eef0f3; }
+.leave-row > .leave-go { background: #3540c4; border-color: #3540c4; color: #fff; }
+.leave-row > .leave-go:hover { background: #1e40af; }
+.leave-row > .leave-no { border-color: transparent; background: none; color: #3b4456; }
+.leave-row > .leave-no:hover { background: #eef0f3; }
+.leave-row > :focus-visible { outline: 2px solid #3540c4; outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .leave[open] { animation: leave-in .18s ease-out; }
+  @keyframes leave-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+}
 
 /* ---------- framed over the laptop (the cabin running behind it)
    The page sits inset from the edges so the seat, keyboard and window stay in view
@@ -1214,6 +1263,58 @@ body.pf-max .pf-frame { visibility: hidden; }
 	root.addEventListener("animationend", (ev) => {
 		if (ev.animationName === "pf-landed") ev.target.classList.remove("pf-landed");
 	});
+	const seeking = root.querySelector(".pf-seeking");
+	if (seeking) {
+		root.classList.add("has-seek");
+		const wrap = document.createElement("div");
+		wrap.className = "pf-seek-wrap";
+		wrap.innerHTML = "<div class=\"pf-seek\" role=\"region\"><div class=\"pf-seek-card\"><p></p><button type=\"button\" class=\"pf-seek-min\"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M3.5 8h9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg></button></div><button type=\"button\" class=\"pf-seek-tab\"><svg viewBox=\"0 0 16 16\" width=\"13\" height=\"13\" aria-hidden=\"true\"><path d=\"M3.5 10 8 5.5l4.5 4.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><span></span></button></div>";
+		const box = wrap.firstElementChild;
+		const min = wrap.querySelector(".pf-seek-min"), tab = wrap.querySelector(".pf-seek-tab");
+		box.setAttribute("aria-label", T.seek_label);
+		wrap.querySelector("p").innerHTML = seeking.innerHTML;
+		wrap.querySelector(".pf-seek-tab span").textContent = T.seek_tab;
+		min.setAttribute("aria-label", T.seek_minimize);
+		min.title = T.seek_minimize;
+		tab.setAttribute("aria-expanded", "false");
+		root.appendChild(wrap);
+		const show = (open) => {
+			box.classList.toggle("open", open);
+			box.classList.toggle("min", !open);
+		};
+		show(false);
+		let touched = false;
+		min.addEventListener("click", () => {
+			show(false);
+			tab.focus({ preventScroll: true });
+		});
+		tab.addEventListener("click", () => {
+			touched = true;
+			show(true);
+			min.focus({ preventScroll: true });
+		});
+		const loading = document.getElementById("loading");
+		const start = () => {
+			if (root.hidden || scroller && (!root.classList.contains("open") || loading && !loading.classList.contains("done"))) return;
+			seen.disconnect();
+			setTimeout(() => {
+				if (touched) return;
+				const focused = document.activeElement === tab;
+				show(true);
+				if (focused) min.focus({ preventScroll: true });
+			}, 4e3);
+		};
+		const seen = new MutationObserver(start);
+		seen.observe(root, {
+			attributes: true,
+			attributeFilter: ["hidden", "class"]
+		});
+		if (loading) seen.observe(loading, {
+			attributes: true,
+			attributeFilter: ["class"]
+		});
+		start();
+	}
 	const toast = document.createElement("div");
 	toast.className = "pf-toast";
 	toast.setAttribute("role", "status");
@@ -1491,7 +1592,64 @@ body.pf-max .pf-frame { visibility: hidden; }
 		tick();
 		setInterval(tick, 6e4);
 	}
-})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"Lands in {n} days","countdown_day":"Lands tomorrow","countdown_today":"Lands today, {time}","countdown_done":"Landed"});
+})(document.getElementById('portfolio'), null, {"copy_email":"Copy email address","copied":"Email copied","back_to_top":"Back to top","expand_all":"Expand all","collapse_all":"Collapse all","share":"Share","share_title":"Brian Stevenson – Portfolio","link_copied":"Link copied","skill_hits":"{skill}: used in {n} places","skill_hit":"{skill}: used in 1 place","skill_hint":"Show where I used this","skill_note":"Tap an outlined skill to see where I used it.","countdown_days":"Lands in {n} days","countdown_day":"Lands tomorrow","countdown_today":"Lands today, {time}","countdown_done":"Landed","seek_tab":"Seeking internships & co-ops","seek_label":"What I'm looking for","seek_minimize":"Minimize"});
+(function setupLeave(T) {
+	if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) return;
+	const box = document.createElement("dialog");
+	box.className = "leave";
+	box.setAttribute("aria-labelledby", "leave-title");
+	box.setAttribute("aria-describedby", "leave-body");
+	box.innerHTML = "<h2 id=\"leave-title\"></h2><p id=\"leave-body\"></p><div class=\"leave-row\"><a class=\"leave-go\"></a><button type=\"button\" class=\"leave-copy\"></button><button type=\"button\" class=\"leave-no\"></button></div>";
+	document.body.appendChild(box);
+	const get = (s) => box.querySelector(s);
+	const title = get("h2"), body = get("p"), go = get(".leave-go"), copy = get(".leave-copy"), no = get(".leave-no");
+	no.textContent = T.cancel;
+	let address = "";
+	document.addEventListener("click", (ev) => {
+		if (ev.defaultPrevented || ev.button || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+		const link = ev.target.closest?.("a[href]");
+		if (!link || box.contains(link)) return;
+		const mail = link.protocol === "mailto:";
+		if (!mail && (!/^https?:$/.test(link.protocol) || link.origin === location.origin)) return;
+		ev.preventDefault();
+		address = mail ? decodeURIComponent(link.href.slice(7).split("?")[0]) : "";
+		const site = link.hostname.replace(/^www\./, "");
+		const fill = (t) => t.replace("{email}", () => address).replace("{site}", () => site);
+		title.textContent = fill(mail ? T.email_title : T.site_title);
+		body.textContent = fill(mail ? T.email_body : T.site_body);
+		go.textContent = fill(mail ? T.email_go : T.site_go);
+		go.href = link.href;
+		if (mail) {
+			go.removeAttribute("target");
+			go.removeAttribute("rel");
+		} else {
+			go.target = "_blank";
+			go.rel = "noopener";
+		}
+		copy.hidden = !mail || !navigator.clipboard;
+		copy.textContent = T.copy;
+		box.showModal();
+		go.focus();
+	}, true);
+	[
+		"keydown",
+		"click",
+		"pointerdown",
+		"wheel"
+	].forEach((t) => box.addEventListener(t, (ev) => ev.stopPropagation(), { passive: true }));
+	go.addEventListener("click", () => {
+		setTimeout(() => box.close(), 0);
+	});
+	no.addEventListener("click", () => box.close());
+	copy.addEventListener("click", () => {
+		navigator.clipboard.writeText(address).then(() => {
+			copy.textContent = T.copied;
+		}, () => void 0);
+	});
+	box.addEventListener("click", (ev) => {
+		if (ev.target === box) box.close();
+	});
+})({"email_title":"Send me an email?","email_body":"This opens your email app with a message to {email}.","email_go":"Open email app","copy":"Copy address","copied":"Copied","site_title":"Leave this site?","site_body":"This link opens {site} in a new tab. My portfolio stays open here.","site_go":"Go to {site}","cancel":"Cancel"});
 console.log("┌─────────────────────────────┐\n│ PASSENGER   Brian Stevenson │\n│ ROUTE       PHX → LAX → MNL │\n│ FLIGHT      0x7ED           │\n│ GROUP       2               │\n│ ARRIVES     05 MAY 2029     │\n│ SEAT        10A             │\n│ EMAIL       bs163@rice.edu  │\n└─────────────────────────────┘\nYou found the cockpit. Thanks for looking under the hood!\nP.S. The square code on my boarding pass isn't random.");
 </script>
 </body>
