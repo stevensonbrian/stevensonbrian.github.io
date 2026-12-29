@@ -549,7 +549,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .has-seek .pf-seeking { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .pf-seek-wrap { --side: clamp(14px, 3vw, 28px); position: sticky; bottom: calc(18px + env(safe-area-inset-bottom)); height: 0; z-index: 21; padding: 0 var(--side); pointer-events: none; }
 .pf-seek { position: absolute; bottom: 0; left: var(--side); right: var(--side); }
-.pf-seek-card, .pf-seek-tab { position: absolute; left: 0; bottom: 0; box-sizing: border-box; background: #131a2e; color: #fff; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+.pf-seek-card, .pf-seek-tab { position: absolute; left: 0; bottom: 0; box-sizing: border-box; background: #131a2e; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .14), 0 14px 34px -8px rgba(15, 23, 41, .45); visibility: hidden; opacity: 0; transform-origin: 0 100%;
   transition: opacity .22s ease, transform .3s cubic-bezier(.2, .8, .2, 1), translate .25s cubic-bezier(.2, .8, .2, 1), left .28s cubic-bezier(.2, .8, .2, 1), border-radius .28s ease, visibility 0s .3s; }
 .pf-seek .drag { transition: none; }
