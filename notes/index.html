@@ -185,7 +185,7 @@ body:has(#stage) .portfolio, body:has(#stage) .card-body, body:has(#stage) .shee
    orange for the current stop, and a dotted route through every stop. */
 .portfolio {
   --bg: #eef0f3; --card: #ffffff; --ink: #0f1729; --ink-2: #3b4456; --muted: #5a6374; --rule: #e3e6eb;
-  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1; --sched: #a15c00; --sched-soft: #fff3df;
+  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1;
   --shadow: 0 1px 2px rgba(15, 23, 41, .05), 0 1px 1px rgba(15, 23, 41, .03);
   --shadow-lg: 0 1px 2px rgba(15, 23, 41, .06), 0 18px 44px -18px rgba(15, 23, 41, .22);
   --line: var(--rule); --amber: var(--blue); --amber-2: #242d8e;
@@ -279,16 +279,19 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 6px; pointer-events: none; }
 .pf-tl-year, .pf-tl-today { position: absolute; top: 0; bottom: 0; left: var(--l); border-left: 1px solid var(--rule); }
 .pf-tl-year b, .pf-tl-today b { position: absolute; top: 0; left: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-.pf-tl-today { border-left: 1.5px dashed var(--now); }
+/* drawn as a tile, not a dashed border: borders come out uneven from one device to the next.
+   It starts below the year labels, so it never runs through one */
+.pf-tl-today { top: 20px; width: 2px; margin-left: -1px; border: 0; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
 .pf-tl-today b { color: var(--now); top: auto; bottom: 2px; left: auto; right: 5px; }
-.pf-tl-year.first { border-left-color: transparent; }
+.pf-tl-year.first, .pf-tl-year.no-line { border-left-color: transparent; }
 .pf-tl-year.first b { left: 0; }
 .pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
 .pf-tl-group { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-tl-group:first-child { margin-top: 4px; }
 .pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 30px; padding: 0 6px 0 0;
   border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
-.pf-tl-row:hover { background: var(--bg); }
+/* see-through, so the Today line shows under it (on phones it stays on after a tap) */
+.pf-tl-row:hover { background: rgba(15, 23, 41, .055); }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
 .pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
@@ -342,6 +345,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-legs { display: grid; gap: 10px; }
 .pf-leg { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s; }
 .pf-leg[open] { box-shadow: var(--shadow-lg); }
+/* you got here from the route chart: an outline that holds a moment, then fades */
+.pf-leg.pf-landed { animation: pf-landed 2.2s ease-out; }
+@keyframes pf-landed { 0%, 50% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue), transparent 40%), var(--shadow-lg); } 100% { box-shadow: 0 0 0 2.5px transparent, var(--shadow-lg); } }
 .pf-leg summary, .pf-leg-head { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 22px; gap: 20px; align-items: center; padding: 18px 24px; list-style: none; }
 .pf-leg summary { cursor: pointer; border-radius: 16px; }
 .pf-leg summary::-webkit-details-marker { display: none; }
@@ -349,6 +355,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-leg summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .pf-code { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pf-code b { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.pf-code .pf-word { font-size: 17px; letter-spacing: -.01em; } /* as wide as an airport code */
 .pf-code span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pf-role { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: color .15s; }
@@ -357,7 +364,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-when { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pf-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
 .pf-status.pf-st-now { background: var(--now-soft); color: #b8411a; }
-.pf-status.pf-st-scheduled { background: var(--sched-soft); color: var(--sched); }
+.pf-status.pf-st-scheduled { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
 .pf-chev::before { transition: transform .2s, top .2s; }
 .pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
@@ -455,10 +462,14 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
   .pf-pass-stub > div:nth-child(2) { display: none; }
   .pf-map { padding: 16px 14px 6px; }
-  .pf-leg summary, .pf-leg-head { grid-template-columns: 64px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
-  .pf-code b { font-size: 21px; } .pf-code span { display: none; }
-  .pf-when-col { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; flex-wrap: wrap; }
+  .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
+  .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
+  .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  /* under the chevron too, so the dates and labels fit on one line */
+  .pf-when-col { grid-column: 2 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; text-align: left; flex-wrap: wrap; }
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
+  .pf-status, .pf-when-col .pf-badge-poster { padding: 3px 7px; }
+  .pf-when-col .pf-badge-poster { gap: 4px; }
   .pf-leg-body { padding: 12px 16px 16px; }
   .pf-panel { padding: 20px; }
   .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
@@ -504,7 +515,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-proj .pf-leg-body { padding-left: 24px; }
 @media (max-width: 600px) {
   .pf-proj summary, .pf-proj .pf-leg-head { grid-template-columns: minmax(0, 1fr) 22px; }
-  .pf-proj .pf-when-col { grid-column: 1; }
+  .pf-proj .pf-when-col { grid-column: 1 / -1; }
   .pf-proj .pf-chev, .pf-proj .pf-chev-space { grid-column: 2; }
   .pf-proj .pf-leg-body { padding-left: 16px; }
   .pf-seeking { font-size: 14px; padding: 9px 12px; }
@@ -519,7 +530,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-courses h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-term + .pf-term { margin-top: 12px; }
 .pf-term-name { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--sched-soft); color: var(--sched); font-size: 11.5px; font-weight: 600; }
+.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.25px var(--ink); font-size: 11.5px; font-weight: 600; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
 /* the Rice row of the route chart says when it lands */

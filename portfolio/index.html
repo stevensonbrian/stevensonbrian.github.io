@@ -195,7 +195,7 @@ body:has(#stage) .portfolio, body:has(#stage) .card-body, body:has(#stage) .shee
    orange for the current stop, and a dotted route through every stop. */
 .portfolio {
   --bg: #eef0f3; --card: #ffffff; --ink: #0f1729; --ink-2: #3b4456; --muted: #5a6374; --rule: #e3e6eb;
-  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1; --sched: #a15c00; --sched-soft: #fff3df;
+  --blue: #3540c4; --blue-soft: #ebecfb; --navy: #2b35a6; --gold: #f1cf8e; --now: #f2622e; --now-soft: #fde9e1;
   --shadow: 0 1px 2px rgba(15, 23, 41, .05), 0 1px 1px rgba(15, 23, 41, .03);
   --shadow-lg: 0 1px 2px rgba(15, 23, 41, .06), 0 18px 44px -18px rgba(15, 23, 41, .22);
   --line: var(--rule); --amber: var(--blue); --amber-2: #242d8e;
@@ -289,16 +289,19 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-tl-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--nw) + var(--gap)); right: 6px; pointer-events: none; }
 .pf-tl-year, .pf-tl-today { position: absolute; top: 0; bottom: 0; left: var(--l); border-left: 1px solid var(--rule); }
 .pf-tl-year b, .pf-tl-today b { position: absolute; top: 0; left: 5px; font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
-.pf-tl-today { border-left: 1.5px dashed var(--now); }
+/* drawn as a tile, not a dashed border: borders come out uneven from one device to the next.
+   It starts below the year labels, so it never runs through one */
+.pf-tl-today { top: 20px; width: 2px; margin-left: -1px; border: 0; background: linear-gradient(var(--now) 0 5px, transparent 5px) 0 0 / 2px 9px repeat-y; }
 .pf-tl-today b { color: var(--now); top: auto; bottom: 2px; left: auto; right: 5px; }
-.pf-tl-year.first { border-left-color: transparent; }
+.pf-tl-year.first, .pf-tl-year.no-line { border-left-color: transparent; }
 .pf-tl-year.first b { left: 0; }
 .pf-tl-rows { list-style: none; margin: 0; padding: 0; position: relative; }
 .pf-tl-group { margin: 10px 0 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-tl-group:first-child { margin-top: 4px; }
 .pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 30px; padding: 0 6px 0 0;
   border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
-.pf-tl-row:hover { background: var(--bg); }
+/* see-through, so the Today line shows under it (on phones it stays on after a tap) */
+.pf-tl-row:hover { background: rgba(15, 23, 41, .055); }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
 .pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
@@ -352,6 +355,9 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-legs { display: grid; gap: 10px; }
 .pf-leg { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); transition: box-shadow .2s; }
 .pf-leg[open] { box-shadow: var(--shadow-lg); }
+/* you got here from the route chart: an outline that holds a moment, then fades */
+.pf-leg.pf-landed { animation: pf-landed 2.2s ease-out; }
+@keyframes pf-landed { 0%, 50% { box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--blue), transparent 40%), var(--shadow-lg); } 100% { box-shadow: 0 0 0 2.5px transparent, var(--shadow-lg); } }
 .pf-leg summary, .pf-leg-head { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 22px; gap: 20px; align-items: center; padding: 18px 24px; list-style: none; }
 .pf-leg summary { cursor: pointer; border-radius: 16px; }
 .pf-leg summary::-webkit-details-marker { display: none; }
@@ -359,6 +365,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-leg summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .pf-code { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pf-code b { font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.pf-code .pf-word { font-size: 17px; letter-spacing: -.01em; } /* as wide as an airport code */
 .pf-code span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pf-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pf-role { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: color .15s; }
@@ -367,7 +374,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-when { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pf-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
 .pf-status.pf-st-now { background: var(--now-soft); color: #b8411a; }
-.pf-status.pf-st-scheduled { background: var(--sched-soft); color: var(--sched); }
+.pf-status.pf-st-scheduled { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .pf-chev { width: 22px; height: 22px; border-radius: 50%; position: relative; background: var(--bg); }
 .pf-chev::before { transition: transform .2s, top .2s; }
 .pf-chev::before { content: ""; position: absolute; left: 7.5px; top: 6px; width: 6px; height: 6px; border-right: 1.75px solid var(--ink-2); border-bottom: 1.75px solid var(--ink-2); transform: rotate(45deg); }
@@ -465,10 +472,14 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
   .pf-pass-stub > div:nth-child(2) { display: none; }
   .pf-map { padding: 16px 14px 6px; }
-  .pf-leg summary, .pf-leg-head { grid-template-columns: 64px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
-  .pf-code b { font-size: 21px; } .pf-code span { display: none; }
-  .pf-when-col { grid-column: 2; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; text-align: left; flex-wrap: wrap; }
+  .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
+  .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
+  .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  /* under the chevron too, so the dates and labels fit on one line */
+  .pf-when-col { grid-column: 2 / -1; grid-row: 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px; text-align: left; flex-wrap: wrap; }
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
+  .pf-status, .pf-when-col .pf-badge-poster { padding: 3px 7px; }
+  .pf-when-col .pf-badge-poster { gap: 4px; }
   .pf-leg-body { padding: 12px 16px 16px; }
   .pf-panel { padding: 20px; }
   .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
@@ -514,7 +525,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-proj .pf-leg-body { padding-left: 24px; }
 @media (max-width: 600px) {
   .pf-proj summary, .pf-proj .pf-leg-head { grid-template-columns: minmax(0, 1fr) 22px; }
-  .pf-proj .pf-when-col { grid-column: 1; }
+  .pf-proj .pf-when-col { grid-column: 1 / -1; }
   .pf-proj .pf-chev, .pf-proj .pf-chev-space { grid-column: 2; }
   .pf-proj .pf-leg-body { padding-left: 16px; }
   .pf-seeking { font-size: 14px; padding: 9px 12px; }
@@ -529,7 +540,7 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-courses h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-term + .pf-term { margin-top: 12px; }
 .pf-term-name { margin: 0 0 6px !important; font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--sched-soft); color: var(--sched); font-size: 11.5px; font-weight: 600; }
+.pf-term-name span { margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.25px var(--ink); font-size: 11.5px; font-weight: 600; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
 /* the Rice row of the route chart says when it lands */
@@ -748,7 +759,7 @@ body.pf-max .pf-frame { visibility: hidden; }
     <figure class="pf-map pf-tl">
       <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><i class="k-arr"></i>Departed <i class="k-now"></i>Now boarding <i class="k-sch"></i>Scheduled</span></figcaption>
       <div class="pf-tl-chart">
-        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year first" style="--l:0%"><b>2024</b></span><span class="pf-tl-year" style="--l:20.93%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%"><b>2026</b></span><span class="pf-tl-year" style="--l:76.74%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.59%"><b>Today</b></span></div>
+        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year first" style="--l:0%"><b>2024</b></span><span class="pf-tl-year" style="--l:20.93%"><b>2025</b></span><span class="pf-tl-year" style="--l:48.84%"><b>2026</b></span><span class="pf-tl-year no-line" style="--l:76.74%"><b>2027</b></span><span class="pf-tl-today" style="--l:76.59%"><b>Today</b></span></div>
         <ol class="pf-tl-rows">
         <li class="pf-tl-group" aria-hidden="true">Experience</li>
         <li><a class="pf-tl-row pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027, Scheduled" style="--i:0">
@@ -757,15 +768,15 @@ body.pf-max .pf-frame { visibility: hidden; }
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-nordstrom" aria-label="Logistics Processor, Nordstrom, May 2026 – Aug 2026, Departed" style="--i:1">
           <span class="pf-tl-name">Nordstrom<small>SCF</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:58.14%;--w:9.30%" data-tip="Logistics Processor · May 2026 – Aug 2026"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:58.14%;--w:9.30%" data-tip="Logistics Processor · May – Aug 2026"></span></span>
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-bylt-premium-basics" aria-label="Stock and Sales Associate, BYLT Premium Basics, May 2025 – Aug 2025, Departed" style="--i:2">
           <span class="pf-tl-name">BYLT<small>SCF</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:30.23%;--w:9.30%" data-tip="Stock and Sales Associate · May 2025 – Aug 2025"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:30.23%;--w:9.30%" data-tip="Stock and Sales Associate · May – Aug 2025"></span></span>
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-whole-foods-market" aria-label="In-Store Shopper, Whole Foods Market, Jan 2025 – Jul 2025, Departed" style="--i:3">
           <span class="pf-tl-name">Whole Foods<small>PHX</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:20.93%;--w:16.28%" data-tip="In-Store Shopper · Jan 2025 – Jul 2025"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:20.93%;--w:16.28%" data-tip="In-Store Shopper · Jan – Jul 2025"></span></span>
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-kohl-s" aria-label="Stockroom Operations Associate, Kohl’s, Oct 2024 – Jan 2025, Departed" style="--i:4">
           <span class="pf-tl-name">Kohl’s<small>SCF</small></span>
@@ -778,15 +789,15 @@ body.pf-max .pf-frame { visibility: hidden; }
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026, Departed" style="--i:6">
           <span class="pf-tl-name">Army Research Lab<small>HOU</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Undergraduate Researcher · Jan 2026 – May 2026"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Undergraduate Researcher · Jan – May 2026"></span></span>
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-space-force-space-systems-command-da" aria-label="Machine Learning Researcher, U.S. Space Force - Space Systems Command (Data Mine of the Rockies), Jan 2026 – May 2026, Departed" style="--i:7">
           <span class="pf-tl-name">Space Force</span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Machine Learning Researcher · Jan 2026 – May 2026"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:48.84%;--w:11.63%" data-tip="Machine Learning Researcher · Jan – May 2026"></span></span>
         </a></li>
         <li><a class="pf-tl-row pf-st-arrived" href="#pf-e-university-of-arizona-keys-research-inte" aria-label="Optical Science Research Intern, University of Arizona - KEYS Research Internship, May 2024 – Jul 2024, Departed" style="--i:8">
           <span class="pf-tl-name">UArizona KEYS<small>TUS</small></span>
-          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:2.33%;--w:6.98%" data-tip="Optical Science Research Intern · May 2024 – Jul 2024"></span></span>
+          <span class="pf-tl-track"><span class="pf-tl-bar" style="--l:2.33%;--w:6.98%" data-tip="Optical Science Research Intern · May – Jul 2024"></span></span>
         </a></li>
         <li class="pf-tl-group" aria-hidden="true">Education</li>
         <li><a class="pf-tl-row pf-st-now" href="#pf-e-rice-university" aria-label="B.S. Electrical and Computer Engineering, Rice University, Aug 2025 – May 2029, Now boarding" style="--i:9">
@@ -813,13 +824,13 @@ body.pf-max .pf-frame { visibility: hidden; }
       <span class="pf-when-col"><span class="pf-when">Summer 2027</span><span class="pf-status pf-st-scheduled">Scheduled</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-tags" aria-label="Tools"><li>Software engineering</li><li>Satellite communications</li><li>Telecommunications</li><li>Aerospace systems</li></ul></div></details><details class="pf-leg" id="pf-e-nordstrom"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Logistics Processor</span><span class="pf-org">Nordstrom</span></span>
-      <span class="pf-when-col"><span class="pf-when">May 2026 – Aug 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.</li><li>Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.</li><li>Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.</li><li>Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Supply chain operations</li><li>Logistics</li><li>Inventory management systems</li><li>Inventory control</li><li>Order fulfillment</li><li>Quality control</li><li>Key performance indicators (KPIs)</li></ul></div></details><details class="pf-leg" id="pf-e-bylt-premium-basics"><summary>
+      <span class="pf-when-col"><span class="pf-when">May – Aug 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online customer orders for shipment and in-store pickup, consistently meeting picking (units per hour), packing (packages per hour), and on-time fulfillment targets, including during the high-volume Nordstrom Anniversary Sale.</li><li>Used digital inventory management systems and barcode scanners to investigate inventory discrepancies, locate missing merchandise, and conduct inventory counts.</li><li>Received, processed, and distributed incoming freight shipments across store departments and handled inter-store merchandise transfers.</li><li>Verified merchandise accuracy and condition before shipment, ensuring orders met product quality and packaging standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Supply chain operations</li><li>Logistics</li><li>Inventory management systems</li><li>Inventory control</li><li>Order fulfillment</li><li>Quality control</li><li>Key performance indicators (KPIs)</li></ul></div></details><details class="pf-leg" id="pf-e-bylt-premium-basics"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Stock and Sales Associate</span><span class="pf-org">BYLT Premium Basics</span></span>
-      <span class="pf-when-col"><span class="pf-when">May 2025 – Aug 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Independently managed daily stockroom operations as the store&#39;s sole stock associate, overseeing merchandise shipments and inventory levels.</li><li>Reorganized the entire stockroom with standardized storage locations and labeling, improving merchandise accessibility and earning positive feedback from stylists and store management.</li><li>Conducted inventory counts, reconciled physical inventory with digital records, and reported shipment discrepancies and replenishment needs to management.</li><li>Trained a new associate on inventory management, stockroom organization, and shipment processing procedures.</li><li>Supported retail sales by sharing product knowledge, answering customer inquiries, providing personalized styling recommendations, and retrieving merchandise from backstock.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Process improvement</li><li>Inventory management</li><li>Inventory reconciliation</li><li>Operational planning</li><li>Employee training</li><li>Cross-functional collaboration</li><li>Consultative selling</li></ul></div></details><details class="pf-leg" id="pf-e-whole-foods-market"><summary>
+      <span class="pf-when-col"><span class="pf-when">May – Aug 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Independently managed daily stockroom operations as the store&#39;s sole stock associate, overseeing merchandise shipments and inventory levels.</li><li>Reorganized the entire stockroom with standardized storage locations and labeling, improving merchandise accessibility and earning positive feedback from stylists and store management.</li><li>Conducted inventory counts, reconciled physical inventory with digital records, and reported shipment discrepancies and replenishment needs to management.</li><li>Trained a new associate on inventory management, stockroom organization, and shipment processing procedures.</li><li>Supported retail sales by sharing product knowledge, answering customer inquiries, providing personalized styling recommendations, and retrieving merchandise from backstock.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Process improvement</li><li>Inventory management</li><li>Inventory reconciliation</li><li>Operational planning</li><li>Employee training</li><li>Cross-functional collaboration</li><li>Consultative selling</li></ul></div></details><details class="pf-leg" id="pf-e-whole-foods-market"><summary>
       <span class="pf-code"><b>PHX</b><span>Phoenix, AZ</span></span>
       <span class="pf-what"><span class="pf-role">In-Store Shopper</span><span class="pf-org">Whole Foods Market</span></span>
-      <span class="pf-when-col"><span class="pf-when">Jan 2025 – Jul 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.</li><li>Monitored personal performance metrics and adjusted shopping methods to improve efficiency.</li><li>Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.</li><li>Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>E-commerce fulfillment</li><li>Performance monitoring</li><li>Continuous improvement</li><li>Quality control</li><li>Inventory rotation (FIFO)</li><li>Procedural compliance</li><li>Customer service</li></ul></div></details><details class="pf-leg" id="pf-e-kohl-s"><summary>
+      <span class="pf-when-col"><span class="pf-when">Jan – Jul 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fulfilled online grocery orders, averaging 90 units per hour (UPH) and exceeding established productivity targets while maintaining order accuracy and product quality.</li><li>Monitored personal performance metrics and adjusted shopping methods to improve efficiency.</li><li>Selected appropriate product substitutions, staged orders according to temperature-control requirements, and facilitated curbside and in-store pickups.</li><li>Assessed perishable items for freshness, replenished merchandise, and followed first-in, first-out (FIFO) inventory rotation procedures in accordance with food safety standards.</li></ul><ul class="pf-tags" aria-label="Tools"><li>E-commerce fulfillment</li><li>Performance monitoring</li><li>Continuous improvement</li><li>Quality control</li><li>Inventory rotation (FIFO)</li><li>Procedural compliance</li><li>Customer service</li></ul></div></details><details class="pf-leg" id="pf-e-kohl-s"><summary>
       <span class="pf-code"><b>SCF</b><span>Scottsdale, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Stockroom Operations Associate</span><span class="pf-org">Kohl’s</span></span>
       <span class="pf-when-col"><span class="pf-when">Oct 2024 – Jan 2025</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Processed incoming freight shipments, distributed merchandise across departments, and fulfilled online orders at approximately 40 units per hour (UPH).</li><li>Used digital inventory management systems and handheld scanners to investigate inventory discrepancies and prioritize time-sensitive orders.</li><li>Independently operated the Amazon returns department, resolving customer issues and preparing returned merchandise for outbound shipment.</li><li>Balanced high-volume return processing with courteous customer service during peak holiday periods, particularly following Black Friday and Christmas.</li></ul><ul class="pf-tags" aria-label="Tools"><li>Logistics</li><li>Reverse logistics</li><li>Inventory management systems</li><li>Order fulfillment</li><li>Problem-solving</li><li>Task prioritization</li><li>Customer service</li></ul></div></details></div>
@@ -833,14 +844,14 @@ body.pf-max .pf-frame { visibility: hidden; }
       <span class="pf-when-col"><span class="pf-when">Sep 2026 – Present</span><span class="pf-status pf-st-now">Now boarding</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Redesign power delivery hardware in KiCad for a mixed-signal ASIC-FPGA neural recording platform scaling from 500 to 1,000 channels.</li><li>Develop low-noise, multi-rail low-dropout (LDO) regulation circuitry and board-to-board interfaces for custom ASICs and a Lattice ECP5 FPGA.</li><li>Evaluate component selection, schematics, pin mappings, and inter-board connectivity to verify hardware compatibility prior to PCB fabrication.</li></ul><ul class="pf-tags" aria-label="Tools"><li>PCB Design</li><li>FPGA Hardware Integration</li><li>ASIC System Integration</li><li>KiCad</li><li>Schematic Capture</li><li>Power Delivery</li><li>LDO Voltage Regulation</li><li>Hardware Interface Design</li><li>Hardware Design Verification</li><li>Mixed-Signal Hardware</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-army-devcom-army-research-laboratory"><summary>
       <span class="pf-code"><b>HOU</b><span>Houston, TX</span></span>
       <span class="pf-what"><span class="pf-role">Undergraduate Researcher</span><span class="pf-org">U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab)</span></span>
-      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Operated and calibrated one of only three frequency-domain terahertz (THz) ellipsometers worldwide, conducting nondestructive characterization of advanced materials and metamaterials in collaboration with Duke University researchers.</li><li>Authored a technical standard operating procedure (SOP) covering instrument configuration, optical alignment, source power optimization, hardware troubleshooting, and WVASE data acquisition to standardize experimental workflows.</li><li>Processed Brewster-angle, ellipsometric (Ψ/Δ), Mueller matrix, and transmission measurements using Python analysis scripts and Matplotlib visualizations to characterize material optical properties.</li></ul><ul class="pf-tags" aria-label="Tools"><li>THz Ellipsometry</li><li>Test &amp; Measurement</li><li>Hardware Troubleshooting</li><li>Instrument Calibration</li><li>Data Acquisition</li><li>Optical Alignment</li><li>Nondestructive Materials Characterization</li><li>Spectroscopy</li><li>Python</li><li>Technical Documentation</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-space-force-space-systems-command-da"><summary>
-      <span class="pf-code"><b>—</b><span>Remote</span></span>
+      <span class="pf-when-col"><span class="pf-when">Jan – May 2026</span><span class="pf-status pf-st-arrived">Departed</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Operated and calibrated one of only three frequency-domain terahertz (THz) ellipsometers worldwide, conducting nondestructive characterization of advanced materials and metamaterials in collaboration with Duke University researchers.</li><li>Authored a technical standard operating procedure (SOP) covering instrument configuration, optical alignment, source power optimization, hardware troubleshooting, and WVASE data acquisition to standardize experimental workflows.</li><li>Processed Brewster-angle, ellipsometric (Ψ/Δ), Mueller matrix, and transmission measurements using Python analysis scripts and Matplotlib visualizations to characterize material optical properties.</li></ul><ul class="pf-tags" aria-label="Tools"><li>THz Ellipsometry</li><li>Test &amp; Measurement</li><li>Hardware Troubleshooting</li><li>Instrument Calibration</li><li>Data Acquisition</li><li>Optical Alignment</li><li>Nondestructive Materials Characterization</li><li>Spectroscopy</li><li>Python</li><li>Technical Documentation</li></ul></div></details><details class="pf-leg" id="pf-e-u-s-space-force-space-systems-command-da"><summary>
+      <span class="pf-code"><b class="pf-word">Remote</b></span>
       <span class="pf-what"><span class="pf-role">Machine Learning Researcher</span><span class="pf-org">U.S. Space Force - Space Systems Command (Data Mine of the Rockies)</span></span>
-      <span class="pf-when-col"><span class="pf-when">Jan 2026 – May 2026</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><figure class="pf-poster"><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener"><img src="../posters/ussf-ssc-context-aware-anomaly-detection.jpg" alt="Research poster: Context-Aware Anomaly Detection" loading="lazy" decoding="async"></a>
+      <span class="pf-when-col"><span class="pf-when">Jan – May 2026</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Implemented the YOLOv8 object detection baseline module and contributed to the design of a multilayer perceptron (MLP) data fusion engine integrating outputs from YOLOv8, zero-shot CLIP, and Temporal CNN.</li><li>Co-developed a three-layer multimodal anomaly detection system that achieved 90.0% anomaly recall and 82.6% overall accuracy on holdout test data.</li><li>Supported Python/PyTorch video preprocessing workflows, including frame extraction, image resizing, and temporal clip generation, using the UCF-Crime dataset containing 1,900 surveillance videos spanning 13 anomaly categories.</li><li>Collaborated with the U.S. Space Force Space Systems Command on an eight-person, cross-university team using Agile sprints, shared JupyterLab workflows, and high-performance computing resources on Purdue&#39;s Anvil supercomputer.</li></ul><figure class="pf-poster"><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener"><img src="../posters/ussf-ssc-context-aware-anomaly-detection.jpg" alt="Research poster: Context-Aware Anomaly Detection" loading="lazy" decoding="async"></a>
     <figcaption><a href="../posters/ussf-ssc-context-aware-anomaly-detection.pdf" target="_blank" rel="noopener">View poster (PDF)</a></figcaption></figure><ul class="pf-tags" aria-label="Tools"><li>Machine Learning</li><li>Python</li><li>PyTorch</li><li>Computer Vision</li><li>YOLOv8</li><li>Neural Networks</li><li>Multimodal Data Fusion</li><li>Anomaly Detection</li><li>Model Evaluation</li><li>High-Performance Computing</li></ul></div></details><details class="pf-leg" id="pf-e-university-of-arizona-keys-research-inte"><summary>
       <span class="pf-code"><b>TUS</b><span>Tucson, AZ</span></span>
       <span class="pf-what"><span class="pf-role">Optical Science Research Intern</span><span class="pf-org">University of Arizona - KEYS Research Internship</span></span>
-      <span class="pf-when-col"><span class="pf-when">May 2024 – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><figure class="pf-poster"><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener"><img src="../posters/keys-moire-superlattices.jpg" alt="Research poster: Design, Fabrication, and Optical Characterization of Semiconductor Moiré Superlattices" loading="lazy" decoding="async"></a>
+      <span class="pf-when-col"><span class="pf-when">May – Jul 2024</span><span class="pf-status pf-st-arrived">Departed</span><span class="pf-badge-poster"><svg viewBox="0 0 12 14" width="11" height="13" aria-hidden="true"><path d="M2 .75h5.2L10.25 3.8V12A1.25 1.25 0 0 1 9 13.25H2A1.25 1.25 0 0 1 .75 12V2A1.25 1.25 0 0 1 2 .75Z M7 .9V4h3.1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Poster</span></span><span class="pf-chev" aria-hidden="true"></span></summary><div class="pf-leg-body"><ul class="pf-points"><li>Fabricated an h-BN-encapsulated WSe₂/MoSe₂ semiconductor heterobilayer using mechanical exfoliation, PDMS stamp-based layer transfer, and nanoscale heterostructure assembly.</li><li>Characterized two-dimensional semiconductor heterostructures using optical microscopy, photoluminescence spectroscopy, and Python/Matplotlib data analysis, observing photoluminescence quenching consistent with interlayer electronic coupling.</li><li>Presented a research poster as first author on the design, fabrication, and optical characterization of semiconductor moiré superlattices at the annual KEYS Showcase and AZBio Awards.</li></ul><figure class="pf-poster"><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener"><img src="../posters/keys-moire-superlattices.jpg" alt="Research poster: Design, Fabrication, and Optical Characterization of Semiconductor Moiré Superlattices" loading="lazy" decoding="async"></a>
     <figcaption><a href="../posters/keys-moire-superlattices.pdf" target="_blank" rel="noopener">View poster (PDF)</a></figcaption></figure><ul class="pf-tags" aria-label="Tools"><li>Semiconductor Fabrication</li><li>Nanofabrication</li><li>Semiconductor Characterization</li><li>Two-Dimensional Materials</li><li>Mechanical Exfoliation</li><li>Heterostructure Assembly</li><li>Photoluminescence Spectroscopy</li><li>Optical Microscopy</li><li>Python</li><li>Matplotlib</li></ul></div></details></div>
       
     </section>
@@ -1100,9 +1111,26 @@ body.pf-max .pf-frame { visibility: hidden; }
 		window.addEventListener("hashchange", () => jump());
 	}
 	root.addEventListener("click", (ev) => {
+		if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
 		const link = ev.target.closest("a[href^=\"#pf-e-\"]");
 		const target = link && root.querySelector(link.getAttribute("href"));
+		if (!link || !target) return;
+		ev.preventDefault();
 		if (target instanceof HTMLDetailsElement) target.open = true;
+		try {
+			history.pushState(history.state, "", link.href);
+		} catch {}
+		target.style.transition = "none";
+		target.classList.add("in");
+		target.scrollIntoView();
+		target.style.transition = "";
+		target.querySelector("summary")?.focus({ preventScroll: true });
+		target.classList.remove("pf-landed");
+		target.offsetWidth;
+		target.classList.add("pf-landed");
+	});
+	root.addEventListener("animationend", (ev) => {
+		if (ev.animationName === "pf-landed") ev.target.classList.remove("pf-landed");
 	});
 	const toast = document.createElement("div");
 	toast.className = "pf-toast";
