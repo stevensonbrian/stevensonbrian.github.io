@@ -290,10 +290,10 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .pf-tl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 6px; }
 .pf-tl-name small { margin-left: 7px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
-.pf-tl-track { position: relative; height: 12px; }
-.pf-tl-bar { position: absolute; top: 1px; height: 10px; left: var(--l); width: var(--w); min-width: 6px; border-radius: 4px; background: var(--ink); }
+.pf-tl-track { position: relative; height: 14px; }
+.pf-tl-bar { position: absolute; top: 0; height: 14px; left: var(--l); width: var(--w); min-width: 14px; border-radius: 4px; background: var(--ink); }
 .pf-st-now .pf-tl-bar { background: var(--now); }
-.pf-st-scheduled .pf-tl-bar { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--ink); background-image: repeating-linear-gradient(90deg, transparent 0 5px, rgba(15, 23, 41, .12) 5px 7px); }
+.pf-st-scheduled .pf-tl-bar { background: var(--card); box-shadow: inset 0 0 0 2px var(--ink); }
 .pf-tl-bar.more { border-radius: 4px 0 0 4px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); }
 /* the dates appear over a bar while you point at (or focus) its row */
 .pf-tl-bar::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 7px); left: 0; z-index: 2; padding: 5px 9px; border-radius: 7px; white-space: nowrap;
@@ -303,7 +303,11 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-tl-bar.more::after { right: 30px; }
 @media (hover: none) { .pf-tl-bar::after { display: none; } }
 @media (max-width: 600px) {
-  .pf-tl { --nw: 96px; --gap: 10px; }
+  .pf-tl { --nw: 120px; --gap: 6px; }
+  /* the time axis is short here: slimmer bars, so a summer still reads as a bar and not a dot */
+  .pf-tl-track, .pf-tl-bar { height: 11px; }
+  .pf-tl-bar { min-width: 6px; border-radius: 3px; }
+  .pf-tl-bar.more { border-radius: 3px 0 0 3px; }
   .pf-tl-name { font-size: 12.5px; padding-left: 2px; }
   .pf-tl-name small { display: none; }
   .pf-tl-year b { font-size: 10.5px; left: 3px; }
@@ -504,11 +508,11 @@ html.pf-html { overflow: auto !important; height: auto !important; }
   .pf-seeking { font-size: 14px; padding: 9px 12px; }
 }
 /* Education: labelled facts and courses by term */
-.pf-facts { display: grid; gap: 0; margin: 0 0 4px; }
-.pf-facts > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
-.pf-facts > div:last-child { border-bottom: 0; }
-.pf-facts dt { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-.pf-facts dd { margin: 0; color: var(--ink-2); }
+.pf-factlist { display: grid; gap: 0; margin: 0 0 4px; }
+.pf-factlist > div { display: grid; grid-template-columns: 170px 1fr; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.pf-factlist > div:last-child { border-bottom: 0; }
+.pf-factlist dt { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.pf-factlist dd { margin: 0; color: var(--ink-2); }
 .pf-courses { margin-top: 14px; }
 .pf-courses h4 { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .pf-term + .pf-term { margin-top: 12px; }
@@ -517,8 +521,8 @@ html.pf-html { overflow: auto !important; height: auto !important; }
 .pf-term ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pf-term li { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--rule); background: var(--card); color: var(--ink-2); font-size: 13px !important; line-height: 1.3 !important; }
 /* the Rice row of the route chart says when it lands */
-.pf-tl-land { position: absolute; right: 0; bottom: calc(100% + 1px); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--now); white-space: nowrap; }
-@media (max-width: 600px) { .pf-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+.pf-tl-land { position: absolute; right: 0; padding-left: 4px; background: var(--card); bottom: calc(100% + 1px); font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--now); white-space: nowrap; }
+@media (max-width: 600px) { .pf-factlist > div { grid-template-columns: 1fr; gap: 2px; } }
 @media print { .pf-term li { border: 0; padding: 0 8px 0 0; } }
 /* a research poster inside its stop: a preview that opens the PDF */
 .pf-poster { margin: 14px 0 0; max-width: 420px; }
