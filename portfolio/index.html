@@ -235,7 +235,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-side a:hover { color: var(--ink); }
 .pf-side a[aria-current="true"] { color: var(--blue); background: var(--blue-soft); }
 
-.pf-wrap { max-width: 1040px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 48px) 64px; outline: none; }
+.pf-wrap { max-width: 1040px; margin: 0 auto; padding: clamp(16px, 4vw, 36px) clamp(16px, 4vw, 48px) 64px; outline: none; }
 .pf-label { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 /* hero: the boarding pass */
@@ -277,10 +277,11 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-code2d rect.on { fill: rgba(255, 255, 255, .95); }
 
 /* route map: every stop in date order on one dotted flight path */
-.pf-map { margin: 22px 0 0; padding: 20px 24px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
+.pf-map { margin: clamp(16px, 4vw, 22px) 0 0; padding: 20px 24px 10px; background: var(--card); border-radius: 18px; box-shadow: var(--shadow); }
 .pf-map figcaption { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .pf-map-key { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
 .pf-map-key svg { flex: none; width: 10px; height: 10px; margin-left: 8px; }
+.pf-map-key svg:first-child { margin-left: 0; }
 .pf-map-key .k-arr { fill: var(--ink); } .pf-map-key .k-now { fill: var(--now); } .pf-map-key .k-sch { fill: none; stroke: var(--ink); stroke-width: 1.3; }
 /* the route as a flight log: one bar per stop on a shared time axis */
 .pf-tl { --nw: 168px; --gap: 14px; }
@@ -300,12 +301,12 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-tl-group:first-child .pf-tl-head { padding-top: 4px; }
 /* work, research and school: a thin line and some air between them */
 .pf-tl-group + .pf-tl-group { margin-top: 10px; border-top: 1px solid #d9dce5; }
-.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 38px;
+.pf-tl-row { display: grid; grid-template-columns: var(--nw) 1fr; gap: var(--gap); align-items: center; min-height: 38px; margin-inline: -6px; padding-inline: 6px;
   border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
 /* see-through, so the Today line shows under it (on phones it stays on after a tap) */
 .pf-tl-row:hover { background: rgba(15, 23, 41, .055); }
 .pf-tl-row:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
-.pf-tl-name { white-space: nowrap; padding-left: 6px; line-height: 1.25; }
+.pf-tl-name { white-space: nowrap; line-height: 1.25; }
 .pf-tl-when { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--muted); }
 /* Rice says when it lands */
 .pf-tl-when.pf-tl-land { font-weight: 600; color: #b8411a; }
@@ -332,7 +333,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-tl-bar { min-width: 6px; border-radius: 3px; }
   .pf-tl-bar.more { border-radius: 3px 0 0 3px; }
   .pf-tl-bar.before { border-radius: 0 3px 3px 0; }
-  .pf-tl-name { font-size: 12.5px; padding-left: 2px; }
+  .pf-tl-name { font-size: 12.5px; }
   .pf-tl-when { font-size: 10.5px; }
   .pf-tl-year { border-radius: 6px; }
   .pf-tl-year b { font-size: 10.5px; left: 4px; }
@@ -382,8 +383,10 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-section-head p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 .pf-section p, .pf-section li { line-height: 1.6; font-size: 15px; color: var(--ink-2); }
 .pf-section a { color: var(--blue); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.pf-panel { margin: 0; padding: 24px 28px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
-.pf-about p:first-child { margin-top: 0; }
+/* every card's text starts on the same left edge: 24px in, 18px on phones */
+.pf-panel { margin: 0; padding: 24px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+.pf-panel > :first-child, .pf-panel > :first-child > li:first-child, .pf-leg-body > .pf-tags:first-child { margin-top: 0; }
+.pf-panel > :last-child, .pf-panel > :last-child > li:last-child { margin-bottom: 0; }
 .pf-sub { margin: 20px 0 10px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 /* legs: one card per stop */
@@ -475,6 +478,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 /* the Privacy & site notes page */
 .pf-notes { max-width: 720px; }
 .pf-notes h1 { font-size: 34px; letter-spacing: -.02em; margin: 28px 0 4px; }
+.pf-notes h1 + p:not(.pf-updated) { margin-top: 12px; } /* the 404 page has no date line under its heading */
 .pf-notes .pf-updated { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
 .pf-notes h2 { font-size: 19px; margin: 32px 0 8px; }
 .pf-notes p { line-height: 1.6; margin: 0 0 10px; }
@@ -510,13 +514,13 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 }
 @media (max-width: 640px) {
   .pf-top-name { display: none; }
-  .pf-pass-main { padding: 26px 22px 24px; }
+  .pf-pass-main { padding: 26px 18px 24px; }
   .pf-route { gap: 10px; } .pf-route b { font-size: 26px; }
   .pf-plane { width: 14px; height: 14px; top: -6px; }
-  .pf-pass-stub { padding-inline: 22px; }
+  .pf-pass-stub { padding-inline: 18px; }
   .pf-pass-row { justify-content: space-between; gap: 14px 16px; }
-  .pf-map { padding: 16px 14px 6px; }
-  .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px; }
+  .pf-map { padding: 18px 18px 6px; }
+  .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px 18px; }
   .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
   .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .pf-fold > summary .pf-code span { position: static; width: auto; height: auto; clip-path: none; }
@@ -525,9 +529,10 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-chev, .pf-chev-space { grid-column: 3; grid-row: 1; }
   .pf-status, .pf-when-col .pf-badge-poster { padding-inline: 7px; }
   .pf-when-col .pf-badge-poster { gap: 4px; }
-  .pf-leg-body { padding: 12px 16px 16px; }
-  .pf-panel { padding: 20px; }
+  .pf-leg-body { padding: 12px 18px 16px; }
+  .pf-panel { padding: 18px; }
   .pf-skills > div, .pf-contact li { grid-template-columns: 1fr; gap: 6px; }
+  .pf-skills dt { padding-top: 0; }
 }
 /* reduced motion: nothing slides or fades, but the arrow still points the right way */
 @media (prefers-reduced-motion: reduce) { .portfolio, .portfolio > .pf-top, .portfolio > .pf-wrap, .pf-leg { transition: none; transform: none !important; filter: none !important; } .pf-chev::before { transition: none; } }
@@ -602,7 +607,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 @media print { .pf-seek-wrap { display: none; } .has-seek .pf-seeking { position: static; width: auto; height: auto; margin-top: 10px; clip-path: none; } }
 /* expand / collapse every stop in a section */
 .pf-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.pf-expand { flex: none; padding: 5px 2px; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.pf-expand { flex: none; padding: 5px 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-expand:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* what I'm looking for next, on the boarding pass */
 .pf-seeking { margin: 16px 0 0; color: var(--ink-2); font-size: 15.5px; line-height: 1.5; max-width: 54ch; text-wrap: pretty; }
@@ -673,7 +678,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-skill { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--blue), var(--bg) 72%); border-radius: 99px; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 13px; line-height: 1.3; cursor: pointer;
   transition: background .15s, color .15s, border-color .15s, scale .12s ease; }
 .pf-skill:hover { border-color: color-mix(in srgb, var(--blue), var(--bg) 35%); color: var(--ink); }
-.pf-skill-note { margin: -6px 0 14px; font-size: 13px; color: var(--muted); }
+.pf-section .pf-skill-note { margin: -12px 0 16px; } /* same spacing as the line under Experience */
 .pf-skill[aria-pressed="true"] { background: var(--blue); color: #fff; }
 .pf-tags li.pf-hit { background: var(--blue); color: #fff; }
 .pf-leg.pf-found, .pf-card.pf-found { box-shadow: 0 0 0 2px var(--blue), var(--shadow-lg); }
@@ -835,13 +840,15 @@ body.pf-max .pf-frame { visibility: hidden; }
 }
 /* small phones: the boarding-pass route stays inside the card */
 @media (max-width: 400px) {
-  .pf-pass-main { padding: 22px 18px 20px; } .pf-pass-stub { padding-inline: 18px; }
+  .pf-pass-main { padding: 22px 18px 20px; }
   .pf-pass-row { gap: 12px 10px; } .pf-pass-row dd { font-size: 14px; }
   .pf-route { gap: 6px; } .pf-route b { font-size: 22px; }
   .pf-route span:not(.pf-label) { font-size: 12px; }
   .pf-route-line { min-width: 14px; }
 }
 .pf-resume-mail { margin-left: 10px; }
+/* phones: the notes link gets its own line, without a dot left hanging before it */
+@media (max-width: 480px) { .pf-legal .pf-dot { display: none; } .pf-foot .pf-legal a { display: block; width: fit-content; margin-top: 4px; } }
 </style>
 </head>
 <body class="pf-page">
@@ -884,7 +891,7 @@ body.pf-max .pf-frame { visibility: hidden; }
     <figure class="pf-map pf-tl">
       <figcaption><span class="pf-label">Route so far</span><span class="pf-map-key"><svg class="k-arr" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>Landed <svg class="k-now" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.75"/></svg>In flight <svg class="k-sch" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Scheduled</span></figcaption>
       <div class="pf-tl-box"><div class="pf-tl-chart">
-        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year" style="--l:0.00%;--w:25.00%"><b>2024</b></span><span class="pf-tl-year odd" style="--l:25.00%;--w:25.00%"><b>2025</b></span><span class="pf-tl-year" style="--l:50.00%;--w:25.00%"><b>2026</b></span><span class="pf-tl-year odd" style="--l:75.00%;--w:25.00%"><b>2027</b></span><span class="pf-tl-today" style="--l:74.80%"><b>Today</b></span></div>
+        <div class="pf-tl-grid" aria-hidden="true"><span class="pf-tl-year" style="--l:0.00%;--w:25.00%"><b>2024</b></span><span class="pf-tl-year odd" style="--l:25.00%;--w:25.00%"><b>2025</b></span><span class="pf-tl-year" style="--l:50.00%;--w:25.00%"><b>2026</b></span><span class="pf-tl-year odd" style="--l:75.00%;--w:25.00%"><b>2027</b></span><span class="pf-tl-today" style="--l:74.87%"><b>Today</b></span></div>
         <ol class="pf-tl-rows">
         <li class="pf-tl-group"><span class="pf-tl-head" aria-hidden="true">Experience</span><ol style="--lanes:2">
           <li style="--lane:0"><a class="pf-tl-row pf-st-scheduled" href="#pf-e-iridium-a-rocket-lab-company" aria-label="Software Engineer Intern (incoming), Iridium, a Rocket Lab Company, Summer 2027, Scheduled" style="--i:0">
@@ -910,8 +917,8 @@ body.pf-max .pf-frame { visibility: hidden; }
         </ol></li>
         <li class="pf-tl-group"><span class="pf-tl-head" aria-hidden="true">Research</span><ol style="--lanes:2">
           <li style="--lane:0"><a class="pf-tl-row pf-st-now" href="#pf-e-rice-integrated-systems-and-electromagne" aria-label="Undergraduate Researcher, Rice Integrated Systems and Electromagnetics (RISE) Lab, Sep 2026 – Present, In flight" style="--i:5">
-            <span class="pf-tl-name right" style="--x:25.20%;--o:8px">RISE Lab<span class="pf-tl-when">Since 09/2026</span></span>
-            <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:66.67%;--w:8.13%" data-tip="Undergraduate Researcher"></span></span>
+            <span class="pf-tl-name right" style="--x:25.13%;--o:8px">RISE Lab<span class="pf-tl-when">Since 09/2026</span></span>
+            <span class="pf-tl-track"><span class="pf-tl-bar tip-r" style="--l:66.67%;--w:8.20%" data-tip="Undergraduate Researcher"></span></span>
           </a></li>
           <li style="--lane:0"><a class="pf-tl-row pf-st-arrived" href="#pf-e-u-s-army-devcom-army-research-laboratory" aria-label="Undergraduate Researcher, U.S. Army DEVCOM Army Research Laboratory–South (Everitt Lab), Jan 2026 – May 2026, Landed" style="--i:6">
             <span class="pf-tl-name right" style="--x:41.67%;--o:0px">Army Research Lab<span class="pf-tl-when">01/2026 – 05/2026</span></span>
@@ -1063,7 +1070,7 @@ body.pf-max .pf-frame { visibility: hidden; }
       <div class="pf-panel pf-facts"><ul class="pf-points"><li>I like to draw and paint; colored pencil and watercolor are my two favorite mediums. To see some of my work, open the sketchbook in the seatback pocket to your right in the cabin.</li><li>I enjoy going to the gym, running, and hiking!</li><li>Growing up, I spent most of my summers in the Philippines.</li><li>Thai is my favorite cuisine, especially my mother&#39;s chicken peanut curry, and I really like boba.</li><li>My favorite genre is indie folk, and I&#39;m a big fan of Noah Kahan!</li></ul></div>
       
     </section>
-      <footer class="pf-foot"><p>Safe travels.</p><p class="pf-legal">© 2026 Brian Stevenson. All rights reserved. · <a href="../notes/">Privacy &amp; site notes</a></p></footer>
+      <footer class="pf-foot"><p>Safe travels.</p><p class="pf-legal">© 2026 Brian Stevenson. All rights reserved. <span class="pf-dot">·</span> <a href="../notes/">Privacy &amp; site notes</a></p></footer>
     </div>
 </main>
 <script>
