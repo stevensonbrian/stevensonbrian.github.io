@@ -399,6 +399,11 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 .pf-what { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .pf-role { font-size: 16.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); transition: color .15s; }
 .pf-org { font-size: 14px; color: var(--muted); }
+/* A · B · C: each item keeps to itself, and the dot before the first one on a line is cut off */
+.pf-dots { clip-path: inset(-4px -4px -4px 0); }
+.pf-dots > span { display: flex; flex-wrap: wrap; margin-left: -.8em; }
+.pf-dots > span > span { position: relative; padding-left: .8em; }
+.pf-dots i { position: absolute; left: 0; width: .8em; text-align: center; font-style: normal; white-space: pre; }
 .pf-when-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
 .pf-when { font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pf-status { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); white-space: nowrap; }
@@ -479,7 +484,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
 /* framed over the laptop the page is narrower than the window, so it needs that row sooner */
 @media (min-width: 1301px) and (max-width: 1400px) {
   .portfolio.framed .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
-  .portfolio.framed .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
+  .portfolio.framed .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 6px; }
   .portfolio.framed .pf-side::-webkit-scrollbar { display: none; }
   .portfolio.framed .pf-side ol { justify-content: flex-start; }
   .portfolio.framed { scroll-padding-top: 112px; }
@@ -488,7 +493,7 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
    scrolls sideways, never wrapping into two */
 @media (max-width: 1300px) {
   .pf-top { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 8px; }
-  .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 12px; }
+  .pf-side { overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 6px; }
   .pf-side::-webkit-scrollbar { display: none; }
   .pf-side ol { flex-wrap: nowrap; justify-content: flex-start; }
   .portfolio { scroll-padding-top: 112px; }
@@ -511,6 +516,9 @@ html.pf-html { overflow: auto !important; height: auto !important; background: #
   .pf-pass-row { justify-content: space-between; gap: 14px 16px; }
   .pf-map { padding: 18px 18px 6px; }
   .pf-leg summary, .pf-leg-head { grid-template-columns: 60px minmax(0, 1fr) 22px; gap: 12px; padding: 16px 18px; }
+  /* the code and the arrow sit level with the first line of the title, however long the rest is */
+  .pf-leg .pf-code, .pf-leg .pf-chev { align-self: start; }
+  .pf-role, .pf-code b, .pf-code .pf-word { line-height: 21px; }
   .pf-code b { font-size: 21px; } .pf-code .pf-word { font-size: 13px; }
   .pf-code { position: relative; } .pf-code span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
   .pf-fold > summary .pf-code span { position: static; width: auto; height: auto; clip-path: none; }
@@ -848,24 +856,24 @@ body.pf-max .pf-frame { visibility: hidden; }
 <h1>Privacy &amp; site notes</h1>
 <p class="pf-updated">Last updated December 2026</p>
 <h2>Privacy</h2>
-<p>This site doesn&#39;t use cookies, ads or forms, and it doesn&#39;t collect, store or share any personal information.</p>
-<p>Visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, a privacy-friendly analytics service: it records which page was viewed and when, the site that linked here, the browser and operating system, the screen size, and the country (for some countries, including the U.S., also the state or region). It doesn&#39;t use cookies or store IP addresses or anything that identifies you. See <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter&#39;s privacy policy</a>.</p>
-<p>The only thing saved in your browser is your Discoveries progress: which things in the cabin you&#39;ve found. It stays on your device, is never sent anywhere, and Start over in the Discoveries list clears it. Settings like the view, sound and reading light reset when you leave.</p>
-<p>Fonts, the 3D cabin and the map are all served from this site. The only request to another company&#39;s servers is GoatCounter&#39;s visit count.</p>
-<p>The site is hosted on GitHub Pages. GitHub logs visitors&#39; IP addresses for security purposes; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub&#39;s privacy statement</a>.</p>
-<p>The LinkedIn and GitHub links take you to those sites, which have their own privacy policies. If you email me, I&#39;ll only use your message and address to reply.</p>
+<p>This site doesn’t use cookies, ads or forms, and it doesn’t collect, store or share any personal information.</p>
+<p>Visits are counted with <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, a privacy-friendly analytics service: it records which page was viewed and when, the site that linked here, the browser and operating system, the screen size, and the country (for some countries, including the U.S., also the state or region). It doesn’t use cookies or store IP addresses or anything that identifies you. See <a href="https://www.goatcounter.com/help/privacy" rel="noopener">GoatCounter’s privacy policy</a>.</p>
+<p>The only thing saved in your browser is your Discoveries progress: which things in the cabin you’ve found. It stays on your device, is never sent anywhere, and Start over in the Discoveries list clears it. Settings like the view, sound and reading light reset when you leave.</p>
+<p>Fonts, the 3D cabin and the map are all served from this site. The only request to another company’s servers is GoatCounter’s visit count.</p>
+<p>The site is hosted on GitHub Pages. GitHub logs visitors’ IP addresses for security purposes; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub’s privacy statement</a>.</p>
+<p>The LinkedIn and GitHub links take you to those sites, which have their own privacy policies. If you email me, I’ll only use your message and address to reply.</p>
 <h2>Accessibility</h2>
 <p>Everything on the site is in the <a href="../portfolio/">standard portfolio</a>, which needs no 3D and works with a keyboard and screen readers. The cabin can be explored with a keyboard too; its controls are listed under the ? button.</p>
 <p>If your device is set to reduce motion, the site skips its transitions, stops the flashing lights outside and slows the moving scenery.</p>
-<p>If something doesn&#39;t work for you, email <a href="mailto:bs163@rice.edu">bs163@rice.edu</a> and I&#39;ll fix it.</p>
+<p>If something doesn’t work for you, email <a href="mailto:bs163@rice.edu">bs163@rice.edu</a> and I’ll fix it.</p>
 <h2>Credits &amp; licenses</h2>
-<p>The cabin, pixel art, icons and passport stamps are drawn in code for this site. No stock images or other people&#39;s artwork are used.</p>
+<p>The cabin, pixel art, icons and passport stamps are drawn in code for this site. No stock images or other people’s artwork are used.</p>
 <p>Built with <a href="https://threejs.org/" rel="noopener">Three.js</a> (MIT license), <a href="https://github.com/topojson/topojson-client" rel="noopener">topojson-client</a> and <a href="https://github.com/topojson/world-atlas" rel="noopener">world-atlas</a> (ISC license), with map data from <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> (public domain).</p>
 <p>Fonts are Inter, Archivo Narrow, Share Tech Mono, Kalam and Caveat, all under the SIL Open Font License 1.1.</p>
 <p>Full license texts are in <a href="../THIRD-PARTY-NOTICES.txt">third-party notices</a>.</p>
 <h2>Trademarks</h2>
-<p>This is an independent personal project. The Boeing 787-9 cabin and the Safari-style browser window are only descriptive references; the site isn&#39;t affiliated with or endorsed by Boeing, Apple or any airline.</p>
-<p>Employers, schools, labs and other organizations, including U.S. government agencies, are named only to describe my own experience. None of them endorse this site, and it doesn&#39;t speak for any of them.</p>
+<p>This is an independent personal project. The Boeing 787-9 cabin and the Safari-style browser window are only descriptive references; the site isn’t affiliated with or endorsed by Boeing, Apple or any airline.</p>
+<p>Employers, schools, labs and other organizations, including U.S. government agencies, are named only to describe my own experience. None of them endorse this site, and it doesn’t speak for any of them.</p>
 <footer class="pf-foot"><p class="pf-legal">© 2026 Brian Stevenson. All rights reserved.</p></footer>
 </div>
 </main>
